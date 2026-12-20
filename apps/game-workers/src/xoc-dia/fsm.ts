@@ -223,6 +223,11 @@ export class XocDiaSessionFsm extends AbstractSessionFsm {
     };
   }
 
+  /** JSON serialization is the public snapshot only. Hidden coins and the server seed stay off the wire. */
+  toJSON(): XocDiaSnapshot {
+    return this.gameSnapshot();
+  }
+
   startBetting(): XocDiaTransition {
     return this.transitionGame("BETTING");
   }

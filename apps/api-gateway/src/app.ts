@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { createPool, type DbPool } from "@casino/shared";
 import {
   AuthError,
+  authenticateAccessToken,
   getHealth as accountHealth,
   login,
   refresh,
@@ -9,16 +10,47 @@ import {
   revoke,
   verifyAccessToken
 } from "@casino/account";
+import {
+  XocDiaBetError,
+  bindXocDiaLedger,
+  doubleXocDiaBets,
+  getOrCreateXocDiaTable,
+  placeXocDiaBet,
+  publicXocDiaSnapshot,
+  rebetXocDia,
+  serializePublicXocDiaSnapshot
+} from "@casino/game-workers";
 import { getHealth as ledgerHealth, LedgerError } from "@casino/ledger";
 import { getHealth } from "./index.js";
 import { bearerToken, clientIp, readJson, send } from "./http.js";
 
+const XOC_DIA_TABLE = /^\/xoc-dia\/tables\/([^/]+)(?:\/(bets|rebet|x2))?$/;
+
+async function requireUserId(req: IncomingMessage, pool: DbPool): Promise<string> {
+  const token = bearerToken(req);
+  if (!token) {
+    throw new AuthError("UNAUTHORIZED", "Access token is required", 401);
+  }
+  const claims = await authenticateAccessToken(pool, token);
+  return claims.sub;
+}
+
+function tableIdFromMatch(raw: string): string {
+  const tableId = decodeURIComponent(raw).trim();
+  if (!tableId) {
+    throw new XocDiaBetError("TABLE_NOT_FOUND", "tableId is required", { status: 404 });
+  }
+  return tableId;
+}
+
 export function createApiServer(pool: DbPool = createPool()) {
+  bindXocDiaLedger(pool);
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const url = req.url ?? "/";
+      const path = url.split("?")[0] ?? url;
 
-      if (req.method === "GET" && url === "/health") {
+      if (req.method === "GET" && path === "/health") {
         send(res, 200, {
           ...getHealth(),
           account: accountHealth(),
@@ -27,7 +59,7 @@ export function createApiServer(pool: DbPool = createPool()) {
         return;
       }
 
-      if (req.method === "POST" && url === "/auth/register") {
+      if (req.method === "POST" && path === "/auth/register") {
         const body = await readJson(req);
         const result = await register(pool, {
           username: body.username ? String(body.username) : undefined,
@@ -41,7 +73,7 @@ export function createApiServer(pool: DbPool = createPool()) {
         return;
       }
 
-      if (req.method === "POST" && url === "/auth/login") {
+      if (req.method === "POST" && path === "/auth/login") {
         const body = await readJson(req);
         const result = await login(pool, {
           identifier: String(body.identifier ?? body.username ?? ""),
@@ -53,13 +85,13 @@ export function createApiServer(pool: DbPool = createPool()) {
         return;
       }
 
-      if (req.method === "POST" && url === "/auth/refresh") {
+      if (req.method === "POST" && path === "/auth/refresh") {
         const body = await readJson(req);
         send(res, 200, await refresh(pool, String(body.refreshToken ?? "")));
         return;
       }
 
-      if (req.method === "POST" && url === "/auth/logout") {
+      if (req.method === "POST" && path === "/auth/logout") {
         const body = await readJson(req);
         const access = bearerToken(req);
         let sessionId: string | undefined;
@@ -81,9 +113,67 @@ export function createApiServer(pool: DbPool = createPool()) {
         return;
       }
 
+      const tableMatch = path.match(XOC_DIA_TABLE);
+      if (tableMatch) {
+        const tableId = tableIdFromMatch(tableMatch[1] ?? "");
+        const action = tableMatch[2];
+        getOrCreateXocDiaTable({ tableId });
+
+        if (req.method === "GET" && !action) {
+          publicXocDiaSnapshot(tableId);
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(serializePublicXocDiaSnapshot(tableId));
+          return;
+        }
+
+        if (req.method === "POST" && action === "bets") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          const result = await placeXocDiaBet(tableId, {
+            userId,
+            door: body.door,
+            amount: body.amount,
+            idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+            actor: userId
+          });
+          send(res, 200, result);
+          return;
+        }
+
+        if (req.method === "POST" && action === "rebet") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          send(
+            res,
+            200,
+            await rebetXocDia(tableId, {
+              userId,
+              idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+              actor: userId
+            })
+          );
+          return;
+        }
+
+        if (req.method === "POST" && action === "x2") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          send(
+            res,
+            200,
+            await doubleXocDiaBets(tableId, {
+              userId,
+              idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+              actor: userId
+            })
+          );
+          return;
+        }
+      }
+
       send(res, 404, { error: "NOT_FOUND" });
     } catch (error) {
-      if (error instanceof AuthError || error instanceof LedgerError) {
+      if (error instanceof AuthError || error instanceof LedgerError || error instanceof XocDiaBetError) {
         send(res, error.status, { error: error.code, message: error.message });
         return;
       }

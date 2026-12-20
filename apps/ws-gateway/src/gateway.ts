@@ -2,6 +2,16 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
 import { authenticateAccessToken, AuthError } from "@casino/account";
+import {
+  XocDiaBetError,
+  bindXocDiaLedger,
+  doubleXocDiaBets,
+  getOrCreateXocDiaTable,
+  placeXocDiaBet,
+  rebetXocDia,
+  serializePublicXocDiaSnapshot
+} from "@casino/game-workers";
+import { LedgerError } from "@casino/ledger";
 import { createPool, type DbPool } from "@casino/shared";
 import { WebSocketServer, type WebSocket } from "ws";
 import { extractAccessToken } from "./auth.js";
@@ -74,6 +84,7 @@ function roomIdFromMessage(parsed: { roomId?: unknown; tableId?: unknown }): str
 export function createWsGateway(options: WsGatewayOptions = {}) {
   const pool = options.pool ?? createPool();
   const ownsPool = options.pool === undefined;
+  bindXocDiaLedger(pool);
   const heartbeatTimeoutMs =
     options.heartbeatTimeoutMs ?? envMs("WS_HEARTBEAT_TIMEOUT_MS", HEARTBEAT_TIMEOUT_MS);
   const heartbeatIntervalMs =
@@ -224,6 +235,69 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
   }
 
+  async function handleXocDiaMessage(connection: LiveConnection, parsed: Record<string, unknown>) {
+    const tableId = roomIdFromMessage(parsed);
+    if (!tableId) {
+      sendJson(connection, {
+        type: "xoc-dia.error",
+        error: "TABLE_NOT_FOUND",
+        message: "tableId is required"
+      });
+      return;
+    }
+    joinRoom(connection, tableId);
+    getOrCreateXocDiaTable({ tableId });
+    try {
+      if (parsed.type === "xoc-dia.snapshot") {
+        sendJson(connection, {
+          type: "xoc-dia.snapshot",
+          snapshot: JSON.parse(serializePublicXocDiaSnapshot(tableId))
+        });
+        return;
+      }
+      if (parsed.type === "xoc-dia.bet") {
+        const result = await placeXocDiaBet(tableId, {
+          userId: connection.userId,
+          door: parsed.door,
+          amount: parsed.amount,
+          idempotencyKey: parsed.idempotencyKey ? String(parsed.idempotencyKey) : undefined,
+          actor: connection.userId
+        });
+        sendJson(connection, { type: "xoc-dia.bet.accepted", ...result });
+        return;
+      }
+      if (parsed.type === "xoc-dia.rebet") {
+        const result = await rebetXocDia(tableId, {
+          userId: connection.userId,
+          idempotencyKey: parsed.idempotencyKey ? String(parsed.idempotencyKey) : undefined,
+          actor: connection.userId
+        });
+        sendJson(connection, { type: "xoc-dia.rebet.result", ...result });
+        return;
+      }
+      const result = await doubleXocDiaBets(tableId, {
+        userId: connection.userId,
+        idempotencyKey: parsed.idempotencyKey ? String(parsed.idempotencyKey) : undefined,
+        actor: connection.userId
+      });
+      sendJson(connection, { type: "xoc-dia.x2.result", ...result });
+    } catch (error) {
+      if (error instanceof XocDiaBetError || error instanceof LedgerError || error instanceof AuthError) {
+        sendJson(connection, {
+          type: "xoc-dia.error",
+          error: error.code,
+          message: error.message
+        });
+        return;
+      }
+      sendJson(connection, {
+        type: "xoc-dia.error",
+        error: "INTERNAL",
+        message: error instanceof Error ? error.message : "error"
+      });
+    }
+  }
+
   function attach(socket: WebSocket, userId: string, sessionId: string) {
     const now = Date.now();
     const connection: LiveConnection = {
@@ -260,6 +334,14 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
         if (parsed.type === "leave") {
           const roomId = roomIdFromMessage(parsed);
           if (roomId) leaveRoom(connection, roomId);
+        }
+        if (
+          parsed.type === "xoc-dia.bet" ||
+          parsed.type === "xoc-dia.rebet" ||
+          parsed.type === "xoc-dia.x2" ||
+          parsed.type === "xoc-dia.snapshot"
+        ) {
+          void handleXocDiaMessage(connection, parsed as Record<string, unknown>);
         }
       } catch {
         // Ignore non-JSON application frames. Envelope protocol is CORE-T22.
