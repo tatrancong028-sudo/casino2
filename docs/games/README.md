@@ -8,6 +8,7 @@ Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 |---|---|---|
 | BC-T01 | Baccarat | [baccarat.md](baccarat.md) |
 | PK-T01 | Poker Texas Hold'em | [poker.md](poker.md) |
+| PK-T03 | Hand evaluator 7 lá | [../poker-eval.md](../poker-eval.md) |
 | TL-T01 | Tiến Lên Miền Nam | [tien-len.md](tien-len.md) |
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |

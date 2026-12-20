@@ -85,6 +85,16 @@ export {
 } from "./deck.js";
 
 export {
+  POKER_HAND_RANKS,
+  POKER_HAND_RANK_VALUE,
+  comparePokerHands,
+  compareSevenCardHands,
+  evaluateSevenCardHand,
+  type PokerHand,
+  type PokerHandRank
+} from "./poker-eval.js";
+
+export {
   BA_CAY_SUIT_LABELS,
   BA_CAY_SUIT_ORDER,
   BaCayScoreError,
