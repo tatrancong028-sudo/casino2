@@ -11,6 +11,7 @@ Màn hình prototype bàn chơi xu ảo. Không có nạp, rút, hay thanh toán
 | LD-T02 | Lô Đề | [lo-de.md](lo-de.md) | [prototype/games/lo-de/](../../prototype/games/lo-de/) |
 | BCU-T02 | Bầu Cua | [bau-cua.md](bau-cua.md) | [prototype/games/bau-cua/](../../prototype/games/bau-cua/) |
 | TX-T02 | Tài Xỉu | [tai-xiu.md](tai-xiu.md) | [prototype/games/tai-xiu/](../../prototype/games/tai-xiu/) |
+| SL-T02 | Slot | [slot.md](slot.md) | [prototype/games/slot/](../../prototype/games/slot/) |
 
 Hub xem thử: [prototype/games/](../../prototype/games/).
 
