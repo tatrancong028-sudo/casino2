@@ -16,11 +16,15 @@
     "lint:compose": "node scripts/check-compose.mjs",
     "build": "npm run build -w @casino/shared && npm run build --workspaces --if-present",
     "dev:infra": "docker compose up -d postgres redis",
-    "db:schema": "docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql"
+    "db:schema": "docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql && docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/002_admin_rbac.sql && docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/003_lotto_periods.sql",
+    "test": "npm run build && node --import tsx --test --test-concurrency=1 packages/shared/test/*.test.ts apps/backoffice/test/*.test.ts apps/api-gateway/test/*.test.ts apps/game-workers/test/*.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
     "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.1"
   }
