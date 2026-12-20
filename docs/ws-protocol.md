@@ -103,4 +103,4 @@ Fan-out một user:
 ## 5. Việc task này chưa làm
 
 - Reconnect, hydrate state, time-offset: CORE-T23
-- SDK client: CORE-T24
+- SDK client dùng envelope này: [`docs/ws-sdk.md`](ws-sdk.md)
