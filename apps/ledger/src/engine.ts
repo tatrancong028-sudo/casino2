@@ -6,6 +6,7 @@ import {
   type DbClient,
   type DbPool
 } from "@casino/shared";
+import { cacheWalletSnapshot } from "./cache.js";
 import { LedgerError } from "./errors.js";
 
 export type LedgerSide = "debit" | "credit";
@@ -62,7 +63,11 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function requireKey(key: string | undefined): string {
+export function hashLedgerPayload(payload: Record<string, string>): string {
+  return sha256(JSON.stringify(payload));
+}
+
+export function requireKey(key: string | undefined): string {
   if (!key || key.trim() === "") {
     throw new LedgerError("IDEMPOTENCY_KEY_REQUIRED", "Idempotency key is required");
   }
@@ -72,7 +77,7 @@ function requireKey(key: string | undefined): string {
   return key;
 }
 
-function parseAmount(value: unknown, field = "amount"): bigint {
+export function parseAmount(value: unknown, field = "amount"): bigint {
   try {
     return assertPositiveInteger(value, field);
   } catch {
@@ -106,7 +111,7 @@ async function readWallet(client: DbClient, userId: string): Promise<WalletSnaps
   return walletFromRow(result.rows[0]);
 }
 
-async function replayIfPresent(
+export async function replayIfPresent(
   client: DbClient,
   idempotencyKey: string,
   payloadHash: string,
@@ -304,24 +309,28 @@ async function runCommand(
   execute: (client: DbClient, payloadHash: string) => Promise<JournalResult>
 ): Promise<JournalResult> {
   const idempotencyKey = requireKey(command.idempotencyKey);
-  const payloadHash = sha256(JSON.stringify(payload));
+  const payloadHash = hashLedgerPayload(payload);
 
   try {
-    return await withTransaction(pool, async (client) => {
+    const result = await withTransaction(pool, async (client) => {
       await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [idempotencyKey]);
       const replayed = await replayIfPresent(client, idempotencyKey, payloadHash, command.userId);
       if (replayed) return replayed;
       return execute(client, payloadHash);
     });
+    await cacheWalletSnapshot(result.wallet);
+    return result;
   } catch (error) {
     if (error instanceof LedgerError && error.code === "IDEMPOTENCY_RACE") {
-      return withTransaction(pool, async (client) => {
-        const replayed = await replayIfPresent(client, idempotencyKey, payloadHash, command.userId);
-        if (!replayed) {
+      const replayed = await withTransaction(pool, async (client) => {
+        const existing = await replayIfPresent(client, idempotencyKey, payloadHash, command.userId);
+        if (!existing) {
           throw new LedgerError("IDEMPOTENCY_CONFLICT", "Idempotency replay failed", 409);
         }
-        return replayed;
+        return existing;
       });
+      await cacheWalletSnapshot(replayed.wallet);
+      return replayed;
     }
     throw error;
   }
@@ -406,14 +415,12 @@ export async function grantTx(
 ): Promise<JournalResult> {
   const amount = parseAmount(command.amount);
   const idempotencyKey = requireKey(command.idempotencyKey);
-  const payloadHash = sha256(
-    JSON.stringify({
-      operation: "GRANT",
-      userId: command.userId,
-      amount: amount.toString(),
-      businessRef: command.businessRef
-    })
-  );
+  const payloadHash = hashLedgerPayload({
+    operation: "GRANT",
+    userId: command.userId,
+    amount: amount.toString(),
+    businessRef: command.businessRef
+  });
   await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [idempotencyKey]);
   const replayed = await replayIfPresent(client, idempotencyKey, payloadHash, command.userId);
   if (replayed) return replayed;

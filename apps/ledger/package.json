@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@casino/shared": "0.0.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "redis": "^6.4.0"
   }
 }

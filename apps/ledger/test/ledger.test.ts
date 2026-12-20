@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createPool, withTransaction, type DbPool } from "@casino/shared";
 import {
+  closeRedis,
   ensureUserAccounts,
   getWallet,
   grant,
@@ -51,6 +52,7 @@ describe("ledger engine", () => {
 
   after(async () => {
     await pool.end();
+    await closeRedis();
   });
 
   test("rejects a missing idempotency key", async () => {

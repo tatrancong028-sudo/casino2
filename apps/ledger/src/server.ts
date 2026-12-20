@@ -5,13 +5,18 @@ import {
   getHealth,
   lockFunds,
   refund,
+  runReconciliation,
+  settleBatch,
   settleLoss,
   settleWin,
-  unlockFunds
+  startReconJob,
+  unlockFunds,
+  type BatchSettleItem
 } from "./index.js";
 
 const pool = createPool();
 const port = Number(process.env.LEDGER_PORT ?? 3002);
+const reconJob = startReconJob(pool);
 
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
@@ -34,10 +39,33 @@ function commandBase(body: Record<string, unknown>) {
   };
 }
 
+function parseBatchItems(value: unknown): BatchSettleItem[] {
+  if (!Array.isArray(value)) {
+    throw new LedgerError("BATCH_EMPTY", "items must be an array");
+  }
+  return value.map((item) => {
+    const row = item as Record<string, unknown>;
+    return {
+      idempotencyKey: String(row.idempotencyKey ?? ""),
+      userId: String(row.userId ?? ""),
+      businessRef: String(row.businessRef ?? ""),
+      outcome: String(row.outcome ?? "") as BatchSettleItem["outcome"],
+      amount: row.amount,
+      stake: row.stake,
+      payout: row.payout
+    };
+  });
+}
+
 const server = createServer(async (req, res) => {
   try {
     if (req.method === "GET" && req.url === "/health") {
       send(res, 200, getHealth());
+      return;
+    }
+
+    if (req.method === "GET" && req.url === "/internal/ledger/recon") {
+      send(res, 200, await runReconciliation(pool));
       return;
     }
 
@@ -71,6 +99,23 @@ const server = createServer(async (req, res) => {
       send(res, 400, { error: "INVALID_OUTCOME" });
       return;
     }
+    if (req.url === "/internal/ledger/settle-batch") {
+      send(
+        res,
+        200,
+        await settleBatch(pool, {
+          actor: String(body.actor ?? "ledger"),
+          gameCode: body.gameCode ? String(body.gameCode) : undefined,
+          chunkSize: body.chunkSize === undefined ? undefined : Number(body.chunkSize),
+          items: parseBatchItems(body.items)
+        })
+      );
+      return;
+    }
+    if (req.url === "/internal/ledger/recon") {
+      send(res, 200, await runReconciliation(pool));
+      return;
+    }
 
     send(res, 404, { error: "NOT_FOUND" });
   } catch (error) {
@@ -81,6 +126,14 @@ const server = createServer(async (req, res) => {
     send(res, 500, { error: "INTERNAL", message: error instanceof Error ? error.message : "error" });
   }
 });
+
+function shutdown() {
+  reconJob.stop();
+  server.close();
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 
 server.listen(port, () => {
   requireEnv("DATABASE_URL", "postgres://casino:casino@localhost:5432/casino");
