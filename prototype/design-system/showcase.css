@@ -1,0 +1,94 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.hero, main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+
+.hero {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-6) 0 var(--space-4);
+}
+
+.kicker { margin: 0; color: var(--color-gold); font-weight: var(--weight-bold); }
+h1, h2 { margin: 0 0 var(--space-3); }
+.hero p, section p { color: var(--color-text-muted); }
+
+section {
+  margin: var(--space-5) 0;
+  padding: var(--space-5);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.swatches, .mascots, .cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.swatches div {
+  width: 112px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--swatch);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.display { font-size: var(--text-2xl); font-weight: var(--weight-bold); color: var(--color-ivory); margin: 0; }
+.title { font-size: var(--text-xl); color: var(--color-ivory); }
+.mono { font-family: var(--font-mono); color: var(--color-gold-strong); }
+
+.mascots figure { margin: 0; text-align: center; width: 88px; }
+.mascots img { width: 64px; height: 64px; }
+.mascots figcaption { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+.cards img {
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: 6px;
+}
+
+.primary {
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-gold);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.big-win { margin-top: var(--space-4); }
+
+.big-win.is-overlay {
+  position: fixed;
+  inset: 8vh 8vw;
+  z-index: 20;
+  min-height: 0;
+  box-shadow: var(--shadow-card);
+}
+
+body.win-open::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  z-index: 19;
+  pointer-events: none;
+}
+details { margin-top: var(--space-4); }
+summary { cursor: pointer; color: var(--color-gold-strong); }

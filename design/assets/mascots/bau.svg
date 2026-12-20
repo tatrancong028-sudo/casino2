@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bầu">
+  <path d="M32 10c2 6-2 8-2 12 8-2 16 6 16 16 0 12-8 18-14 18S18 50 18 38c0-10 8-18 16-16 0-4-4-6-2-12z" fill="#2FBF8A"/>
+  <path d="M30 8c6 1 8 4 6 8" fill="none" stroke="#0F3D2E" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="26" cy="36" rx="4" ry="7" fill="#F4EFE4" opacity=".35"/>
+</svg>

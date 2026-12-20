@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Design System</title>
+  <link rel="icon" href="../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../design/tokens.css">
+  <link rel="stylesheet" href="../../design/big-win.css">
+  <link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="../../design/assets/mascots/mascot-cat.svg" alt="Linh vật Sảnh Xu" width="88" height="88">
+    <div>
+      <p class="kicker">CORE-T33</p>
+      <h1>Design System Sảnh Xu</h1>
+      <p>Bảng màu, chữ, linh vật, bộ lá bài vector và hiệu ứng thắng lớn.</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Bảng màu</h2>
+      <div class="swatches">
+        <div style="--swatch: var(--color-bg)"><span>Nền</span></div>
+        <div style="--swatch: var(--color-bg-elevated)"><span>Thẻ</span></div>
+        <div style="--swatch: var(--color-felt)"><span>Bàn</span></div>
+        <div style="--swatch: var(--color-gold)"><span>Vàng xu</span></div>
+        <div style="--swatch: var(--color-ivory); color: #12151c"><span>Ivory</span></div>
+        <div style="--swatch: var(--color-danger)"><span>Lỗi</span></div>
+        <div style="--swatch: var(--color-success)"><span>Thành công</span></div>
+        <div style="--swatch: var(--color-suit-red)"><span>Chất đỏ</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Typography</h2>
+      <p class="display">Sảnh Xu</p>
+      <p class="title">Chào mừng trở lại</p>
+      <p>Nội dung dùng Be Vietnam Pro, đủ dấu tiếng Việt.</p>
+      <p class="mono">OTP 123456 · 1.250.000 xu</p>
+    </section>
+
+    <section>
+      <h2>Linh vật</h2>
+      <div class="mascots">
+        <figure><img src="../../design/assets/mascots/mascot-cat.svg" alt="Mèo"><figcaption>Mèo xu</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/bau.svg" alt="Bầu"><figcaption>Bầu</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/cua.svg" alt="Cua"><figcaption>Cua</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/tom.svg" alt="Tôm"><figcaption>Tôm</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/ca.svg" alt="Cá"><figcaption>Cá</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/ga.svg" alt="Gà"><figcaption>Gà</figcaption></figure>
+        <figure><img src="../../design/assets/mascots/nai.svg" alt="Nai"><figcaption>Nai</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bộ lá bài vector</h2>
+      <div class="cards" id="sample-cards"></div>
+      <details>
+        <summary>Xem đủ 52 lá và mặt sau</summary>
+        <div class="cards" id="all-cards"></div>
+      </details>
+    </section>
+
+    <section>
+      <h2>Thắng lớn (Big Win)</h2>
+      <button type="button" class="primary" id="play-win">Phát hiệu ứng Big Win</button>
+      <div class="big-win" id="big-win" hidden>
+        <div class="big-win__burst"></div>
+        <div class="big-win__coins" aria-hidden="true">
+          <span class="big-win__coin"></span>
+          <span class="big-win__coin"></span>
+          <span class="big-win__coin"></span>
+          <span class="big-win__coin"></span>
+          <span class="big-win__coin"></span>
+          <span class="big-win__coin"></span>
+        </div>
+        <div>
+          <p class="big-win__label">THẮNG LỚN</p>
+          <p class="big-win__amount">+ 250.000 xu</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="./showcase.js"></script>
+</body>
+</html>

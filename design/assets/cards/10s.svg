@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 252" role="img" aria-label="10 Bích">
+  <rect x="2" y="2" width="176" height="248" rx="14" fill="#F7F4EE" stroke="#D9D1C3" stroke-width="3"/>
+  <text x="16" y="36" font-size="28" font-family="Georgia, serif" font-weight="700" fill="#1B1F2A">10</text>
+  <text x="18" y="62" font-size="22" font-family="Georgia, serif" fill="#1B1F2A">♠</text>
+  
+      <text x="90" y="150" text-anchor="middle" font-size="64" font-family="Georgia, serif" fill="#1B1F2A">♠</text>
+    
+  <g transform="rotate(180 90 126)">
+    <text x="16" y="36" font-size="28" font-family="Georgia, serif" font-weight="700" fill="#1B1F2A">10</text>
+    <text x="18" y="62" font-size="22" font-family="Georgia, serif" fill="#1B1F2A">♠</text>
+  </g>
+</svg>

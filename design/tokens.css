@@ -1,0 +1,91 @@
+/* CORE-T33 — Design tokens. Website game giải trí xu ảo. */
+
+:root {
+  /* Màu nền */
+  --color-bg: #0b1220;
+  --color-bg-elevated: #141c2e;
+  --color-bg-sunken: #070b14;
+  --color-felt: #0f3d2e;
+  --color-felt-deep: #0a2a20;
+
+  /* Màu thương hiệu */
+  --color-gold: #e2b84a;
+  --color-gold-strong: #f0c75e;
+  --color-gold-deep: #b8862e;
+  --color-ivory: #f4efe4;
+  --color-ink: #12151c;
+
+  /* Màu chữ */
+  --color-text: #f4efe4;
+  --color-text-muted: #b7c0d1;
+  --color-text-inverse: #12151c;
+
+  /* Màu trạng thái */
+  --color-danger: #e25b67;
+  --color-danger-bg: #3a1520;
+  --color-success: #2fbf8a;
+  --color-success-bg: #12352c;
+  --color-warning: #e2b84a;
+  --color-info: #6ea8fe;
+
+  /* Chất bài */
+  --color-suit-red: #c23b4a;
+  --color-suit-black: #1b1f2a;
+  --color-card-face: #f7f4ee;
+  --color-card-back: #1a2744;
+
+  /* Viền và lớp phủ */
+  --color-border: #2a3650;
+  --color-border-strong: #e2b84a;
+  --color-overlay: rgba(7, 11, 20, 0.72);
+  --color-focus: #f0c75e;
+
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  --font-display: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-win: 3rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+
+  /* Khoảng cách */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Bo góc và bóng */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-win: 0 0 48px rgba(226, 184, 74, 0.55);
+
+  /* Kích thước */
+  --control-height: 48px;
+  --card-width: 72px;
+  --card-height: 100px;
+  --breakpoint-desktop: 768px;
+
+  /* Chuyển động */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-med: 240ms;
+  --duration-win: 1600ms;
+}
