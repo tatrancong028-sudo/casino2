@@ -82,7 +82,7 @@ Hành động:
 - Nút **Tiếp tục với Google**
 - Nút **Tiếp tục với Facebook**
 
-Hai nút OAuth là lối vào. Danh sách nhà cung cấp chính thức chưa chốt trong WBS; prototype dùng Google và Facebook làm lối vào mẫu. Màn hình phải còn chỗ thêm nhà cung cấp khác mà không đổi layout.
+Hai nút OAuth là lối vào Google và Facebook, danh sách nhà cung cấp đã chốt cho CORE-T53. Backend xác minh token thật khi đã cấu hình `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `FACEBOOK_APP_ID`, và `FACEBOOK_APP_SECRET`.
 
 Sau khi bấm OAuth, prototype chuyển sang bước OTP với nhãn “Xác thực tài khoản OAuth”.
 

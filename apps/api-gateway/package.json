@@ -11,6 +11,7 @@
   "dependencies": {
     "@casino/account": "0.0.0",
     "@casino/ledger": "0.0.0",
-    "@casino/shared": "0.0.0"
+    "@casino/shared": "0.0.0",
+    "redis": "^6.4.0"
   }
 }
