@@ -46,6 +46,8 @@ State bàn nằm trên Redis.
 
 Sweep xóa key Redis, chỉ mục waiting, và ghế user, rồi publish `room.closed`.
 
+Process game-workers (`npm run start:pvp`) tạo Room Manager lúc khởi động và gọi `sweepZombies` mỗi `PVP_SWEEP_INTERVAL_MS` (mặc định 5s). Bàn trống bị dọn sau TTL mà không cần caller bên ngoài.
+
 ## 5. Việc task này chưa làm
 
 - FSM Poker / Tiến Lên / Ba Cây

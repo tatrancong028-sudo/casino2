@@ -46,3 +46,9 @@ export {
   type PvpTableSpec,
   type StakeLevel
 } from "./stakes.js";
+export {
+  createPvpWorker,
+  DEFAULT_SWEEP_INTERVAL_MS,
+  type PvpWorker,
+  type PvpWorkerOptions
+} from "./worker.js";

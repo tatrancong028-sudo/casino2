@@ -5,9 +5,11 @@ import { createClient } from "redis";
 import { createPool, type DbPool } from "@casino/shared";
 import { ensureUserAccounts, grant } from "@casino/ledger";
 import {
+  createPvpWorker,
   createRoomManager,
   RoomError,
   TABLE_CHANNEL_PREFIX,
+  type PvpWorker,
   type RoomManager
 } from "../src/index.js";
 
@@ -63,12 +65,14 @@ async function rejects(fn: () => Promise<unknown>, code: string) {
 
 describe("pvp room manager", () => {
   const managers: RoomManager[] = [];
+  const workers: PvpWorker[] = [];
 
   before(async () => {
     await pool.query("SELECT 1");
   });
 
   after(async () => {
+    await Promise.all(workers.map((entry) => entry.stop()));
     await Promise.all(managers.map((entry) => entry.close()));
     await pool.end();
   });
@@ -201,5 +205,44 @@ describe("pvp room manager", () => {
       stakeXu: 10
     });
     assert.notEqual(replacement.id, idle.id);
+  });
+
+  test("scheduled sweep removes an empty room without the test calling sweep", async () => {
+    const worker = createPvpWorker({
+      pool,
+      redisUrl: process.env.REDIS_URL,
+      keyPrefix: `pvp-sched-${randomUUID().slice(0, 8)}`,
+      emptyTtlMs: 40,
+      idleTtlMs: 80,
+      sweepIntervalMs: 20
+    });
+    workers.push(worker);
+    await worker.start();
+    assert.equal(worker.isRunning(), true);
+
+    const host = await createUser(1000);
+    const room = await worker.rooms.createRoom({
+      userId: host,
+      gameCode: "tien-len",
+      stakeXu: 10
+    });
+    await worker.rooms.leaveRoom({ userId: host, roomId: room.id });
+    assert.equal((await worker.rooms.getRoom(room.id)).players.length, 0);
+
+    const deadline = Date.now() + 1500;
+    let removed = false;
+    while (Date.now() < deadline) {
+      try {
+        await worker.rooms.getRoom(room.id);
+      } catch (error) {
+        if (error instanceof RoomError && error.code === "ROOM_NOT_FOUND") {
+          removed = true;
+          break;
+        }
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(removed, true);
   });
 });
