@@ -11,10 +11,12 @@ const required = [
   "docs/ws-gateway.md",
   "docs/ws-protocol.md",
   "docs/ws-sdk.md",
+  "docs/game-ui.md",
   "docs/ui-auth.md",
   "docs/design-system.md",
   "prototype/auth/index.html",
   "prototype/design-system/index.html",
+  "prototype/game-ui/index.html",
   "db/schema/001_core.sql",
   "db/postgres/postgresql.conf",
   "db/redis/redis.conf",
@@ -30,6 +32,8 @@ const required = [
   "apps/game-workers/src/index.ts",
   "packages/shared/src/index.ts",
   "packages/ws-sdk/src/index.ts",
+  "packages/game-ui/src/index.ts",
+  "packages/game-ui/css/game-ui.css",
   ".github/workflows/ci.yml"
 ];
 

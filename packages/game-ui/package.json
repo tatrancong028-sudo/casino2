@@ -1,0 +1,22 @@
+{
+  "name": "@casino/game-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./game-ui.css": "./css/game-ui.css"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@casino/ws-sdk": "0.0.0"
+  }
+}

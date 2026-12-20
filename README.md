@@ -19,6 +19,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T22 | Envelope JSON và mã lỗi dùng chung | [docs/ws-protocol.md](docs/ws-protocol.md), [packages/shared](packages/shared) |
 | CORE-T24 | SDK WebSocket dùng chung cho 9 game | [docs/ws-sdk.md](docs/ws-sdk.md), [packages/ws-sdk](packages/ws-sdk) |
+| CORE-T32 | Component UI game chung (chip, bàn, timer, SFX, toast) | [docs/game-ui.md](docs/game-ui.md), [packages/game-ui](packages/game-ui) |
 
 ## Môi trường dev
 
@@ -44,5 +45,6 @@ python3 -m http.server 8080
 
 - Đăng nhập: http://localhost:8080/prototype/auth/
 - Design system: http://localhost:8080/prototype/design-system/
+- Component UI game: http://localhost:8080/prototype/game-ui/
 
 Prototype đăng nhập không gọi API. Mật khẩu `otp` mở bước OTP. OTP đúng là `123456`. Mật khẩu `sai` hiện lỗi đăng nhập.

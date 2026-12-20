@@ -116,7 +116,7 @@ Big Win dùng chung cho Slot, nổ hũ, và các màn thắng lớn khác. Task 
 
 ## 8. Thành phần dùng lại
 
-Token phục vụ các thành phần sau. Task này cung cấp token và mẫu; component đầy đủ của bàn chơi thuộc CORE-T32.
+Token phục vụ các thành phần sau. Task này cung cấp token và mẫu; component đầy đủ của bàn chơi nằm ở [`docs/game-ui.md`](game-ui.md) (CORE-T32).
 
 - Nút chính, nút phụ, nút OAuth
 - Input, checkbox, thông báo lỗi

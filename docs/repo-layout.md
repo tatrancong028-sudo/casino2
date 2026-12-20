@@ -19,6 +19,7 @@ apps/
 packages/
   shared/          Kiểu dùng chung, health helper, envelope WS
   ws-sdk/          SDK WebSocket dùng chung cho 9 game
+  game-ui/         Component UI game chung: chip, bàn, timer, SFX, toast
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện

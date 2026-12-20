@@ -21,6 +21,23 @@ export default tseslint.config(
     }
   },
   {
+    files: ["packages/game-ui/**/*.ts"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        HTMLElement: "readonly",
+        HTMLButtonElement: "readonly",
+        AudioContext: "readonly",
+        OscillatorType: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly"
+      }
+    }
+  },
+  {
     files: ["scripts/**/*.mjs", "eslint.config.js"],
     languageOptions: {
       ecmaVersion: 2022,

@@ -1,0 +1,240 @@
+/* CORE-T32 — shared game UI. Virtual xu only. */
+
+.gui-chip-tray,
+.gui-actions,
+.gui-toast-host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.gui-chip-tray {
+  justify-content: center;
+}
+
+.gui-chip {
+  width: 56px;
+  height: 56px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  border: 3px dashed rgba(244, 239, 228, 0.7);
+  color: var(--color-ivory);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+.gui-chip__value,
+.gui-chip__unit {
+  display: block;
+  text-align: center;
+}
+
+.gui-chip__unit {
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+}
+
+.gui-chip--ivory { background: #3a4254; }
+.gui-chip--green { background: #1f6b4a; }
+.gui-chip--blue { background: #24508c; }
+.gui-chip--red { background: #8c2f3b; }
+.gui-chip--gold {
+  background: var(--color-gold-deep);
+  color: var(--color-ink);
+}
+
+.gui-chip.is-selected {
+  outline: 3px solid var(--color-gold);
+}
+
+.gui-table {
+  background: var(--color-felt-deep);
+  border: 2px solid var(--color-gold-deep);
+  border-radius: 28px;
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.gui-table__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+}
+
+.gui-table__kicker,
+.gui-table__balance,
+.gui-timer__label,
+.gui-timer__source {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.gui-table__title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+}
+
+.gui-table__meta {
+  text-align: right;
+}
+
+.gui-table__balance {
+  font-family: var(--font-mono);
+  color: var(--color-gold);
+  margin-bottom: var(--space-2);
+}
+
+.gui-table__felt {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  background: var(--color-felt);
+  border-radius: 20px;
+  padding: var(--space-4);
+  min-height: 180px;
+}
+
+.gui-spot {
+  min-height: 96px;
+  border: 1px solid rgba(226, 184, 74, 0.45);
+  border-radius: var(--radius-lg);
+  background: rgba(7, 11, 20, 0.28);
+  color: var(--color-ivory);
+  display: grid;
+  gap: var(--space-2);
+  place-content: center;
+  cursor: pointer;
+  font: inherit;
+}
+
+.gui-spot__amount {
+  font-family: var(--font-mono);
+  color: var(--color-gold);
+}
+
+.gui-table.is-locked .gui-spot {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.gui-timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+}
+
+.gui-timer__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  color: var(--color-ivory);
+}
+
+.gui-timer.is-urgent .gui-timer__value {
+  color: var(--color-danger);
+}
+
+.gui-timer.is-expired .gui-timer__value {
+  color: var(--color-text-muted);
+}
+
+.gui-actions {
+  justify-content: center;
+}
+
+.gui-btn,
+.gui-audio-toggle {
+  min-height: var(--control-height);
+  min-width: 72px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.gui-btn--ghost,
+.gui-audio-toggle {
+  background: transparent;
+  color: var(--color-ivory);
+  border: 1px solid var(--color-border);
+}
+
+.gui-btn--primary {
+  background: var(--color-gold);
+  color: var(--color-ink);
+  border: 0;
+}
+
+.gui-btn:disabled,
+.gui-audio-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gui-toast-host {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  left: var(--space-4);
+  z-index: 20;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gui-toast {
+  pointer-events: auto;
+  max-width: 360px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.gui-toast--success { border-color: var(--color-success); }
+.gui-toast--error { border-color: var(--color-danger); }
+
+@media (max-width: 767px) {
+  .gui-table {
+    padding: var(--space-3);
+    border-radius: 20px;
+  }
+
+  .gui-table__header {
+    flex-direction: column;
+  }
+
+  .gui-table__meta {
+    text-align: left;
+    width: 100%;
+  }
+
+  .gui-chip {
+    width: 52px;
+    height: 52px;
+  }
+
+  .gui-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gui-btn,
+  .gui-audio-toggle {
+    width: 100%;
+  }
+}

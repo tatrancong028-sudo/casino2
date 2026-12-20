@@ -65,4 +65,4 @@ Mặc định SDK gửi ping mỗi 3000 ms. `heartbeatIntervalMs: 0` tắt vòng
 ## 6. Việc task này chưa làm
 
 - Hydrate state bàn và đồng bộ đồng hồ: CORE-T23
-- UI sảnh và component game: CORE-T32, CORE-T35
+- UI sảnh: CORE-T35. Component game dùng chung nằm ở CORE-T32 (`@casino/game-ui`).
