@@ -18,7 +18,7 @@ import {
   placeTicket
 } from "@casino/game-workers";
 import { getHealth } from "./index.js";
-import { bearerToken, clientIp, readJson, send } from "./http.js";
+import { bearerToken, clientIp, readJson, send, sendCorsPreflight } from "./http.js";
 
 async function requireUserId(req: IncomingMessage): Promise<string> {
   const token = bearerToken(req);
@@ -44,6 +44,11 @@ export function createApiServer(pool: DbPool = createPool()) {
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const url = req.url ?? "/";
+
+      if (req.method === "OPTIONS") {
+        sendCorsPreflight(res);
+        return;
+      }
 
       if (req.method === "GET" && url === "/health") {
         send(res, 200, {
