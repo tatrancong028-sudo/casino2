@@ -43,3 +43,22 @@ export {
   type DbClient,
   type DbPool
 } from "./db.js";
+
+export {
+  CLIENT_EVENTS,
+  WS_ERROR_CODE_LIST,
+  WS_ERROR_CODES,
+  WS_EVENTS,
+  createEnvelope,
+  isHeartbeatMessage,
+  isWsErrorCode,
+  parseEnvelope,
+  parseEnvelopeJson,
+  type EnvelopeParseFailure,
+  type EnvelopeParseResult,
+  type EnvelopeParseSuccess,
+  type WsEnvelope,
+  type WsErrorCode,
+  type WsErrorPayload,
+  type WsEvent
+} from "./protocol.js";

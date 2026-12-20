@@ -8,6 +8,21 @@ export function getHealth() {
 
 export { extractAccessToken } from "./auth.js";
 export {
+  CLIENT_EVENTS,
+  WS_ERROR_CODE_LIST,
+  WS_ERROR_CODES,
+  WS_EVENTS,
+  createEnvelope,
+  isHeartbeatMessage,
+  isWsErrorCode,
+  parseEnvelope,
+  parseEnvelopeJson,
+  type WsEnvelope,
+  type WsErrorCode,
+  type WsErrorPayload,
+  type WsEvent
+} from "@casino/shared";
+export {
   createWsGateway,
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
