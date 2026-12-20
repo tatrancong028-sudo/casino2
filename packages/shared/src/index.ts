@@ -43,3 +43,28 @@ export {
   type DbClient,
   type DbPool
 } from "./db.js";
+
+export {
+  csprngBytes,
+  csprngHex,
+  csprngInt,
+  csprngIntInclusive
+} from "./csprng.js";
+
+export {
+  FairRound,
+  SERVER_SEED_BYTES,
+  SERVER_SEED_HASH_ALGO,
+  fairDigestHex,
+  fairHmac,
+  fairInt,
+  hashServerSeed,
+  hashesEqual,
+  verifyFairInt,
+  verifyFairRound,
+  type FairCommitment,
+  type FairReveal,
+  type FairRoundPublic,
+  type FairVerifyInput,
+  type FairVerifyResult
+} from "./provably-fair.js";

@@ -17,7 +17,10 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 | CORE-T20 | WebSocket Gateway JWT và heartbeat | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
+| CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md), [packages/shared](packages/shared) |
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
+| TX-T01 | Đặc tả luật Tài Xỉu | [docs/games/tai-xiu.md](docs/games/tai-xiu.md) |
+| TX-T03 | FSM phiên Tài Xỉu 45s / 5s / 10s, 3 xúc xắc CSPRNG | [docs/tai-xiu-fsm.md](docs/tai-xiu-fsm.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 
