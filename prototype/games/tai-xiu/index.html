@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Tài Xỉu</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../../../design/big-win.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./tai-xiu.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">TX-T02 · Prototype bàn Tài Xỉu</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app taixiu">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Tài Xỉu</p>
+              <p class="brand__meta">Phiên 60s · 3 xúc xắc · xu ảo</p>
+            </div>
+          </div>
+          <div class="tx-meta">
+            <div class="jackpot" title="Hũ Bão">
+              <span>Hũ</span>
+              <strong class="mono" id="jackpot">12.480</strong>
+            </div>
+            <div class="wallet" id="wallet">12.500 xu</div>
+          </div>
+        </div>
+
+        <div class="tx-layout">
+          <section class="felt tx-table" aria-label="Bàn Tài Xỉu">
+            <div class="tx-status">
+              <div>
+                <p class="tx-status__round">Phiên <span class="mono" id="round-no">1286</span></p>
+                <p id="phase-label">Đặt cược</p>
+              </div>
+              <p class="mono tx-timer" id="timer">45s</p>
+            </div>
+
+            <div class="bowl-wrap" id="bowl-wrap">
+              <div class="dice-row" id="dice-row" aria-live="polite">
+                <div class="die" data-die="0" data-face="1" aria-label="Xúc xắc 1"></div>
+                <div class="die" data-die="1" data-face="1" aria-label="Xúc xắc 2"></div>
+                <div class="die" data-die="2" data-face="1" aria-label="Xúc xắc 3"></div>
+              </div>
+              <button type="button" class="bowl" id="bowl" aria-label="Bát xúc xắc. Kéo lên để nặn.">
+                <span class="bowl__knob"></span>
+                <span class="bowl__label">Bát</span>
+              </button>
+              <p class="bowl-hint" id="bowl-hint">Kéo bát lên để nặn, hoặc bấm Mở bát.</p>
+              <p class="tx-result" id="result-label">Chờ mở bát</p>
+            </div>
+
+            <div class="tx-spots" role="group" aria-label="Cửa cược">
+              <button type="button" class="spot spot--xiu" data-spot="XIU">
+                <span>Xỉu</span>
+                <small>4–10 · 1:1 trừ phí 2%</small>
+                <em class="mono" data-table>8.420 · 126 người</em>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--tai" data-spot="TAI">
+                <span>Tài</span>
+                <small>11–17 · 1:1 trừ phí 2%</small>
+                <em class="mono" data-table>9.150 · 141 người</em>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+            </div>
+            <p class="tx-note">Một cửa mỗi phiên. Bão (3 mặt giống nhau) thắng Tài và Xỉu; hũ chia cho người còn cược hiệu lực. Không có cửa cược Bão.</p>
+          </section>
+
+          <aside class="panel roads" id="roads-panel">
+            <div class="roads__head">
+              <h2>Bảng cầu 100 phiên</h2>
+              <div class="roads__zoom" role="group" aria-label="Thu phóng bảng cầu">
+                <button type="button" class="secondary" id="roads-zoom-out" aria-label="Thu nhỏ">−</button>
+                <span class="mono" id="roads-zoom-label">100%</span>
+                <button type="button" class="secondary" id="roads-zoom-in" aria-label="Phóng to">+</button>
+                <button type="button" class="secondary" id="roads-toggle" aria-expanded="true">Thu gọn</button>
+              </div>
+            </div>
+            <div class="roads__body" id="roads-body">
+              <div class="roads__stats" id="roads-stats"></div>
+              <div class="road-legend" aria-hidden="true">
+                <span><i class="bead bead--tai"></i> Tài</span>
+                <span><i class="bead bead--xiu"></i> Xỉu</span>
+                <span><i class="bead bead--bao"></i> Bão</span>
+              </div>
+              <div class="road-grid" id="road-grid" role="img" aria-label="Cầu 100 phiên gần nhất"></div>
+              <ol class="road-sums" id="road-sums" aria-label="Tổng điểm các phiên gần"></ol>
+            </div>
+          </aside>
+        </div>
+
+        <div class="tx-controls">
+          <div class="chips" role="group" aria-label="Mệnh giá chip">
+            <button type="button" class="chip-btn is-active" data-chip="10">10</button>
+            <button type="button" class="chip-btn" data-chip="50">50</button>
+            <button type="button" class="chip-btn" data-chip="100">100</button>
+            <button type="button" class="chip-btn" data-chip="500">500</button>
+            <button type="button" class="chip-btn" data-chip="1000">1.000</button>
+          </div>
+          <div class="tx-actions">
+            <button type="button" class="secondary" id="btn-shake">Lắc bát</button>
+            <button type="button" class="secondary" id="btn-open">Mở bát</button>
+            <button type="button" class="secondary" id="btn-clear">Xóa cược</button>
+            <button type="button" class="secondary" id="btn-allin">Tất tay</button>
+            <button type="button" class="secondary" id="btn-history">Lịch sử cược</button>
+            <button type="button" class="primary" id="btn-confirm">Xác nhận</button>
+          </div>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="history-modal" hidden>
+    <div class="modal__backdrop" data-close-history></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="modal__head">
+        <h2 id="history-title">Lịch sử cược</h2>
+        <button type="button" class="secondary" id="btn-history-close">Đóng</button>
+      </div>
+      <p class="modal__lead">Số đặt, hoàn cân cửa, và cược hiệu lực. Xu ảo, không phải tiền thật.</p>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Phiên</th>
+              <th>Cửa</th>
+              <th>Đặt</th>
+              <th>Hoàn</th>
+              <th>Hiệu lực</th>
+              <th>Kết quả</th>
+              <th>Nhận</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+      <ul class="history-cards" id="history-cards"></ul>
+    </div>
+  </div>
+
+  <script src="../shared/table.js"></script>
+  <script src="./tai-xiu.js"></script>
+</body>
+</html>
