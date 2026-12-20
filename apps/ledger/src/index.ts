@@ -12,6 +12,22 @@ export function isAccountType(value: string): value is AccountType {
 
 export { LedgerError } from "./errors.js";
 export {
+  BATCH_SETTLE_GAMES,
+  settleBatch,
+  type BatchSettleCommand,
+  type BatchSettleGame,
+  type BatchSettleItem,
+  type BatchSettleOutcome,
+  type BatchSettleResult
+} from "./batch.js";
+export {
+  cacheWalletSnapshot,
+  closeRedis,
+  readWalletCache,
+  RECON_ALERT_CHANNEL,
+  walletCacheKey
+} from "./cache.js";
+export {
   ensureUserAccounts,
   ensureUserAccountsTx,
   getWallet,
@@ -30,3 +46,5 @@ export {
   type SettleWinCommand,
   type WalletSnapshot
 } from "./engine.js";
+export { reconcileLedger, runReconciliation, type ReconMismatch, type ReconReport } from "./recon.js";
+export { reconIntervalMs, startReconJob, type ReconJobHandle } from "./recon-job.js";

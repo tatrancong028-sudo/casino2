@@ -239,8 +239,11 @@ Retry mạng an toàn. Worker gửi lại cùng key và cùng payload.
 - Available trên `wallets` bằng số dư tài khoản `AVAILABLE`.
 - Locked trên `wallets` bằng số dư tài khoản `LOCKED`.
 - Tổng xu lưu thông = tổng Available + tổng Locked + tổng Jackpot.
+- Nếu Redis đang giữ cache `casino:wallet:{user_id}`, Available/Locked trên cache phải khớp ảnh chụp `wallets`.
 
-Lệch thì cảnh báo. Không tự sửa số dư ngoài một journal điều chỉnh có audit.
+Lệch thì job ghi log JSON `ledger.recon.mismatch` và `PUBLISH` channel Redis `casino:ledger:recon-alert`. Không tự sửa số dư ngoài một journal điều chỉnh có audit.
+
+Job chạy trong process Ledger. `LEDGER_RECON_INTERVAL_MS` mặc định `60000`. Đặt `0` để tắt. `GET` hoặc `POST /internal/ledger/recon` chạy một lần và trả báo cáo.
 
 ## 9. Engine CORE-T14
 
@@ -253,10 +256,27 @@ Code nằm ở [`apps/ledger`](../apps/ledger). Lệnh `GRANT`, `LOCK`, `REFUND`
 
 Replay cùng key và cùng payload trả journal cũ. Cùng key khác payload bị từ chối.
 
-## 10. Việc đặc tả này chưa làm
+Sau commit, Ledger ghi cache Redis `casino:wallet:{user_id}` nếu `REDIS_URL` có. Mất Redis không rollback journal.
 
-- Batch settlement: CORE-T15.
-- Job đối soát: CORE-T16.
+## 10. Batch settlement CORE-T15
+
+Game phiên đông người (Tài Xỉu, Xóc Đĩa, Lô Đề; Baccarat và Bầu Cua dùng cùng API) gọi `POST /internal/ledger/settle-batch`.
+
+Mỗi phần tử là một journal `SETTLE_WIN`, `SETTLE_LOSS`, hoặc `REFUND` với idempotency key riêng. Không gộp nhiều user vào một key.
+
+Trong một chunk (mặc định 100, tối đa 500; tối đa 2000 item / request):
+
+1. Khóa advisory theo từng key, đọc replay hàng loạt.
+2. `SELECT ... FOR UPDATE` mọi `ledger_accounts` liên quan theo `id`, rồi mọi `wallets` theo `user_id`.
+3. Áp từng item trên số dư đã khóa, kể cả nhiều cửa của cùng một user.
+4. Ghi journal, entries, cập nhật wallet, và idempotency bằng `UNNEST` (bulk insert/update) trong một commit.
+
+Chunk đã commit được replay khi worker gửi lại cùng key. Chunk lỗi rollback cả chunk. Payload khác trên cùng key bị từ chối.
+
+Mẫu key giữ mục 6, ví dụ `tai-xiu:settle:{hand_id}:{user_id}`.
+
+## 11. Việc đặc tả này chưa làm
+
 - Công thức phí và tỷ lệ từng game: task BA của từng game.
 - UI ví: CORE-T18.
 - FEE, JACKPOT, PVP_TRANSFER, ADMIN_ADJUST trên engine.
