@@ -14,11 +14,11 @@ apps/
   ledger/          Sổ cái xu ảo
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
-  backoffice/      CMS và quản trị
+  backoffice/      CMS và quản trị, UI cấu hình 9 game
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
   shared/          Kiểu dùng chung, health helper
-db/schema/         SQL lõi CORE-T02, RBAC CORE-T43, kỳ Lô Đề LD-T03, cấu hình game CORE-T45
+db/schema/         SQL lõi CORE-T02, RBAC CORE-T43, kỳ Lô Đề LD-T03, cấu hình game CORE-T45, tỷ lệ thưởng CORE-T49
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện
 prototype/         Màn hình tĩnh
@@ -63,5 +63,5 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
-3. Job `schema`, áp `db/schema/001_core.sql`, `002_admin_rbac.sql`, `003_lotto_periods.sql`, `004_game_config.sql` lên PostgreSQL 16
+3. Job `schema`, áp `db/schema/001_core.sql`, `002_admin_rbac.sql`, `003_lotto_periods.sql`, `004_game_config.sql`, `005_game_payout.sql` lên PostgreSQL 16
 4. Job `test`, chạy `npm test`

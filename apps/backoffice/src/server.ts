@@ -7,5 +7,6 @@ if (!token) {
 }
 
 const store = AdminStore.fromEnv();
+await store.hydrateRolesFromDb();
 const server = await listenAdminServer(store, token);
 console.log("backoffice admin API listening", server.address());

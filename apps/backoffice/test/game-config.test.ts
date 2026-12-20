@@ -60,6 +60,7 @@ async function resetGame(pool: pg.Pool, redis: ReturnType<typeof createClient>):
             min_stake_xu = 1,
             max_stake_xu = 100000,
             fee_bps = 0,
+            reward_bps = 10000,
             published_version = 1,
             pending_version = NULL,
             updated_at = now()
@@ -163,7 +164,8 @@ test("admin can version, review, roll back before reload, then publish Redis", a
         enabled: false,
         maintenance: true,
         limits: { minStakeXu: 10, maxStakeXu: 50_000 },
-        fees: { feeBps: 250 }
+        fees: { feeBps: 250 },
+        payouts: { rewardBps: 12_000 }
       })
     });
     if (patched.status !== 200) {
@@ -172,7 +174,13 @@ test("admin can version, review, roll back before reload, then publish Redis", a
     const patchedBody = (await patched.json()) as {
       pendingVersion: number;
       publishedVersion: number;
-      pending: { version: number; enabled: boolean; maintenance: boolean; fees: { feeBps: number } };
+      pending: {
+        version: number;
+        enabled: boolean;
+        maintenance: boolean;
+        fees: { feeBps: number };
+        payouts: { rewardBps: number };
+      };
       published: { version: number; enabled: boolean };
     };
     assert.equal(patchedBody.publishedVersion, 1);
@@ -181,6 +189,7 @@ test("admin can version, review, roll back before reload, then publish Redis", a
     assert.equal(patchedBody.pending.enabled, false);
     assert.equal(patchedBody.pending.maintenance, true);
     assert.equal(patchedBody.pending.fees.feeBps, 250);
+    assert.equal(patchedBody.pending.payouts.rewardBps, 12_000);
     assert.equal(patchedBody.published.enabled, true);
     assert.equal(await redis.get(gameConfigRedisKey(GAME)), null);
     assert.equal(worker.get(GAME).version, 1);
@@ -230,7 +239,8 @@ test("admin can version, review, roll back before reload, then publish Redis", a
         maintenance: true,
         minStakeXu: 5,
         maxStakeXu: 20_000,
-        feeBps: 150
+        feeBps: 150,
+        rewardBps: 15_000
       })
     });
     assert.equal(patchedAgain.status, 200);
@@ -250,12 +260,14 @@ test("admin can version, review, roll back before reload, then publish Redis", a
       publishedVersion: number;
       maintenance: boolean;
       fees: { feeBps: number };
+      payouts: { rewardBps: number };
       limits: { maxStakeXu: number };
     };
     assert.equal(reloadedBody.pendingVersion, null);
     assert.equal(reloadedBody.publishedVersion, 3);
     assert.equal(reloadedBody.maintenance, true);
     assert.equal(reloadedBody.fees.feeBps, 150);
+    assert.equal(reloadedBody.payouts.rewardBps, 15_000);
     assert.equal(reloadedBody.limits.maxStakeXu, 20_000);
 
     const cached = await redis.get(gameConfigRedisKey(GAME));
@@ -264,11 +276,13 @@ test("admin can version, review, roll back before reload, then publish Redis", a
       version: number;
       maintenance: boolean;
       fees: { feeBps: number };
+      payouts: { rewardBps: number };
       unit: string;
     };
     assert.equal(cachedBody.version, 3);
     assert.equal(cachedBody.maintenance, true);
     assert.equal(cachedBody.fees.feeBps, 150);
+    assert.equal(cachedBody.payouts.rewardBps, 15_000);
     assert.equal(cachedBody.unit, "xu");
 
     const deadline = Date.now() + 2000;
@@ -278,6 +292,7 @@ test("admin can version, review, roll back before reload, then publish Redis", a
     assert.equal(worker.get(GAME).version, 3);
     assert.equal(worker.get(GAME).maintenance, true);
     assert.equal(worker.get(GAME).fees.feeBps, 150);
+    assert.equal(worker.get(GAME).payouts.rewardBps, 15_000);
 
     const auditRows = await pool.query<{
       action: string;

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Cấu hình 9 game</title>
+  <link rel="icon" href="/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="login-view" class="login">
+    <section class="login__card">
+      <img src="/mascot-cat.svg" alt="Linh vật Sảnh Xu" width="72" height="72">
+      <p class="brand">Sảnh Xu Backoffice</p>
+      <h1>Cấu hình 9 game</h1>
+      <p class="lead">Mạng nội bộ. Xu ảo — không đổi thành tiền thật. Không có nạp, rút, hay thanh toán tiền thật.</p>
+      <form id="login-form" novalidate>
+        <label for="token">Token nội bộ</label>
+        <input id="token" name="token" type="password" autocomplete="off" required>
+        <label for="user-id">Mã admin (UUID)</label>
+        <input id="user-id" name="userId" autocomplete="username" required>
+        <p class="error" id="login-error" hidden></p>
+        <button class="primary" type="submit">Vào trang cấu hình</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="app-view" class="app" hidden>
+    <header class="top">
+      <div class="top__brand">
+        <img src="/mascot-cat.svg" alt="" width="40" height="40">
+        <div>
+          <p class="brand">Sảnh Xu Backoffice</p>
+          <p class="muted" id="actor-line">—</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Mục quản trị">
+        <button type="button" class="tab is-active" data-tab="games">Cấu hình game</button>
+        <button type="button" class="tab" data-tab="events">Sự kiện</button>
+      </nav>
+      <button type="button" class="ghost" id="logout">Đăng xuất</button>
+    </header>
+
+    <p class="banner" id="banner" hidden role="status"></p>
+
+    <main id="games-panel" class="layout">
+      <aside class="games" aria-label="Chín game">
+        <h2>9 game</h2>
+        <p class="muted">Chỉnh riêng từng game. Lưu tạo phiên bản chờ, chưa hot-reload.</p>
+        <div id="game-list" class="game-list"></div>
+      </aside>
+
+      <section class="editor" aria-labelledby="game-title">
+        <div class="editor__head">
+          <div>
+            <h1 id="game-title">Chọn một game</h1>
+            <p class="muted" id="game-status">Hạn mức bàn, tỷ lệ thưởng, bảo trì. Đơn vị xu.</p>
+          </div>
+          <div class="pills" id="game-pills"></div>
+        </div>
+
+        <form id="config-form" class="form" hidden>
+          <fieldset>
+            <legend>Trạng thái</legend>
+            <label class="switch"><input type="checkbox" id="enabled"> Bật game</label>
+            <label class="switch"><input type="checkbox" id="maintenance"> Chế độ bảo trì</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Hạn mức bàn (xu)</legend>
+            <div class="grid-2">
+              <label for="min-stake">Cược tối thiểu
+                <input id="min-stake" name="minStakeXu" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+              <label for="max-stake">Cược tối đa
+                <input id="max-stake" name="maxStakeXu" type="number" min="1" step="1" inputmode="numeric">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tỷ lệ thưởng và phí</legend>
+            <div class="grid-2">
+              <label for="reward-bps">Tỷ lệ thưởng (bps)
+                <input id="reward-bps" name="rewardBps" type="number" min="0" max="1000000" step="1" inputmode="numeric">
+              </label>
+              <label for="fee-bps">Phí sàn (bps)
+                <input id="fee-bps" name="feeBps" type="number" min="0" max="10000" step="1" inputmode="numeric">
+              </label>
+            </div>
+            <p class="hint" id="payout-hint">10000 bps = thưởng 1:1 trên xu ảo. Phí 100 bps = 1%.</p>
+          </fieldset>
+
+          <div class="compare" id="compare"></div>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="save-btn">Lưu phiên bản</button>
+            <button class="secondary" type="button" id="rollback-btn">Rollback bản chờ</button>
+            <button class="secondary" type="button" id="reload-btn">Hot-reload</button>
+          </div>
+          <p class="hint">Xem lại phiên bản và rollback trước khi hot-reload. Redis chỉ nhận bản đã publish.</p>
+        </form>
+
+        <section class="versions" id="versions-panel" hidden>
+          <h2>Phiên bản</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ver</th>
+                  <th>Trạng thái</th>
+                  <th>Bật</th>
+                  <th>Bảo trì</th>
+                  <th>Min–Max</th>
+                  <th>Thưởng</th>
+                  <th>Phí</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="version-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <main id="events-panel" class="events" hidden>
+      <h1>Quản lý sự kiện</h1>
+      <p class="lead">Màn hình này thuộc Backoffice cấu hình 9 game và quản lý sự kiện. API nhiệm vụ, điểm danh, vòng quay và VIP (CORE-T38–T42) chưa có trên nhánh cấu hình game.</p>
+      <ul class="event-list">
+        <li>
+          <strong>Nhiệm vụ ngày / tuần</strong>
+          <span class="muted">Chưa gắn API. Không tạo sự kiện giả.</span>
+        </li>
+        <li>
+          <strong>Điểm danh và vòng quay</strong>
+          <span class="muted">Chưa gắn API. Thưởng nếu có vẫn là xu ảo.</span>
+        </li>
+        <li>
+          <strong>Banner sảnh</strong>
+          <span class="muted">Chưa gắn API sự kiện.</span>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="foot">Xu ảo. Xu không đổi thành tiền thật. Không có cổng thanh toán tiền thật.</footer>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

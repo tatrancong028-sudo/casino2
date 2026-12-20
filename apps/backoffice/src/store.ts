@@ -20,16 +20,19 @@ export class AdminStore {
   readonly players: PgPlayerDirectory | null;
   readonly gameConfig: PgGameConfig | null;
   readonly #roles = new Map<string, AdminRole>();
+  readonly #pool: pg.Pool | null;
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
 
   constructor(
     audit: AuditSink = new AuditLog(),
     players: PgPlayerDirectory | null = null,
-    gameConfig: PgGameConfig | null = null
+    gameConfig: PgGameConfig | null = null,
+    pool: pg.Pool | null = null
   ) {
     this.audit = audit;
     this.players = players;
     this.gameConfig = gameConfig;
+    this.#pool = pool;
   }
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
@@ -43,8 +46,21 @@ export class AdminStore {
     return new AdminStore(
       audit,
       new PgPlayerDirectory(pool, audit),
-      new PgGameConfig(pool, audit, redis)
+      new PgGameConfig(pool, audit, redis),
+      pool
     );
+  }
+
+  async hydrateRolesFromDb(): Promise<void> {
+    if (!this.#pool) return;
+    const result = await this.#pool.query<{ user_id: string; role: AdminRole }>(
+      `SELECT user_id, role FROM casino.admin_roles`
+    );
+    for (const row of result.rows) {
+      if (isAdminRole(row.role)) {
+        this.#roles.set(row.user_id, row.role);
+      }
+    }
   }
 
   requirePlayers(): PgPlayerDirectory {
