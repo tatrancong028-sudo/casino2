@@ -19,7 +19,7 @@ apps/
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02
-docs/              HLD, ERD, ledger, UI
+docs/              HLD, ERD, ledger, UI, luật game, FSM Poker
 design/            Token và tài nguyên nhận diện
 prototype/         Màn hình tĩnh
 ```
