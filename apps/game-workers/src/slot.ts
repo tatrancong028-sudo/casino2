@@ -60,6 +60,24 @@ export {
 } from "./slot/session.js";
 
 export {
+  DEFAULT_PAID_SPINS,
+  DEFAULT_TOTAL_BET,
+  DESIGNED_GAME_RTP,
+  DESIGNED_JACKPOT_RTP,
+  DESIGNED_RTP,
+  RTP_TOLERANCE,
+  csprngDraw,
+  formatSlotRtpReport,
+  playPaidRound,
+  seededDraw,
+  simulateSlotRtp,
+  type RoundWin,
+  type SimulateOptions,
+  type SlotDraw,
+  type SlotRtpReport
+} from "./slot/simulate.js";
+
+export {
   DurableSlotFeatureStore,
   MemorySlotFeatureStore,
   PgSlotFeatureStore,
