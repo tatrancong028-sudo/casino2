@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { register } from "@casino/account";
-import { createPool, type DbPool } from "@casino/shared";
+import { WS_EVENTS, createEnvelope, createPool, type DbPool } from "@casino/shared";
 import WebSocket from "ws";
 import { createWsGateway } from "../src/index.js";
 
@@ -111,8 +111,14 @@ function inbox(socket: WebSocket): Inbox {
   };
 }
 
+function fanoutPayload(message: Record<string, unknown>) {
+  const payload = message.payload;
+  if (!payload || typeof payload !== "object") return undefined;
+  return (payload as { payload?: unknown }).payload;
+}
+
 function isFanout(message: Record<string, unknown>, payload: unknown) {
-  return message.type === "message" && JSON.stringify(message.payload) === JSON.stringify(payload);
+  return message.event === WS_EVENTS.MESSAGE && JSON.stringify(fanoutPayload(message)) === JSON.stringify(payload);
 }
 
 async function openClient(port: number) {
@@ -120,13 +126,19 @@ async function openClient(port: number) {
   const socket = connect(port, session.accessToken);
   const box = inbox(socket);
   await waitForOpen(socket);
-  await box.waitFor((message) => message.type === "connected");
+  await box.waitFor((message) => message.event === WS_EVENTS.CONNECTED);
   return { session, socket, box };
 }
 
 async function joinRoom(client: Awaited<ReturnType<typeof openClient>>, roomId: string) {
-  client.socket.send(JSON.stringify({ type: "join", roomId }));
-  await client.box.waitFor((message) => message.type === "joined" && message.roomId === roomId);
+  client.socket.send(JSON.stringify(createEnvelope(WS_EVENTS.JOIN, { roomId }, 1)));
+  await client.box.waitFor(
+    (message) =>
+      message.event === WS_EVENTS.JOINED &&
+      Boolean(message.payload) &&
+      typeof message.payload === "object" &&
+      (message.payload as { roomId?: string }).roomId === roomId
+  );
 }
 
 async function expectNoFanout(box: Inbox, payload: unknown, waitMs = 250) {
@@ -161,8 +173,9 @@ describe("ws redis pub/sub", () => {
       assert.ok(receivers >= 1);
 
       const delivered = await target.box.waitFor((message) => isFanout(message, payload));
-      assert.equal(delivered.target, "user");
-      assert.equal(delivered.userId, target.session.user.id);
+      const body = delivered.payload as { target?: string; userId?: string };
+      assert.equal(body.target, "user");
+      assert.equal(body.userId, target.session.user.id);
       await expectNoFanout(other.box, payload);
 
       target.socket.close();
