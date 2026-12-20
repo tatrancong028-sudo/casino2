@@ -378,6 +378,6 @@ Double-click Spin dùng cùng idempotency key của client request. Key cũ tr�
 ## 14. Việc task này chưa làm
 
 - Engine quay và quét line: SL-T03.
-- Lưu state Free Spins: SL-T04.
+- Lưu state Free Spins: SL-T04 (`apps/game-workers/src/slot/session.ts`, `db/schema/004_slot_free_spins.sql`).
 - API Spin và pool thật: SL-T05.
 - Mô phỏng 10 triệu lượt: SL-T06.
