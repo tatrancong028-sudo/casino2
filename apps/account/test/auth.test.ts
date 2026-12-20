@@ -2,10 +2,20 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createPool, type DbPool } from "@casino/shared";
-import { AuthError, login, refresh, register, revoke } from "../src/index.js";
+import {
+  AuthError,
+  closeAccountRedis,
+  isTwoFactorChallenge,
+  login,
+  refresh,
+  register,
+  revoke
+} from "../src/index.js";
 
 process.env.JWT_SECRET ??= "dev-only-change-me-use-32-chars-min";
 process.env.NEW_USER_GRANT_XU ??= "1000";
+process.env.REDIS_URL ??= "redis://localhost:6379";
+process.env.MAX_ACCOUNTS_PER_FINGERPRINT ??= "3";
 
 const pool: DbPool = createPool(
   process.env.DIRECT_DATABASE_URL ??
@@ -17,6 +27,10 @@ function unique(prefix: string) {
   return `${prefix}${randomUUID().replace(/-/g, "").slice(0, 10)}`;
 }
 
+function fingerprint(label: string) {
+  return `fp-${label}-${randomUUID()}`;
+}
+
 describe("auth flows", () => {
   before(async () => {
     await pool.query("SELECT 1");
@@ -24,6 +38,7 @@ describe("auth flows", () => {
 
   after(async () => {
     await pool.end();
+    await closeAccountRedis();
   });
 
   test("registers with username, email, or phone and grants coins through the ledger", async () => {
@@ -31,12 +46,14 @@ describe("auth flows", () => {
     const emailUser = await register(pool, {
       username,
       email: `${username}@example.test`,
-      password: "password1"
+      password: "password1",
+      fingerprint: fingerprint("reg")
     });
     assert.equal(emailUser.wallet.available, "1000");
     assert.equal(emailUser.wallet.locked, "0");
     assert.ok(emailUser.accessToken);
     assert.ok(emailUser.refreshToken);
+    assert.equal(emailUser.device.trusted, false);
 
     const journals = await pool.query(
       `SELECT j.operation, i.idempotency_key
@@ -61,14 +78,19 @@ describe("auth flows", () => {
     const phoneUser = await register(pool, {
       username: phoneName,
       phone: `09${Math.floor(10000000 + Math.random() * 89999999)}`,
-      password: "password1"
+      password: "password1",
+      fingerprint: fingerprint("phone")
     });
     assert.equal(phoneUser.wallet.available, "1000");
   });
 
   test("registers with email only and grants coins through the ledger", async () => {
     const email = `${unique("em")}@example.test`;
-    const created = await register(pool, { email, password: "password1" });
+    const created = await register(pool, {
+      email,
+      password: "password1",
+      fingerprint: fingerprint("email")
+    });
     assert.equal(created.user.email, email);
     assert.equal(created.user.phone, null);
     assert.match(created.user.username, /^[a-z0-9_]{3,32}$/);
@@ -85,13 +107,24 @@ describe("auth flows", () => {
     assert.equal(journals.rowCount, 1);
     assert.equal(journals.rows[0].operation, "GRANT");
 
-    const loggedIn = await login(pool, { identifier: email, password: "password1" });
-    assert.equal(loggedIn.user.id, created.user.id);
+    const loggedIn = await login(pool, {
+      identifier: email,
+      password: "password1",
+      fingerprint: fingerprint("email-login")
+    });
+    assert.equal(isTwoFactorChallenge(loggedIn), false);
+    if (!isTwoFactorChallenge(loggedIn)) {
+      assert.equal(loggedIn.user.id, created.user.id);
+    }
   });
 
   test("registers with phone only and grants coins through the ledger", async () => {
     const phone = `07${Math.floor(10000000 + Math.random() * 89999999)}`;
-    const created = await register(pool, { phone, password: "password1" });
+    const created = await register(pool, {
+      phone,
+      password: "password1",
+      fingerprint: fingerprint("phone-only")
+    });
     assert.equal(created.user.phone, phone);
     assert.equal(created.user.email, null);
     assert.match(created.user.username, /^[a-z0-9_]{3,32}$/);
@@ -108,43 +141,86 @@ describe("auth flows", () => {
     assert.equal(journals.rowCount, 1);
     assert.equal(journals.rows[0].operation, "GRANT");
 
-    const loggedIn = await login(pool, { identifier: phone, password: "password1" });
-    assert.equal(loggedIn.user.id, created.user.id);
+    const loggedIn = await login(pool, {
+      identifier: phone,
+      password: "password1",
+      fingerprint: fingerprint("phone-login")
+    });
+    assert.equal(isTwoFactorChallenge(loggedIn), false);
+    if (!isTwoFactorChallenge(loggedIn)) {
+      assert.equal(loggedIn.user.id, created.user.id);
+    }
   });
 
   test("registers with username only", async () => {
     const username = unique("uo");
-    const created = await register(pool, { username, password: "password1" });
+    const created = await register(pool, {
+      username,
+      password: "password1",
+      fingerprint: fingerprint("username")
+    });
     assert.equal(created.user.username, username);
     assert.equal(created.wallet.available, "1000");
-    const loggedIn = await login(pool, { identifier: username, password: "password1" });
-    assert.equal(loggedIn.user.id, created.user.id);
+    const loggedIn = await login(pool, {
+      identifier: username,
+      password: "password1",
+      fingerprint: fingerprint("username-login")
+    });
+    assert.equal(isTwoFactorChallenge(loggedIn), false);
+    if (!isTwoFactorChallenge(loggedIn)) {
+      assert.equal(loggedIn.user.id, created.user.id);
+    }
   });
 
   test("logs in with username, email, or phone", async () => {
     const username = unique("log");
     const email = `${username}@example.test`;
     const phone = `08${Math.floor(10000000 + Math.random() * 89999999)}`;
-    await register(pool, { username, email, phone, password: "password1" });
+    await register(pool, {
+      username,
+      email,
+      phone,
+      password: "password1",
+      fingerprint: fingerprint("ident")
+    });
 
-    const byUsername = await login(pool, { identifier: username, password: "password1" });
-    const byEmail = await login(pool, { identifier: email, password: "password1" });
-    const byPhone = await login(pool, { identifier: phone, password: "password1" });
-    assert.equal(byUsername.user.username, username);
-    assert.equal(byEmail.user.username, username);
-    assert.equal(byPhone.user.username, username);
+    const byUsername = await login(pool, {
+      identifier: username,
+      password: "password1",
+      fingerprint: fingerprint("ident-u")
+    });
+    const byEmail = await login(pool, {
+      identifier: email,
+      password: "password1",
+      fingerprint: fingerprint("ident-e")
+    });
+    const byPhone = await login(pool, {
+      identifier: phone,
+      password: "password1",
+      fingerprint: fingerprint("ident-p")
+    });
+    assert.equal(isTwoFactorChallenge(byUsername), false);
+    assert.equal(isTwoFactorChallenge(byEmail), false);
+    assert.equal(isTwoFactorChallenge(byPhone), false);
+    if (!isTwoFactorChallenge(byUsername) && !isTwoFactorChallenge(byEmail) && !isTwoFactorChallenge(byPhone)) {
+      assert.equal(byUsername.user.username, username);
+      assert.equal(byEmail.user.username, username);
+      assert.equal(byPhone.user.username, username);
+    }
   });
 
   test("rejects a wrong password and revokes refresh tokens", async () => {
     const username = unique("tok");
+    const fp = fingerprint("tok");
     const registered = await register(pool, {
       username,
       email: `${username}@example.test`,
-      password: "password1"
+      password: "password1",
+      fingerprint: fp
     });
 
     await assert.rejects(
-      () => login(pool, { identifier: username, password: "wrong-password" }),
+      () => login(pool, { identifier: username, password: "wrong-password", fingerprint: fp }),
       (error: unknown) => error instanceof AuthError && error.code === "INVALID_CREDENTIALS"
     );
 
@@ -170,7 +246,8 @@ describe("auth flows", () => {
     const created = await register(pool, {
       username,
       email: `${username}@example.test`,
-      password: "password1"
+      password: "password1",
+      fingerprint: fingerprint("hash")
     });
     const creds = await pool.query(
       `SELECT password_hash, password_algo FROM casino.user_credentials WHERE user_id = $1`,

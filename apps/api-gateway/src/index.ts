@@ -7,3 +7,4 @@ export function getHealth() {
 }
 
 export { createApiServer } from "./app.js";
+export { enforceRateLimit } from "./rate-limit.js";

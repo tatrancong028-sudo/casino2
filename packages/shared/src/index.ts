@@ -43,3 +43,5 @@ export {
   type DbClient,
   type DbPool
 } from "./db.js";
+
+export { createRedis, type RedisClient } from "./redis.js";

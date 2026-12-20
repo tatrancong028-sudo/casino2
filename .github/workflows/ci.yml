@@ -88,6 +88,8 @@ jobs:
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-only-change-me-use-32-chars-min
       NEW_USER_GRANT_XU: "1000"
+      OTP_SENDER: "dev"
+      OAUTH_STUB_ENABLED: "true"
       PGPASSWORD: casino
     steps:
       - uses: actions/checkout@v4
