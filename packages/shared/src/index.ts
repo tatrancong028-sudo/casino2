@@ -99,3 +99,20 @@ export {
   type BaCayCard,
   type BaCayHandScore
 } from "./ba-cay.js";
+
+export {
+  COMBO_KINDS,
+  TIEN_LEN_RANKS,
+  TIEN_LEN_SUITS,
+  comboBeats,
+  compareCombos,
+  compareTienLenCards,
+  identifyCombo,
+  sortTienLenCards,
+  tienLenCard,
+  tienLenCardByCode,
+  tienLenCardsByCode,
+  type ComboKind,
+  type TienLenCombo
+} from "./tien-len-combos.js";
+
