@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BAR">
+  <rect x="6" y="18" width="52" height="28" rx="6" fill="#1B1F2A" stroke="#E2B84A" stroke-width="3"/>
+  <rect x="10" y="22" width="44" height="20" rx="3" fill="#C23B4A"/>
+  <text x="32" y="37" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#F4EFE4" letter-spacing="1">BAR</text>
+</svg>

@@ -12,8 +12,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T09 | UI đăng nhập, đăng ký, quên mật khẩu | [docs/ui-auth.md](docs/ui-auth.md), [prototype/auth/index.html](prototype/auth/index.html) |
 | CORE-T13 | Đặc tả ví xu ảo và sổ cái | [docs/ledger-spec.md](docs/ledger-spec.md) |
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
-| BC-T01, PK-T01, TL-T01, 3C-T01, LD-T01 | Luật Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề | [docs/games/README.md](docs/games/README.md) |
-| BC-T02, PK-T02, TL-T02, 3C-T02, LD-T02, TX-T02 | UI bàn Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề, Tài Xỉu | [docs/ui/README.md](docs/ui/README.md), [prototype/games/](prototype/games/) |
+| BC-T01, PK-T01, TL-T01, 3C-T01, LD-T01, TX-T01, SL-T01 | Luật Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề, Tài Xỉu, Slot | [docs/games/README.md](docs/games/README.md) |
+| BC-T02, PK-T02, TL-T02, 3C-T02, LD-T02, TX-T02, SL-T02 | UI bàn Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề, Tài Xỉu, Slot | [docs/ui/README.md](docs/ui/README.md), [prototype/games/](prototype/games/) |
 
 ## Môi trường dev
 

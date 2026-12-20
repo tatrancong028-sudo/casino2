@@ -10,6 +10,7 @@ Màn hình prototype bàn chơi xu ảo. Không có nạp, rút, hay thanh toán
 | 3C-T02 | Ba Cây | [ba-cay.md](ba-cay.md) | [prototype/games/ba-cay/](../../prototype/games/ba-cay/) |
 | LD-T02 | Lô Đề | [lo-de.md](lo-de.md) | [prototype/games/lo-de/](../../prototype/games/lo-de/) |
 | TX-T02 | Tài Xỉu | [tai-xiu.md](tai-xiu.md) | [prototype/games/tai-xiu/](../../prototype/games/tai-xiu/) |
+| SL-T02 | Slot | [slot.md](slot.md) | [prototype/games/slot/](../../prototype/games/slot/) |
 
 Hub xem thử: [prototype/games/](../../prototype/games/).
 

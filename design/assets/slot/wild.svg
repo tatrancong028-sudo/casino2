@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Wild">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#1A1408" stroke="#E2B84A" stroke-width="2"/>
+  <path d="M32 10l3.6 10.8H47l-8.8 6.4 3.4 10.8L32 31.8 22.4 38l3.4-10.8L17 20.8h11.4z" fill="#F0C75E"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#E2B84A">WILD</text>
+</svg>
