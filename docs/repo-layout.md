@@ -67,5 +67,5 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16, rồi smoke backup `ops/backup/pg-backup.sh`
-4. Job `test`, chạy test Auth và Ledger trên PostgreSQL 16
+4. Job `test`, chạy test Auth, Ledger, và WS Gateway trên PostgreSQL 16
 5. Overlay Compose staging/production: `docker compose -f docker-compose.yml -f docker-compose.staging.yml config` (và production)
