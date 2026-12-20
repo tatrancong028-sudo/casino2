@@ -11,6 +11,7 @@ Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | TL-T01 | Tiến Lên Miền Nam | [tien-len.md](tien-len.md) |
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
+| BCU-T01 | Bầu Cua | [bau-cua.md](bau-cua.md) |
 
 UI bàn chơi P0: [`docs/ui/README.md`](../ui/README.md).
 

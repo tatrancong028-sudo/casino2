@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" role="img" aria-label="Đĩa Bầu Cua">
+  <defs>
+    <radialGradient id="plateWood" cx="42%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#8A4A22"/>
+      <stop offset="0.55" stop-color="#5A2E14"/>
+      <stop offset="1" stop-color="#2A140A"/>
+    </radialGradient>
+    <linearGradient id="plateRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0C75E"/>
+      <stop offset="1" stop-color="#B8862E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="110" cy="122" rx="86" ry="12" fill="#070B14" opacity=".35"/>
+  <ellipse cx="110" cy="78" rx="96" ry="48" fill="url(#plateRim)"/>
+  <ellipse cx="110" cy="72" rx="86" ry="40" fill="url(#plateWood)"/>
+  <ellipse cx="110" cy="66" rx="62" ry="24" fill="#F4EFE4" opacity=".08"/>
+  <ellipse cx="110" cy="78" rx="96" ry="48" fill="none" stroke="#E2B84A" stroke-width="3"/>
+  <path d="M46 70c18-18 110-18 128 0" fill="none" stroke="#F4EFE4" stroke-width="2" opacity=".18"/>
+  <circle cx="110" cy="72" r="8" fill="#E2B84A"/>
+  <circle cx="110" cy="70" r="4" fill="#F0C75E"/>
+</svg>
