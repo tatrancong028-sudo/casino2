@@ -1,6 +1,6 @@
 # UI/UX bàn chơi P0
 
-Màn hình prototype cho năm game xu ảo. Không có nạp, rút, hay thanh toán tiền thật.
+Màn hình prototype bàn chơi xu ảo. Không có nạp, rút, hay thanh toán tiền thật.
 
 | Task | Game | Ghi chú UI | Prototype |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Màn hình prototype cho năm game xu ảo. Không có nạp, rút, hay thanh to
 | TL-T02 | Tiến Lên | [tien-len.md](tien-len.md) | [prototype/games/tien-len/](../../prototype/games/tien-len/) |
 | 3C-T02 | Ba Cây | [ba-cay.md](ba-cay.md) | [prototype/games/ba-cay/](../../prototype/games/ba-cay/) |
 | LD-T02 | Lô Đề | [lo-de.md](lo-de.md) | [prototype/games/lo-de/](../../prototype/games/lo-de/) |
+| XD-T02 | Xóc Đĩa | [xoc-dia.md](xoc-dia.md) | [prototype/games/xoc-dia/](../../prototype/games/xoc-dia/) |
 
 Hub xem thử: [prototype/games/](../../prototype/games/).
 

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Xóc Đĩa</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./xoc-dia.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">XD-T02 · Prototype bàn Xóc Đĩa</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app xocdia">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Xóc Đĩa</p>
+              <p class="brand__meta">Phiên 45s · 4 quân vị · xu ảo</p>
+            </div>
+          </div>
+          <div class="wallet" id="wallet">12.500 xu</div>
+        </div>
+
+        <div class="xd-layout">
+          <section class="felt xd-table" aria-label="Bàn Xóc Đĩa">
+            <div class="xd-status">
+              <div>
+                <p class="xd-status__round">Phiên <span class="mono" id="round-no">1286</span></p>
+                <p id="phase-label">Đặt cược</p>
+              </div>
+              <p class="mono xd-timer" id="timer">30s</p>
+            </div>
+
+            <div class="plate-wrap" id="plate-wrap">
+              <div class="plate" id="plate">
+                <div class="coins" id="coins" aria-live="polite">
+                  <div class="quan" data-coin="0" data-face="RED" aria-label="Quân vị 1 Đỏ">
+                    <span class="quan__mark">Đỏ</span>
+                  </div>
+                  <div class="quan" data-coin="1" data-face="WHITE" aria-label="Quân vị 2 Trắng">
+                    <span class="quan__mark">Trắng</span>
+                  </div>
+                  <div class="quan" data-coin="2" data-face="RED" aria-label="Quân vị 3 Đỏ">
+                    <span class="quan__mark">Đỏ</span>
+                  </div>
+                  <div class="quan" data-coin="3" data-face="WHITE" aria-label="Quân vị 4 Trắng">
+                    <span class="quan__mark">Trắng</span>
+                  </div>
+                </div>
+                <button type="button" class="bowl" id="bowl" aria-label="Bát đĩa. Kéo lên để mở.">
+                  <span class="bowl__knob"></span>
+                  <span class="bowl__label">Bát</span>
+                </button>
+              </div>
+              <p class="plate-hint" id="plate-hint">Kéo bát lên để mở, hoặc bấm Mở bát.</p>
+              <p class="xd-result" id="result-label">Chờ mở bát</p>
+            </div>
+
+            <div class="xd-spots" role="group" aria-label="Sáu cửa cược">
+              <button type="button" class="spot spot--even" data-spot="EVEN">
+                <span>Chẵn</span>
+                <small>0 · 2 · 4 Đỏ · 1:0.96</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--odd" data-spot="ODD">
+                <span>Lẻ</span>
+                <small>1 · 3 Đỏ · 1:0.96</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--four-red" data-spot="FOUR_RED">
+                <span>4 Đỏ</span>
+                <small>1:12 · trần bàn 20.000</small>
+                <i class="mini-coins" aria-hidden="true">
+                  <b class="mini mini--red"></b><b class="mini mini--red"></b><b class="mini mini--red"></b><b class="mini mini--red"></b>
+                </i>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--four-white" data-spot="FOUR_WHITE">
+                <span>4 Trắng</span>
+                <small>1:12 · trần bàn 20.000</small>
+                <i class="mini-coins" aria-hidden="true">
+                  <b class="mini mini--white"></b><b class="mini mini--white"></b><b class="mini mini--white"></b><b class="mini mini--white"></b>
+                </i>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--three-red" data-spot="THREE_RED">
+                <span>3 Đỏ 1 Trắng</span>
+                <small>1:2.6</small>
+                <i class="mini-coins" aria-hidden="true">
+                  <b class="mini mini--red"></b><b class="mini mini--red"></b><b class="mini mini--red"></b><b class="mini mini--white"></b>
+                </i>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--three-white" data-spot="THREE_WHITE">
+                <span>3 Trắng 1 Đỏ</span>
+                <small>1:2.6</small>
+                <i class="mini-coins" aria-hidden="true">
+                  <b class="mini mini--white"></b><b class="mini mini--white"></b><b class="mini mini--white"></b><b class="mini mini--red"></b>
+                </i>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+            </div>
+            <p class="xd-note">Được đặt nhiều cửa trong một phiên, kể cả Chẵn cùng 4 Đỏ. Mỗi cửa tất toán riêng. Xu ảo, không đổi thành tiền thật.</p>
+          </section>
+
+          <aside class="panel roads" id="roads-panel">
+            <div class="roads__head">
+              <h2>Bảng cầu Chẵn / Lẻ</h2>
+              <div class="roads__zoom" role="group" aria-label="Thu phóng bảng cầu">
+                <button type="button" class="secondary" id="roads-zoom-out" aria-label="Thu nhỏ">−</button>
+                <span class="mono" id="roads-zoom-label">100%</span>
+                <button type="button" class="secondary" id="roads-zoom-in" aria-label="Phóng to">+</button>
+                <button type="button" class="secondary" id="roads-toggle" aria-expanded="true">Thu gọn</button>
+              </div>
+            </div>
+            <div class="roads__body" id="roads-body">
+              <div class="roads__stats" id="roads-stats"></div>
+              <div class="road-legend" aria-hidden="true">
+                <span><i class="bead bead--even"></i> Chẵn</span>
+                <span><i class="bead bead--odd"></i> Lẻ</span>
+                <span>Số trên hạt = số quân Đỏ</span>
+              </div>
+              <div class="road-grid" id="road-grid" role="img" aria-label="Cầu Chẵn Lẻ và số quân Đỏ 100 phiên gần nhất"></div>
+              <ol class="road-recent" id="road-recent" aria-label="Mười hai phiên gần nhất"></ol>
+            </div>
+          </aside>
+        </div>
+
+        <div class="xd-controls">
+          <div class="chips" role="group" aria-label="Mệnh giá chip">
+            <button type="button" class="chip-btn is-active" data-chip="10">10</button>
+            <button type="button" class="chip-btn" data-chip="50">50</button>
+            <button type="button" class="chip-btn" data-chip="100">100</button>
+            <button type="button" class="chip-btn" data-chip="500">500</button>
+            <button type="button" class="chip-btn" data-chip="1000">1.000</button>
+          </div>
+          <div class="xd-actions">
+            <button type="button" class="secondary" id="btn-shake">Xóc đĩa</button>
+            <button type="button" class="secondary" id="btn-open">Mở bát</button>
+            <button type="button" class="secondary" id="btn-clear">Xóa cược</button>
+            <button type="button" class="primary" id="btn-confirm">Xác nhận</button>
+          </div>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./xoc-dia.js"></script>
+</body>
+</html>
