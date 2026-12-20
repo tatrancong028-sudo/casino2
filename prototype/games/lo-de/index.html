@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Chọn số Lô Đề</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="./lo-de.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">LD-T08 · Chọn đài, kỳ quay và số</p>
+    <p class="toolbar__hint">Xu ảo. Không có tiền thật.</p>
+  </header>
+
+  <main class="page">
+    <section class="panel auth-panel" id="auth-panel">
+      <div class="brand">
+        <img src="../../../design/assets/mascots/mascot-cat.svg" alt="" width="40" height="40">
+        <div>
+          <p class="brand__name">Lô Đề giải trí</p>
+          <p class="brand__meta">Đăng nhập để lấy kỳ quay và đặt vé qua API LD-T05</p>
+        </div>
+      </div>
+      <div class="banner" id="auth-banner" hidden role="alert"></div>
+      <form id="auth-form" class="auth-form">
+        <label for="identifier">Tài khoản</label>
+        <input id="identifier" name="identifier" autocomplete="username" placeholder="username, email hoặc SĐT">
+        <label for="password">Mật khẩu</label>
+        <input id="password" name="password" type="password" autocomplete="current-password">
+        <div class="auth-actions">
+          <button type="submit" class="primary" id="btn-login">Đăng nhập</button>
+          <button type="button" class="ghost" id="btn-register">Tạo tài khoản</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="board-app" id="board-app" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <img src="../../../design/assets/mascots/mascot-cat.svg" alt="" width="40" height="40">
+          <div>
+            <p class="brand__name">Lô Đề giải trí</p>
+            <p class="brand__meta" id="player-meta">1 điểm · xu ảo</p>
+          </div>
+        </div>
+        <div class="wallet-box">
+          <p class="wallet" id="wallet-available">—</p>
+          <p class="wallet-locked" id="wallet-locked">Locked —</p>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" hidden role="alert"></div>
+      <div class="toast" id="toast" role="status" hidden></div>
+
+      <section class="panel">
+        <h2>Kỳ quay và đài</h2>
+        <div class="period-grid" id="period-grid" role="listbox" aria-label="Kỳ quay đang mở"></div>
+        <div class="station-row" id="station-row" hidden>
+          <label for="station">Đài</label>
+          <select id="station"></select>
+        </div>
+        <p class="hint" id="period-hint">Chọn kỳ đang nhận vé. Nam và Trung cần chọn đài.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Loại cược</h2>
+        <div class="bet-types" id="bet-types" role="tablist" aria-label="Loại cược"></div>
+        <p class="hint" id="bet-hint"></p>
+      </section>
+
+      <div class="layout">
+        <section class="panel">
+          <h2 id="board-title">Chọn số 00–99</h2>
+          <div class="hundreds" id="hundreds" hidden>
+            <span>Hàng trăm</span>
+            <div class="quick-row" id="hundred-row"></div>
+          </div>
+          <div class="quick" role="group" aria-label="Bộ chọn nhanh">
+            <span>Đầu</span>
+            <div class="quick-row" id="quick-head"></div>
+            <span>Đuôi</span>
+            <div class="quick-row" id="quick-tail"></div>
+            <div class="quick-row">
+              <button type="button" class="chip" data-quick="even">Chẵn</button>
+              <button type="button" class="chip" data-quick="odd">Lẻ</button>
+              <button type="button" class="chip" data-quick="double">Kép</button>
+              <button type="button" class="chip" data-quick="random">Ngẫu nhiên</button>
+              <button type="button" class="chip" data-quick="clear">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="board" id="board" role="grid" aria-label="Bảng số 00 đến 99"></div>
+          <div class="entry">
+            <label for="quick-input">Nhập nhanh</label>
+            <input id="quick-input" class="mono" inputmode="numeric" maxlength="40" placeholder="07 45 89">
+            <label for="points">Điểm</label>
+            <input id="points" class="mono" type="number" min="1" step="1" value="1">
+            <button type="button" class="ghost" id="btn-add">Thêm dòng vào vé</button>
+          </div>
+          <p class="selected-line" id="selected-line">Chưa chọn số.</p>
+        </section>
+
+        <aside class="panel ticket-panel">
+          <h2>Vé đang soạn</h2>
+          <p class="hint" id="ticket-context">Kỳ và đài giữ nguyên khi đổi loại cược.</p>
+          <ul id="draft-lines" class="draft-lines"></ul>
+          <div class="totals">
+            <div>
+              <span>Xu cần đặt</span>
+              <strong class="mono" id="stake-total">0 xu</strong>
+            </div>
+            <div>
+              <span>Tiền thắng dự kiến</span>
+              <strong class="mono" id="win-total">0 xu</strong>
+            </div>
+          </div>
+          <p class="hint" id="win-note">Bao lô tính thắng dự kiến theo 1 nháy. Số nháy thật chỉ biết sau khi quay.</p>
+          <button type="button" class="primary" id="btn-place">Đặt vé</button>
+        </aside>
+      </div>
+    </section>
+
+    <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật. Không mua vé số thật.</p>
+  </main>
+  <script src="./lo-de.js"></script>
+</body>
+</html>

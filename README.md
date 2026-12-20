@@ -18,6 +18,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | LD-T01 | Đặc tả Lô Đề | [docs/games/lo-de.md](docs/games/lo-de.md) |
 | LD-T03 | Kỳ quay và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md), [apps/game-workers](apps/game-workers) |
 | LD-T05 | API đặt vé Lô Đề | [docs/lotto-tickets.md](docs/lotto-tickets.md), [apps/api-gateway](apps/api-gateway) |
+| LD-T08 | UI chọn đài, kỳ quay, bảng 00-99 | [docs/ui/lo-de.md](docs/ui/lo-de.md), [prototype/games/lo-de](prototype/games/lo-de) |
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 
 ## Môi trường dev
@@ -44,5 +45,6 @@ python3 -m http.server 8080
 
 - Đăng nhập: http://localhost:8080/prototype/auth/
 - Design system: http://localhost:8080/prototype/design-system/
+- Lô Đề chọn số: http://localhost:8080/prototype/games/lo-de/
 
 Prototype đăng nhập không gọi API. Mật khẩu `otp` mở bước OTP. OTP đúng là `123456`. Mật khẩu `sai` hiện lỗi đăng nhập.

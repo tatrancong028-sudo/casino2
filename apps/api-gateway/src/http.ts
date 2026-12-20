@@ -7,9 +7,20 @@ export async function readJson(req: IncomingMessage): Promise<Record<string, unk
   return JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
 }
 
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "authorization, content-type",
+  "access-control-allow-methods": "GET, POST, OPTIONS"
+};
+
 export function send(res: ServerResponse, status: number, body: unknown) {
-  res.writeHead(status, { "content-type": "application/json" });
+  res.writeHead(status, { "content-type": "application/json", ...corsHeaders });
   res.end(JSON.stringify(body));
+}
+
+export function sendCorsPreflight(res: ServerResponse) {
+  res.writeHead(204, corsHeaders);
+  res.end();
 }
 
 export function clientIp(req: IncomingMessage): string | undefined {

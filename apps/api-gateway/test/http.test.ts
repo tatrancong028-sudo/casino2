@@ -91,4 +91,10 @@ describe("auth http api", () => {
     const denied = await post("/lotto/tickets", { lines: [] });
     assert.equal(denied.status, 401);
   });
+
+  test("browser preflight can call the ticket API", async () => {
+    const response = await fetch(`${baseUrl}/lotto/tickets`, { method: "OPTIONS" });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  });
 });
