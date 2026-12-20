@@ -52,6 +52,7 @@ Pub/Sub dùng lệnh `PUBLISH` / `SUBSCRIBE`. Channel dự kiến:
 | `ws:user:{user_id}` | Tin tới một user |
 | `ws:table:{table_id}` | Tin một bàn |
 | `ws:lobby` | Broadcast sảnh |
+| `ws:server` | Broadcast toàn server |
 
 Mất Redis thì mất cache và presence. Số dư phục hồi từ PostgreSQL.
 
