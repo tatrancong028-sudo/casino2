@@ -1,0 +1,122 @@
+.pk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.pk-toolbar label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.pk-toolbar select {
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  padding: 0 var(--space-2);
+}
+
+.pk-table { margin-bottom: var(--space-4); }
+
+.pk-oval {
+  position: relative;
+  height: 460px;
+  border-radius: 50% / 42%;
+  overflow: visible;
+}
+
+.pk-board {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(280px, 70%);
+  z-index: 1;
+}
+
+.seat { z-index: 2; }
+
+.pk-pot { margin: 0 0 var(--space-2); }
+.pk-street { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+
+.pk-community {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-height: 72px;
+}
+
+.pk-community .card { width: 48px; height: 68px; }
+
+.seat {
+  position: absolute;
+  width: 108px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.seat__box {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 6px;
+}
+
+.seat.is-hero .seat__box { border-color: var(--color-gold); }
+.seat.is-turn .seat__box { box-shadow: 0 0 0 2px var(--color-gold-strong); }
+.seat.is-fold { opacity: 0.45; }
+.seat.is-empty .seat__box { border-style: dashed; color: var(--color-text-muted); }
+
+.seat__name { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-bold); }
+.seat__stack { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-gold-strong); }
+.seat__bet { margin: 2px 0 0; font-size: 11px; color: var(--color-text-muted); }
+.seat__cards { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.seat__cards .card { width: 28px; height: 40px; }
+
+.dealer-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  display: grid;
+  place-items: center;
+}
+
+.pk-bet { display: grid; gap: var(--space-3); }
+.pk-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.pk-presets .secondary.is-active { border-color: var(--color-gold); color: var(--color-gold-strong); }
+.pk-slider-label { display: flex; justify-content: space-between; }
+#raise-slider { width: 100%; accent-color: var(--color-gold); height: 32px; }
+.pk-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-2); }
+
+.stage[data-viewport="mobile"] .pk-oval,
+.poker.is-mobile .pk-oval {
+  height: 500px;
+  border-radius: 46% / 40%;
+}
+
+.stage[data-viewport="mobile"] .seat,
+.poker.is-mobile .seat { width: 78px; }
+
+.stage[data-viewport="mobile"] .seat__box,
+.poker.is-mobile .seat__box { padding: 4px; }
+
+.stage[data-viewport="mobile"] .pk-board,
+.poker.is-mobile .pk-board { width: min(180px, 52%); }
+
+.stage[data-viewport="mobile"] .pk-community .card,
+.poker.is-mobile .pk-community .card { width: 34px; height: 48px; }
+
+@media (max-width: 767px) {
+  .pk-oval { height: 420px; }
+  .seat { width: 86px; }
+  .pk-community .card { width: 40px; height: 56px; }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Poker</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./poker.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">PK-T02 · Prototype bàn Poker</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app poker">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Texas Hold'em · NL20</p>
+              <p class="brand__meta">Blind 10/20 · Ring game · góc nhìn ghế <span id="view-label">Bạn</span></p>
+            </div>
+          </div>
+          <div class="wallet" id="stack-label">1.240 xu</div>
+        </div>
+
+        <div class="pk-toolbar panel">
+          <label for="seat-count">Số ghế</label>
+          <select id="seat-count">
+            <option value="6">6-max</option>
+            <option value="9" selected>9-max</option>
+          </select>
+          <label for="view-seat">Ngồi ghế</label>
+          <select id="view-seat"></select>
+        </div>
+
+        <section class="pk-table" id="pk-table" aria-label="Bàn poker bầu dục">
+          <div class="pk-oval felt">
+            <div class="pk-board">
+              <p class="pk-pot">Pot <strong class="mono" id="pot">180</strong></p>
+              <div class="pk-community" id="community"></div>
+              <p class="pk-street" id="street">Flop</p>
+            </div>
+            <div id="seats"></div>
+          </div>
+        </section>
+
+        <section class="panel pk-bet" aria-label="Thanh chọn mức cược">
+          <div class="pk-presets" role="group" aria-label="Mức cược nhanh">
+            <button type="button" class="secondary" data-size="half">1/2</button>
+            <button type="button" class="secondary" data-size="twothird">2/3</button>
+            <button type="button" class="secondary" data-size="pot">Pot</button>
+            <button type="button" class="secondary" data-size="allin">All-in</button>
+          </div>
+          <label class="pk-slider-label" for="raise-slider">Tố lên <strong class="mono" id="raise-value">60</strong></label>
+          <input id="raise-slider" type="range" min="40" max="1240" step="10" value="60">
+          <div class="pk-actions">
+            <button type="button" class="secondary" id="btn-fold">Fold</button>
+            <button type="button" class="secondary" id="btn-call">Call 40</button>
+            <button type="button" class="primary" id="btn-raise">Raise</button>
+          </div>
+        </section>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./poker.js"></script>
+</body>
+</html>

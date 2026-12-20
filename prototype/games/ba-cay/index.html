@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Ba Cây</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./ba-cay.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">3C-T02 · Prototype bàn Ba Cây</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app bacay">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Ba Cây · 3C10</p>
+              <p class="brand__meta">36 lá A–9 · Chương chịu cửa chính</p>
+            </div>
+          </div>
+          <div class="wallet">1.200 xu</div>
+        </div>
+
+        <div class="bc3-status">
+          <div class="chuong-badge" id="chuong-badge">
+            <span class="chuong-badge__icon" aria-hidden="true">CH</span>
+            <div>
+              <strong>Chương</strong>
+              <p id="chuong-name">Ghế 1 · Khoa</p>
+            </div>
+          </div>
+          <div class="ga-pot panel">
+            <p>Tổng gà</p>
+            <strong class="mono" id="ga-total">70 xu</strong>
+            <small>7 người góp · 10 xu/người</small>
+          </div>
+        </div>
+
+        <section class="felt bc3-table" aria-label="Bàn Ba Cây 8 ghế">
+          <div class="bc3-seats" id="seats"></div>
+        </section>
+
+        <section class="panel side-bets" aria-label="Khu vực cược biên">
+          <h2>Cược biên</h2>
+          <p class="side-bets__lead">Hai người cửa mời nhau. Chương không chịu biên.</p>
+          <ul id="side-list"></ul>
+          <div class="side-bets__form">
+            <label for="side-target">Mời ghế</label>
+            <select id="side-target"></select>
+            <label for="side-amount">Mức biên</label>
+            <input id="side-amount" class="mono" type="number" min="10" step="10" value="20">
+            <button type="button" class="secondary" id="btn-invite">Gửi lời mời biên</button>
+            <button type="button" class="primary" id="btn-accept">Nhận lời mời</button>
+          </div>
+        </section>
+
+        <div class="bc3-actions">
+          <button type="button" class="secondary" id="btn-main">Cược chính 50</button>
+          <button type="button" class="secondary" id="btn-ga">Góp gà 10</button>
+          <button type="button" class="primary" id="btn-flip">Lật bài mẫu</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./ba-cay.js"></script>
+</body>
+</html>
