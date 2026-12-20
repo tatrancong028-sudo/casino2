@@ -73,7 +73,7 @@ Luồng:
 4. Nếu chưa có user thì tạo tài khoản, GRANT xu tân thủ qua Ledger, rồi cấp JWT như đăng nhập thường.
 5. Nếu user bật 2FA thì chưa cấp phiên cho đến khi OTP đúng.
 
-`GET /auth/oauth/providers` liệt kê `google` và `facebook` cùng cờ `configured`.
+`GET /auth/oauth/providers` liệt kê `google` và `facebook` cùng cờ `configured`. Khi provider đã cấu hình, response kèm `clientId` công khai (Google client ID hoặc Facebook app ID) để frontend hoàn tất OAuth. Secret không trả về client.
 
 ## 7. 2FA OTP (CORE-T54)
 
@@ -122,5 +122,5 @@ npm run start:api
 
 ## 10. Việc chưa làm
 
-- Frontend nối form: CORE-T10
 - Nhà mạng SMS thật: không bắt buộc; local dùng dev sender
+- API đặt lại mật khẩu chưa có; màn quên mật khẩu trên frontend không giả thành công

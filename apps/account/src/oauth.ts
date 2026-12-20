@@ -223,10 +223,22 @@ const googleProvider = new GoogleOAuthProvider();
 const facebookProvider = new FacebookOAuthProvider();
 const stubProvider = new StubOAuthProvider();
 
-export function listOAuthProviders(): Array<{ name: string; configured: boolean }> {
-  const listed = [
-    { name: "google", configured: googleProvider.configured() },
-    { name: "facebook", configured: facebookProvider.configured() }
+export function listOAuthProviders(): Array<{
+  name: string;
+  configured: boolean;
+  clientId?: string;
+}> {
+  const listed: Array<{ name: string; configured: boolean; clientId?: string }> = [
+    {
+      name: "google",
+      configured: googleProvider.configured(),
+      ...(googleProvider.configured() ? { clientId: envValue("GOOGLE_OAUTH_CLIENT_ID") } : {})
+    },
+    {
+      name: "facebook",
+      configured: facebookProvider.configured(),
+      ...(facebookProvider.configured() ? { clientId: envValue("FACEBOOK_APP_ID") } : {})
+    }
   ];
   if (stubEnabled()) {
     listed.push({ name: "stub", configured: true });

@@ -21,7 +21,7 @@ import {
 } from "@casino/account";
 import { getHealth as ledgerHealth, LedgerError } from "@casino/ledger";
 import { getHealth } from "./index.js";
-import { bearerToken, clientIp, readJson, send } from "./http.js";
+import { applyCors, bearerToken, clientIp, readJson, send } from "./http.js";
 import { enforceRateLimit } from "./rate-limit.js";
 
 function fingerprintOf(req: IncomingMessage, body?: Record<string, unknown>): string | undefined {
@@ -59,6 +59,13 @@ export function createApiServer(pool: DbPool = createPool(), redisClient?: Redis
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const url = req.url ?? "/";
+      applyCors(req, res);
+
+      if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
 
       if (req.method === "GET" && url === "/health") {
         send(res, 200, {

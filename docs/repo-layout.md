@@ -16,6 +16,7 @@ apps/
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
+  web/             Frontend Auth, JWT, route riêng tư
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02

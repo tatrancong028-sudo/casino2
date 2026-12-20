@@ -28,6 +28,8 @@ const required = [
   "apps/event/src/index.ts",
   "apps/backoffice/src/index.ts",
   "apps/game-workers/src/index.ts",
+  "apps/web/src/app.ts",
+  "apps/web/public/index.html",
   "packages/shared/src/index.ts",
   ".github/workflows/ci.yml"
 ];

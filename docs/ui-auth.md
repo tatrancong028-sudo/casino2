@@ -182,7 +182,7 @@ Mở `prototype/auth/index.html` qua một static server.
 - Nút OAuth mở bước OTP.
 - Đổi khung Desktop / Mobile.
 
-Prototype không gọi API. Task CORE-T10 mới nối form với backend.
+Prototype không gọi API. Frontend đã nối form nằm ở [`apps/web`](../apps/web). Xem [`docs/auth-frontend.md`](auth-frontend.md).
 
 ## 12. Acceptance
 
