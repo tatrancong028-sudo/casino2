@@ -83,3 +83,10 @@ export {
   type ShoeOptions,
   type Suit
 } from "./deck.js";
+
+export {
+  BaccaratShoeManager,
+  baccaratBurnValue,
+  type BaccaratShoeOptions,
+  type BurnResult
+} from "./baccarat-shoe.js";

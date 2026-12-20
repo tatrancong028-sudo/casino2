@@ -2,6 +2,8 @@ import { pathToFileURL } from "node:url";
 import { GAME_CODES, health, type GameCode } from "@casino/shared";
 import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
+export { BaccaratShoeManager, baccaratBurnValue } from "./baccarat.js";
+
 export const serviceName = "game-workers";
 
 export const workerGroups = {
