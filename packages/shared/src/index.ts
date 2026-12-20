@@ -90,3 +90,19 @@ export {
   type BaccaratShoeOptions,
   type BurnResult
 } from "./baccarat-shoe.js";
+
+export {
+  BACCARAT_NATURAL_MIN,
+  BANKER_THIRD_CARD_MATRIX,
+  baccaratCardValue,
+  baccaratHandScore,
+  baccaratOutcome,
+  bankerDrawsThirdCard,
+  isBaccaratNatural,
+  playBaccaratHand,
+  playerDrawsThirdCard,
+  resolveBaccaratHand,
+  type BaccaratHandResult,
+  type BaccaratOutcome,
+  type BaccaratScore
+} from "./baccarat-rules.js";

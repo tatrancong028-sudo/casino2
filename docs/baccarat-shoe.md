@@ -28,3 +28,5 @@ Xu ảo. Thứ tự bài do server xào. Client không chọn thứ tự.
 ## 3. Test
 
 `packages/shared/test/baccarat-shoe.test.ts`: 416 lá, xào CSPRNG, đốt bài, đổi shoe khi tới cut 14.
+
+Rule engine BC-T04 chia ván từ shoe này: [`docs/baccarat-rules.md`](baccarat-rules.md).

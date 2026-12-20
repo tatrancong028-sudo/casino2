@@ -16,6 +16,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md) |
 | CORE-T29 | Bộ bài 52/36, Fisher-Yates, shoe Baccarat | [docs/deck.md](docs/deck.md) |
 | BC-T03 | Baccarat Shoe Manager: 416 lá, đốt bài, Cut Card | [docs/baccarat-shoe.md](docs/baccarat-shoe.md) |
+| BC-T04 | Rule Engine Baccarat: tính điểm và rút lá thứ 3 | [docs/baccarat-rules.md](docs/baccarat-rules.md) |
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 
