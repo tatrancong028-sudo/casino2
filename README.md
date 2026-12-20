@@ -18,6 +18,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T20 | WebSocket Gateway JWT và heartbeat | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
+| CORE-T28 | Room Manager và matchmaking PvP | [docs/pvp-rooms.md](docs/pvp-rooms.md), [apps/game-workers](apps/game-workers) |
 | BCU-T01 | Đặc tả luật Bầu Cua | [docs/games/bau-cua.md](docs/games/bau-cua.md) |
 | BCU-T03 | Session FSM Bầu Cua và CSPRNG 3 xúc xắc | [docs/bau-cua-fsm.md](docs/bau-cua-fsm.md), [apps/game-workers](apps/game-workers) |
 

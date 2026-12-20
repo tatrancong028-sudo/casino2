@@ -22,6 +22,37 @@ export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
 
+export { RoomError } from "./errors.js";
+export {
+  createRoomManager,
+  DEFAULT_EMPTY_TTL_MS,
+  DEFAULT_IDLE_TTL_MS,
+  TABLE_CHANNEL_PREFIX,
+  type CreateRoomInput,
+  type JoinRoomInput,
+  type PvpRoom,
+  type QuickJoinInput,
+  type RoomManager,
+  type RoomManagerOptions,
+  type RoomPlayer,
+  type RoomStatus,
+  type SweepResult
+} from "./rooms.js";
+export {
+  isPvpGame,
+  listStakeLevels,
+  PVP_GAMES,
+  PVP_TABLE_SPECS,
+  type PvpGameCode,
+  type PvpTableSpec,
+  type StakeLevel
+} from "./stakes.js";
+export {
+  createPvpWorker,
+  DEFAULT_SWEEP_INTERVAL_MS,
+  type PvpWorker,
+  type PvpWorkerOptions
+} from "./worker.js";
 export {
   createHouseWorkerSession,
   games as houseGames,
@@ -57,7 +88,6 @@ export {
   type BauCuaSessionOptions
 } from "./bau-cua.js";
 export {
-  TABLE_CHANNEL_PREFIX,
   createSessionBroadcaster,
   redisUrl,
   sessionPhaseFanout,
