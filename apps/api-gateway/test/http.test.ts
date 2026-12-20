@@ -86,4 +86,9 @@ describe("auth http api", () => {
     assert.equal(byPhone.body.wallet.available, "1000");
     assert.equal(byPhone.body.user.phone, phone);
   });
+
+  test("lotto ticket API requires auth", async () => {
+    const denied = await post("/lotto/tickets", { lines: [] });
+    assert.equal(denied.status, 401);
+  });
 });
