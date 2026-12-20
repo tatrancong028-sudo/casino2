@@ -2,6 +2,7 @@
   min-height: 280px;
   padding: var(--space-4);
   position: relative;
+  overflow: hidden;
 }
 
 .tl-opponents {
@@ -29,7 +30,14 @@
 }
 
 .tl-trick__label { margin: 0 0 var(--space-2); }
-.tl-trick__cards { display: flex; justify-content: center; gap: var(--space-2); min-height: 72px; }
+.tl-trick__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 72px;
+  max-width: 100%;
+}
 
 .chop-fx {
   position: absolute;
@@ -124,17 +132,46 @@
   margin-top: var(--space-3);
 }
 
+.stage[data-viewport="mobile"] .tl-hand,
+.tienlen.is-mobile .tl-hand {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-content: stretch;
+  justify-items: center;
+  gap: 6px 2px;
+  overflow: visible;
+  padding: 16px 0 8px;
+}
+
 .stage[data-viewport="mobile"] .tl-hand img,
 .tienlen.is-mobile .tl-hand img {
-  width: 46px;
-  height: 64px;
+  width: 40px;
+  height: 56px;
 }
 
 .stage[data-viewport="mobile"] .tl-hand button,
 .tienlen.is-mobile .tl-hand button {
-  margin-left: -22px;
-  min-width: 46px;
-  min-height: 72px;
+  margin-left: 0;
+  min-width: 40px;
+  min-height: 56px;
+  width: 100%;
+}
+
+.stage[data-viewport="mobile"] .tl-trick__cards .card,
+.tienlen.is-mobile .tl-trick__cards .card {
+  width: 36px;
+  height: 50px;
+}
+
+.stage[data-viewport="mobile"] .tl-trick__cards,
+.tienlen.is-mobile .tl-trick__cards {
+  gap: 4px;
+}
+
+.stage[data-viewport="mobile"] .chop-fx p,
+.tienlen.is-mobile .chop-fx p {
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
 }
 
 .stage[data-viewport="mobile"] .tl-actions,
@@ -158,9 +195,19 @@
 }
 
 @media (max-width: 767px) {
-  .tl-hand img { width: 46px; height: 64px; }
-  .tl-hand button { margin-left: -22px; min-width: 46px; min-height: 72px; }
-  .tl-hand { justify-content: flex-start; }
+  .tl-hand {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: center;
+    gap: 6px 2px;
+    overflow: visible;
+    padding: 16px 0 8px;
+  }
+  .tl-hand img { width: 40px; height: 56px; }
+  .tl-hand button { margin-left: 0; min-width: 40px; min-height: 56px; width: 100%; }
+  .tl-trick__cards { gap: 4px; }
+  .tl-trick__cards .card { width: 36px; height: 50px; }
+  .chop-fx p { font-size: var(--text-xl); letter-spacing: 0.04em; }
   .tl-actions { grid-template-columns: 1fr 1fr; }
   .tl-opponents { grid-template-columns: 1fr; }
 }
