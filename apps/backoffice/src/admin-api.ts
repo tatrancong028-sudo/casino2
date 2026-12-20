@@ -3,6 +3,7 @@ import { health } from "@casino/shared";
 import { adminBindFromEnv } from "./bind.js";
 import type { AdminStore } from "./store.js";
 import type { AdminPrincipal } from "./rbac.js";
+import { tryServeBackofficeUi } from "./ui.js";
 
 export const ADMIN_PATH_PREFIX = "/admin";
 
@@ -77,6 +78,10 @@ export async function handleAdminRequest(
   try {
     if (method === "GET" && url.pathname === "/health") {
       send(res, 200, health("backoffice"));
+      return;
+    }
+
+    if (method === "GET" && (await tryServeBackofficeUi(url.pathname, res))) {
       return;
     }
 

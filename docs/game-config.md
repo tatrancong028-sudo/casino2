@@ -6,7 +6,7 @@ API nằm trên process **backoffice**, cùng RBAC và audit của CORE-T43. Pla
 
 Mỗi lần đổi cấu hình tạo một phiên bản trên PostgreSQL. Redis chỉ nhận bản đã **hot-reload**. Trước bước đó admin xem lại phiên bản và rollback được. Game worker đọc cache Redis và subscribe kênh reload, không cần restart process.
 
-Schema: [`db/schema/004_game_config.sql`](../db/schema/004_game_config.sql).
+Schema: [`db/schema/004_game_config.sql`](../db/schema/004_game_config.sql), tỷ lệ thưởng [`db/schema/005_game_payout.sql`](../db/schema/005_game_payout.sql). UI: [`docs/backoffice-games.md`](backoffice-games.md).
 
 ## Trường cấu hình từng game
 
@@ -18,6 +18,7 @@ Chín game: `tai-xiu`, `slot`, `baccarat`, `poker`, `tien-len`, `ba-cay`, `xoc-d
 | `maintenance` | Bảo trì |
 | `limits.minStakeXu` / `limits.maxStakeXu` | Hạn mức cược xu |
 | `fees.feeBps` | Phí / rake theo basis point trên xu cược |
+| `payouts.rewardBps` | Tỷ lệ thưởng theo basis point. 10000 = 1:1. CORE-T49 |
 
 ## Luồng
 
@@ -39,7 +40,8 @@ Chín game: `tai-xiu`, `slot`, `baccarat`, `poker`, `tien-len`, `ba-cay`, `xoc-d
   "enabled": false,
   "maintenance": true,
   "limits": { "minStakeXu": 10, "maxStakeXu": 50000 },
-  "fees": { "feeBps": 250 }
+  "fees": { "feeBps": 250 },
+  "payouts": { "rewardBps": 10000 }
 }
 ```
 

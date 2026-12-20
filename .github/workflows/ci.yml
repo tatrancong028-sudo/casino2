@@ -59,6 +59,7 @@ jobs:
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/002_admin_rbac.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/003_lotto_periods.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/004_game_config.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/005_game_payout.sql
 
   test:
     runs-on: ubuntu-latest
@@ -103,4 +104,5 @@ jobs:
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/002_admin_rbac.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/003_lotto_periods.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/004_game_config.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/005_game_payout.sql
       - run: npm test

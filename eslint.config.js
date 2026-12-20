@@ -30,5 +30,17 @@ export default tseslint.config(
         process: "readonly"
       }
     }
+  },
+  {
+    files: ["apps/backoffice/public/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: {
+        document: "readonly",
+        fetch: "readonly",
+        sessionStorage: "readonly"
+      }
+    }
   }
 );

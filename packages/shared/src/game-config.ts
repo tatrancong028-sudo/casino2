@@ -12,6 +12,14 @@ export type GameConfigFees = {
   feeBps: number;
 };
 
+export type GameConfigPayouts = {
+  /**
+   * Payout / reward rate in basis points of virtual xu stake.
+   * 10000 = 1:1 (profit equal to stake). Virtual xu only.
+   */
+  rewardBps: number;
+};
+
 export type GameRuntimeConfig = {
   gameCode: string;
   version: number;
@@ -19,6 +27,7 @@ export type GameRuntimeConfig = {
   maintenance: boolean;
   limits: GameConfigLimits;
   fees: GameConfigFees;
+  payouts: GameConfigPayouts;
   unit: "xu";
   publishedAt: string | null;
 };
@@ -37,6 +46,10 @@ export const DEFAULT_GAME_FEES: GameConfigFees = {
   feeBps: 0
 };
 
+export const DEFAULT_GAME_PAYOUTS: GameConfigPayouts = {
+  rewardBps: 10_000
+};
+
 export function gameConfigRedisKey(gameCode: string): string {
   return `${GAME_CONFIG_REDIS_PREFIX}${gameCode}`;
 }
@@ -49,6 +62,7 @@ export function defaultGameRuntimeConfig(gameCode: string, version = 1): GameRun
     maintenance: false,
     limits: { ...DEFAULT_GAME_LIMITS },
     fees: { ...DEFAULT_GAME_FEES },
+    payouts: { ...DEFAULT_GAME_PAYOUTS },
     unit: "xu",
     publishedAt: null
   };
