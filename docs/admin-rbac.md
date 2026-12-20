@@ -11,9 +11,9 @@ API người chơi: [`apps/api-gateway`](../apps/api-gateway). Không mount rout
 | Vai | Quyền chính |
 |---|---|
 | `SUPER_ADMIN` | Mọi quyền, kể cả gán vai |
-| `OPERATOR` | Đọc vai, đọc audit, đọc/ghi cấu hình game |
+| `OPERATOR` | Đọc vai, đọc audit, đọc/ghi cấu hình game, nhập/duyệt kết quả Lô Đề |
 | `CSKH` | Hỗ trợ người chơi, đọc cấu hình |
-| `RISK_ANALYST` | Đọc audit, đọc rủi ro, đọc cấu hình |
+| `RISK_ANALYST` | Đọc audit, đọc rủi ro, đọc cấu hình, đọc kết quả Lô Đề |
 
 Bảng `admin_roles` gắn `users.id` (CORE-T02) với một vai.
 
@@ -27,7 +27,7 @@ Mỗi thay đổi ghi `admin_audit_log`:
 
 Gán vai và sửa cấu hình đều đi qua `withAudit`. Mỗi lần đổi ghi một hàng `casino.admin_audit_log` với `before_value` và `after_value`. Request bị từ chối quyền không ghi thay đổi.
 
-Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL` và ghi audit vào PostgreSQL.
+Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL`, ghi audit vào PostgreSQL, và đọc vai từ `casino.admin_roles`.
 
 ## 3. API quản trị không public
 

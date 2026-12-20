@@ -3,6 +3,8 @@ import { health } from "@casino/shared";
 import { adminBindFromEnv } from "./bind.js";
 import type { AdminStore } from "./store.js";
 import type { AdminPrincipal } from "./rbac.js";
+import { LottoAdminService } from "./lotto-admin.js";
+import { isLottoProduct, type LottoProduct } from "@casino/shared";
 
 export const ADMIN_PATH_PREFIX = "/admin";
 
@@ -38,11 +40,11 @@ function header(req: IncomingMessage, name: string): string | undefined {
  * Identity on this branch: internal bearer token + admin user id.
  * Player JWT from CORE-T06 is not on this branch (PR #5).
  */
-export function resolveAdmin(
+export async function resolveAdmin(
   req: IncomingMessage,
   store: AdminStore,
   internalToken: string
-): AdminPrincipal {
+): Promise<AdminPrincipal> {
   const auth = header(req, "authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : "";
   if (!internalToken || token !== internalToken) {
@@ -56,7 +58,7 @@ export function resolveAdmin(
     error.statusCode = 401;
     throw error;
   }
-  const principal = store.principal(userId);
+  const principal = await store.resolvePrincipal(userId);
   if (!principal) {
     const error = new Error("user is not an admin") as Error & { statusCode: number };
     error.statusCode = 403;
@@ -69,7 +71,8 @@ export async function handleAdminRequest(
   req: IncomingMessage,
   res: ServerResponse,
   store: AdminStore,
-  internalToken: string
+  internalToken: string,
+  lotto: LottoAdminService
 ): Promise<void> {
   const url = new URL(req.url ?? "/", "http://admin.internal");
   const method = req.method ?? "GET";
@@ -85,7 +88,7 @@ export async function handleAdminRequest(
       return;
     }
 
-    const actor = resolveAdmin(req, store, internalToken);
+    const actor = await resolveAdmin(req, store, internalToken);
 
     if (method === "GET" && url.pathname === "/admin/me") {
       send(res, 200, actor);
@@ -96,6 +99,7 @@ export async function handleAdminRequest(
         send(res, 403, { error: "forbidden" });
         return;
       }
+      await store.loadRoles();
       send(res, 200, { roles: store.listRoles() });
       return;
     }
@@ -126,6 +130,63 @@ export async function handleAdminRequest(
       send(res, 200, store.riskPing(actor));
       return;
     }
+    if (method === "GET" && url.pathname === "/admin/lotto/results") {
+      const product = url.searchParams.get("product") ?? undefined;
+      const periodKey = url.searchParams.get("periodKey") ?? undefined;
+      if (product && !isLottoProduct(product)) {
+        send(res, 400, { error: "unknown lotto product" });
+        return;
+      }
+      send(res, 200, {
+        results: await lotto.list(actor, {
+          product: product as LottoProduct | undefined,
+          periodKey
+        })
+      });
+      return;
+    }
+    if (method === "POST" && url.pathname === "/admin/lotto/results/enter") {
+      const body = await readJson(req);
+      send(
+        res,
+        200,
+        await lotto.enter(actor, {
+          product: String(body.product ?? ""),
+          periodKey: String(body.periodKey ?? ""),
+          station: body.station === undefined ? undefined : String(body.station),
+          prizes: body.prizes
+        })
+      );
+      return;
+    }
+    if (method === "POST" && url.pathname === "/admin/lotto/results/sync") {
+      const body = await readJson(req);
+      send(
+        res,
+        200,
+        await lotto.sync(actor, {
+          product: String(body.product ?? ""),
+          periodKey: String(body.periodKey ?? ""),
+          station: body.station === undefined ? undefined : String(body.station),
+          prizes: body.prizes,
+          sourceRef: body.sourceRef === undefined ? undefined : String(body.sourceRef)
+        })
+      );
+      return;
+    }
+    if (method === "POST" && url.pathname === "/admin/lotto/results/approve") {
+      const body = await readJson(req);
+      send(
+        res,
+        200,
+        await lotto.approve(actor, {
+          product: String(body.product ?? ""),
+          periodKey: String(body.periodKey ?? ""),
+          station: body.station === undefined ? undefined : String(body.station)
+        })
+      );
+      return;
+    }
 
     send(res, 404, { error: "not found" });
   } catch (error) {
@@ -140,20 +201,22 @@ export async function handleAdminRequest(
 
 export function createAdminServer(
   store: AdminStore,
-  internalToken: string
+  internalToken: string,
+  lotto: LottoAdminService = new LottoAdminService(store)
 ): Server {
   return createServer((req, res) => {
-    void handleAdminRequest(req, res, store, internalToken);
+    void handleAdminRequest(req, res, store, internalToken, lotto);
   });
 }
 
 export function listenAdminServer(
   store: AdminStore,
   internalToken: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  lotto: LottoAdminService = new LottoAdminService(store)
 ): Promise<Server> {
   const { host, port } = adminBindFromEnv(env);
-  const server = createAdminServer(store, internalToken);
+  const server = createAdminServer(store, internalToken, lotto);
   return new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, host, () => resolve(server));
