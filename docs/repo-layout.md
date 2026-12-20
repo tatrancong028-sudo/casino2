@@ -15,7 +15,7 @@ apps/
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
-  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Room Manager: [`docs/pvp-rooms.md`](pvp-rooms.md). Bầu Cua: [`docs/bau-cua-fsm.md`](bau-cua-fsm.md)
+  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Room Manager: [`docs/pvp-rooms.md`](pvp-rooms.md). Bầu Cua: [`docs/bau-cua-fsm.md`](bau-cua-fsm.md), cược: [`docs/bau-cua-bets.md`](bau-cua-bets.md)
 packages/
   shared/          Kiểu dùng chung, bộ bài, điểm Ba Cây, health helper
 db/schema/         SQL lõi CORE-T02
@@ -65,4 +65,4 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
-4. Job `test`, chạy test điểm Ba Cây, Auth, Ledger, WS Gateway, FSM phiên, PvP Room Manager, quản lý Chương, và Bầu Cua trên PostgreSQL 16 và Redis 7
+4. Job `test`, chạy test điểm Ba Cây, Auth, Ledger, WS Gateway, FSM phiên, PvP Room Manager, quản lý Chương, Bầu Cua, và đặt cược Bầu Cua trên PostgreSQL 16 và Redis 7

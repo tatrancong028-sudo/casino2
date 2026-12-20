@@ -51,8 +51,10 @@ Cấu hình `multiplierEnabled` (mặc định `true`, khớp `bau_cua.multiplie
 
 Trong `BETTING` và `LOCKING`, `getRevealedOutcome()` ném `OUTCOME_HIDDEN`. Từ `REVEALING` đến hết `PAYOUT`, kết quả vòng hiện tại được đọc. Vòng sau cam kết bộ mặt và `M` mới khi quay lại `BETTING`.
 
+Client chỉ nhận `publicSnapshot()`. Không gửi instance FSM. 3 xúc xắc và `M` nằm trong field `#outcome` đến lúc reveal.
+
 ## 5. Việc task này chưa làm
 
-- API/WS đặt nhiều cửa: BCU-T04
+- Đặt cược nhiều cửa: [`docs/bau-cua-bets.md`](bau-cua-bets.md) (BCU-T04)
 - Trả thưởng x1/x2/x3, áp `M`, phí sàn: BCU-T05
 - Đồng hồ 45s từng pha

@@ -28,7 +28,7 @@ Một lớp `AbstractSessionFsm` trong [`apps/game-workers`](../apps/game-worker
 - Xóc Đĩa (`xoc-dia`)
 - Bầu Cua (`bau-cua`)
 
-Thời lượng từng pha và FSM riêng Tài Xỉu, Baccarat, Xóc Đĩa thuộc TX-T03, BC-T05, XD-T03. Bầu Cua kế thừa máy này ở [`docs/bau-cua-fsm.md`](bau-cua-fsm.md) (BCU-T03). Lô Đề dùng lịch kỳ quay, không dùng FSM này.
+Thời lượng từng pha và FSM riêng Tài Xỉu, Baccarat, Xóc Đĩa thuộc TX-T03, BC-T05, XD-T03. Bầu Cua kế thừa máy này ở [`docs/bau-cua-fsm.md`](bau-cua-fsm.md) (BCU-T03). Đặt cược Bầu Cua: [`docs/bau-cua-bets.md`](bau-cua-bets.md) (BCU-T04). Lô Đề dùng lịch kỳ quay, không dùng FSM này.
 
 Slot và game đối kháng không mở máy này.
 
