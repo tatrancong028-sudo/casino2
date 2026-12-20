@@ -1,0 +1,88 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+    branches:
+      - main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.event == 'push'
+      }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require deploy secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "Missing repository secret: ${name}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Add DEPLOY_HOST, DEPLOY_USER, and DEPLOY_SSH_KEY in the repository Actions secrets."
+            exit 1
+          fi
+          echo "Deploy secrets are present."
+
+      - name: Deploy over SSH as the configured user
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+          APP_DIR: /opt/casino2
+          REPO_URL: https://github.com/tatrancong028-sudo/casino2.git
+        run: |
+          set -euo pipefail
+          umask 077
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_file"
+          chmod 600 "$key_file"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          ssh-keyscan -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts"
+          remote_cmd=$(printf 'APP_DIR=%q REPO_URL=%q DEPLOY_SHA=%q bash -s' \
+            "$APP_DIR" "$REPO_URL" "$DEPLOY_SHA")
+          ssh -i "$key_file" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "$remote_cmd" <<'REMOTE'
+          set -euo pipefail
+          if ! command -v git >/dev/null 2>&1; then
+            echo "git is required on the host" >&2
+            exit 1
+          fi
+          if [ ! -d "${APP_DIR}/.git" ]; then
+            git clone "$REPO_URL" "$APP_DIR"
+          fi
+          cd "$APP_DIR"
+          git remote set-url origin "$REPO_URL"
+          git fetch --prune origin
+          git checkout --force "$DEPLOY_SHA"
+          bash scripts/deploy-on-host.sh
+          REMOTE
