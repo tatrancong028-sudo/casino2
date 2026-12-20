@@ -17,4 +17,5 @@ export {
   type PublicUser,
   type RegisterInput
 } from "./auth.js";
-export { verifyAccessToken } from "./tokens.js";
+export { authenticateAccessToken } from "./access.js";
+export { verifyAccessToken, type AccessClaims } from "./tokens.js";

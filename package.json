@@ -19,12 +19,14 @@
     "db:schema": "docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql",
     "infra:check": "node scripts/check-infra.mjs",
     "start:api": "node apps/api-gateway/dist/server.js",
-    "test": "npm run build && node --import tsx --test --test-concurrency=1 apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts"
+    "start:ws": "node apps/ws-gateway/dist/server.js",
+    "test": "npm run build && node --import tsx --test --test-concurrency=1 apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts apps/ws-gateway/test/*.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.1",
     "eslint": "^9.17.0",
     "tsx": "^4.23.16",
     "typescript": "^5.7.2",
