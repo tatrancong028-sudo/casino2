@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 252" role="img" aria-label="Mặt sau lá bài">
+  <rect x="2" y="2" width="176" height="248" rx="14" fill="#1A2744" stroke="#E2B84A" stroke-width="4"/>
+  <rect x="16" y="16" width="148" height="220" rx="10" fill="none" stroke="#E2B84A" stroke-width="2"/>
+  <circle cx="90" cy="126" r="36" fill="none" stroke="#F0C75E" stroke-width="3"/>
+  <circle cx="90" cy="126" r="18" fill="#E2B84A"/>
+  <text x="90" y="132" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#12151C">XU</text>
+</svg>

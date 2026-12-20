@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Đăng nhập, Đăng ký, Quên mật khẩu</title>
+  <link rel="icon" href="../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../design/tokens.css">
+  <link rel="stylesheet" href="./auth.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">CORE-T09 · Prototype xác thực</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <div class="toolbar__group" role="group" aria-label="Màn hình">
+      <button type="button" class="chip is-active" data-screen="login">Đăng nhập</button>
+      <button type="button" class="chip" data-screen="register">Đăng ký</button>
+      <button type="button" class="chip" data-screen="forgot">Quên mật khẩu</button>
+      <button type="button" class="chip" data-screen="otp">OTP</button>
+      <button type="button" class="chip" data-screen="reset">Mật khẩu mới</button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="auth">
+        <section class="brand">
+          <img src="../../design/assets/mascots/mascot-cat.svg" alt="Linh vật Sảnh Xu" width="96" height="96">
+          <p class="brand__name">Sảnh Xu</p>
+          <p class="brand__tag">Game giải trí bằng xu ảo</p>
+        </section>
+
+        <section class="panel">
+          <div class="banner" id="banner" hidden role="alert"></div>
+
+          <form class="screen is-active" data-screen="login" novalidate>
+            <h1>Chào mừng trở lại</h1>
+            <p class="lead">Đăng nhập bằng username, email hoặc số điện thoại.</p>
+            <label for="login-id">Tài khoản</label>
+            <input id="login-id" name="account" autocomplete="username" placeholder="username, email hoặc SĐT">
+            <p class="error" id="login-id-error"></p>
+            <label for="login-pass">Mật khẩu</label>
+            <div class="password">
+              <input id="login-pass" name="password" type="password" autocomplete="current-password">
+              <button type="button" class="ghost" data-toggle="login-pass">Hiện</button>
+            </div>
+            <p class="error" id="login-pass-error"></p>
+            <label class="check"><input type="checkbox" name="remember"> Ghi nhớ thiết bị</label>
+            <button class="primary" type="submit">Đăng nhập</button>
+            <p class="switch"><a href="#" data-goto="forgot">Quên mật khẩu</a> · <a href="#" data-goto="register">Tạo tài khoản</a></p>
+            <div class="divider"><span>hoặc</span></div>
+            <button class="oauth" type="button" data-oauth="google">Tiếp tục với Google</button>
+            <button class="oauth" type="button" data-oauth="facebook">Tiếp tục với Facebook</button>
+          </form>
+
+          <form class="screen" data-screen="register" novalidate>
+            <h1>Tạo tài khoản</h1>
+            <p class="lead">Nhận xu tân thủ sau khi xác thực OTP.</p>
+            <label for="reg-user">Username</label>
+            <input id="reg-user" name="username" autocomplete="username">
+            <p class="error" id="reg-user-error"></p>
+            <label for="reg-id">Email hoặc SĐT</label>
+            <input id="reg-id" name="contact" autocomplete="email">
+            <p class="error" id="reg-id-error"></p>
+            <label for="reg-pass">Mật khẩu</label>
+            <input id="reg-pass" name="password" type="password" autocomplete="new-password">
+            <p class="error" id="reg-pass-error"></p>
+            <label for="reg-pass2">Nhập lại mật khẩu</label>
+            <input id="reg-pass2" name="password2" type="password" autocomplete="new-password">
+            <p class="error" id="reg-pass2-error"></p>
+            <label class="check"><input id="reg-terms" type="checkbox" name="terms"> Tôi đồng ý điều khoản game giải trí</label>
+            <p class="error" id="reg-terms-error"></p>
+            <button class="primary" type="submit">Đăng ký</button>
+            <p class="switch"><a href="#" data-goto="login">Đã có tài khoản? Đăng nhập</a></p>
+            <div class="divider"><span>hoặc</span></div>
+            <button class="oauth" type="button" data-oauth="google">Tiếp tục với Google</button>
+            <button class="oauth" type="button" data-oauth="facebook">Tiếp tục với Facebook</button>
+          </form>
+
+          <form class="screen" data-screen="forgot" novalidate>
+            <h1>Lấy lại mật khẩu</h1>
+            <p class="lead">Nhập email hoặc số điện thoại để nhận mã OTP.</p>
+            <label for="forgot-id">Email hoặc SĐT</label>
+            <input id="forgot-id" name="contact" autocomplete="email">
+            <p class="error" id="forgot-id-error"></p>
+            <button class="primary" type="submit">Gửi mã</button>
+            <p class="switch"><a href="#" data-goto="login">Quay lại đăng nhập</a></p>
+          </form>
+
+          <form class="screen" data-screen="otp" novalidate>
+            <h1 id="otp-title">Nhập mã gồm 6 số</h1>
+            <p class="lead" id="otp-lead">Mã đã gửi tới 09****321.</p>
+            <div class="otp" id="otp-boxes">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 1">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 2">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 3">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 4">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 5">
+              <input inputmode="numeric" maxlength="1" aria-label="Số OTP 6">
+            </div>
+            <p class="error" id="otp-error"></p>
+            <button class="primary" type="submit">Xác thực OTP</button>
+            <p class="switch"><button type="button" class="link" id="otp-resend" disabled>Gửi lại mã sau 60s</button></p>
+            <p class="switch"><a href="#" data-goto="login">Đổi tài khoản</a></p>
+            <p class="hint">Prototype: OTP đúng là 123456.</p>
+          </form>
+
+          <form class="screen" data-screen="reset" novalidate>
+            <h1>Đặt mật khẩu mới</h1>
+            <label for="reset-pass">Mật khẩu mới</label>
+            <input id="reset-pass" name="password" type="password" autocomplete="new-password">
+            <p class="error" id="reset-pass-error"></p>
+            <label for="reset-pass2">Nhập lại mật khẩu</label>
+            <input id="reset-pass2" name="password2" type="password" autocomplete="new-password">
+            <p class="error" id="reset-pass2-error"></p>
+            <button class="primary" type="submit">Lưu mật khẩu</button>
+          </form>
+
+          <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="./auth.js"></script>
+</body>
+</html>
