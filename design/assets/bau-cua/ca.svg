@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cá">
+  <defs>
+    <linearGradient id="caBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B7D4FF"/>
+      <stop offset="0.5" stop-color="#6EA8FE"/>
+      <stop offset="1" stop-color="#2F5AD6"/>
+    </linearGradient>
+    <linearGradient id="caFin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0C75E"/>
+      <stop offset="1" stop-color="#B8862E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="118" rx="30" ry="5" fill="#071018" opacity=".35"/>
+  <path d="M92 64l26-22v44z" fill="url(#caFin)"/>
+  <path d="M96 64l18-14v28z" fill="#E2B84A" opacity=".35"/>
+  <path d="M58 36c28-16 46 4 46 28s-18 44-46 28c-8-16-8-40 0-56z" fill="url(#caBody)"/>
+  <ellipse cx="58" cy="64" rx="34" ry="24" fill="url(#caBody)"/>
+  <path d="M40 44c8-10 20-8 22 2-10 2-16 8-18 16-6-6-8-12-4-18z" fill="url(#caFin)"/>
+  <path d="M46 86c6 10 16 12 22 4-8-2-14-6-16-12-6 2-8 6-6 8z" fill="#E2B84A"/>
+  <path d="M34 62c8 4 8 12 0 16" fill="none" stroke="#F4EFE4" stroke-width="2.4" opacity=".4"/>
+  <circle cx="40" cy="58" r="8" fill="#F4EFE4"/>
+  <circle cx="38.5" cy="58.5" r="4" fill="#12151C"/>
+  <circle cx="37.2" cy="57.2" r="1.4" fill="#F4EFE4"/>
+  <path d="M48 74c8 6 16 6 22 0" fill="none" stroke="#1B3A7A" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M62 50c8 2 14 2 20-2" fill="none" stroke="#F4EFE4" stroke-width="2.2" opacity=".45"/>
+  <circle cx="70" cy="66" r="3" fill="#F4EFE4" opacity=".25"/>
+  <circle cx="82" cy="60" r="2.2" fill="#F4EFE4" opacity=".22"/>
+</svg>

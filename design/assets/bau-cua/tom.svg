@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tôm">
+  <defs>
+    <linearGradient id="tomBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB08A"/>
+      <stop offset="0.45" stop-color="#E25B67"/>
+      <stop offset="1" stop-color="#A83248"/>
+    </linearGradient>
+    <linearGradient id="tomTail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C23B4A"/>
+      <stop offset="1" stop-color="#F0C75E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="118" rx="32" ry="5" fill="#1A080A" opacity=".35"/>
+  <path d="M92 38c10-16 24-18 28-8-8 2-16 8-20 16" fill="#C23B4A"/>
+  <path d="M86 34c4-14 16-20 24-14-6 4-12 10-14 18" fill="#E25B67"/>
+  <path d="M28 78c18-34 62-38 74-12 6 16-8 34-30 40-20 6-40-4-44-28z" fill="url(#tomBody)"/>
+  <path d="M40 70c8-4 16-4 24 0M38 82c10-2 20-2 30 2M42 94c8 0 16 0 24 2" fill="none" stroke="#F4EFE4" stroke-width="2.4" opacity=".35"/>
+  <path d="M96 58c10 4 18 14 16 26-10-4-18-4-26 2 4-10 6-20 10-28z" fill="url(#tomTail)"/>
+  <path d="M108 70c8 2 12 10 8 18" fill="none" stroke="#E2B84A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="58" r="7" fill="#F4EFE4"/>
+  <circle cx="80" cy="59" r="3.6" fill="#12151C"/>
+  <circle cx="81.2" cy="57.8" r="1.3" fill="#F4EFE4"/>
+  <path d="M70 70c6 4 12 4 16-2" fill="none" stroke="#7A1E2C" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M36 86c-10 8-16 20-8 26" fill="none" stroke="#E2B84A" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M48 52c-8-16 2-28 14-30" fill="none" stroke="#C23B4A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M58 50c-2-14 8-24 18-22" fill="none" stroke="#E25B67" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
