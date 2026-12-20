@@ -85,6 +85,22 @@ export {
 } from "./deck.js";
 
 export {
+  BA_CAY_SUIT_LABELS,
+  BA_CAY_SUIT_ORDER,
+  BaCayScoreError,
+  baCayCardKey,
+  baCayHandBeats,
+  baCayPointValue,
+  compareBaCayCards,
+  compareBaCayHands,
+  isBaCayCard,
+  isBaCayRank,
+  scoreBaCayHand,
+  type BaCayCard,
+  type BaCayHandScore
+} from "./ba-cay.js";
+
+export {
   COMBO_KINDS,
   TIEN_LEN_RANKS,
   TIEN_LEN_SUITS,
@@ -99,3 +115,4 @@ export {
   type ComboKind,
   type TienLenCombo
 } from "./tien-len-combos.js";
+
