@@ -20,6 +20,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | BCU-T01 | Đặc tả luật Bầu Cua | [docs/games/bau-cua.md](docs/games/bau-cua.md) |
 | BCU-T03 | Session FSM Bầu Cua và CSPRNG 3 xúc xắc | [docs/bau-cua-fsm.md](docs/bau-cua-fsm.md), [apps/game-workers](apps/game-workers) |
+| BCU-T04 | API/WS đặt nhiều cửa Bầu Cua, Rebet, hạn mức | [docs/bau-cua-bets.md](docs/bau-cua-bets.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 
