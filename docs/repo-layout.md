@@ -17,7 +17,7 @@ apps/
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
-  shared/          Kiểu dùng chung, CSPRNG, bộ bài, health helper
+  shared/          Kiểu dùng chung, CSPRNG, bộ bài, combo Tiến Lên, health helper
 db/schema/         SQL lõi CORE-T02, RBAC CORE-T43, kỳ Lô Đề LD-T03
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện
