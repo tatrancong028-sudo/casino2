@@ -16,6 +16,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md) |
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
+| SL-T03 | Engine toán Slot: ma trận 3x5 và 25 paylines | [docs/games/slot.md](docs/games/slot.md), [apps/game-workers/src/slot/math.ts](apps/game-workers/src/slot/math.ts) |
 
 ## Môi trường dev
 
