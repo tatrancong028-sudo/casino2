@@ -10,6 +10,7 @@ Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | PK-T01 | Poker Texas Hold'em | [poker.md](poker.md) |
 | TL-T01 | Tiến Lên Miền Nam | [tien-len.md](tien-len.md) |
 | TL-T03 | Combo validator Tiến Lên | [../tien-len-combos.md](../tien-len-combos.md) |
+| TL-T04 | Tới trắng, chặt chồng, thối, cóng | [../tien-len-rules.md](../tien-len-rules.md) |
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
 

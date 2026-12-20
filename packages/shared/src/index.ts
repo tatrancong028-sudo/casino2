@@ -99,3 +99,31 @@ export {
   type ComboKind,
   type TienLenCombo
 } from "./tien-len-combos.js";
+
+export {
+  INSTANT_WIN_KINDS,
+  checkInstantWinsAfterDeal,
+  chopMultiplier,
+  detectInstantWin,
+  evaluatePlay,
+  recordChop,
+  scoreInstantWinLoser,
+  scoreLoser,
+  scoreThoiHang,
+  scoreThoiHeo,
+  settleChopChain,
+  type ChopChain,
+  type ChopLink,
+  type ChopSettlement,
+  type EvaluatedPlay,
+  type HangPenalty,
+  type HangPenaltyKind,
+  type HeoPenalty,
+  type InstantWin,
+  type InstantWinHand,
+  type InstantWinKind,
+  type InstantWinLoserScore,
+  type InstantWinResult,
+  type LoserScore,
+  type PlayKind
+} from "./tien-len-rules.js";

@@ -2,7 +2,7 @@
 
 Module: [`packages/shared/src/tien-len-combos.ts`](../packages/shared/src/tien-len-combos.ts). Luật lấy từ [`docs/games/tien-len.md`](games/tien-len.md). Lá bài dùng bộ 52 lá CORE-T29.
 
-Xu ảo. Combo validator chỉ nhận diện tổ hợp và so sánh cùng loại. Chặt heo, chặt chồng, tới trắng thuộc TL-T04.
+Xu ảo. Combo validator chỉ nhận diện tổ hợp và so sánh cùng loại. Chặt heo, chặt chồng, tới trắng, thối, và cóng nằm ở [`docs/tien-len-rules.md`](tien-len-rules.md).
 
 ## 1. Hạng và chất
 
