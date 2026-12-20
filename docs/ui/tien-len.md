@@ -4,7 +4,7 @@ Prototype: [`prototype/games/tien-len/`](../../prototype/games/tien-len/). Luậ
 
 ## Tay bài
 
-13 lá xếp quạt. Chạm để chọn hoặc bỏ chọn; lá chọn nâng lên. Vùng chạm đủ lớn trên mobile, lá chồng mép nhưng vẫn bấm được phần lộ.
+13 lá xếp quạt trên desktop. Chạm để chọn hoặc bỏ chọn; lá chọn nâng lên. Trên mobile, 13 lá nằm trong hai hàng để mọi lá còn trên màn hình và bấm được.
 
 ## Nút
 
@@ -20,7 +20,7 @@ Nút **Xem chặt heo** phủ bàn bằng chữ CHẶT HEO, vệt sáng chéo, v
 
 | Tiêu chí | Chỗ đáp ứng |
 |---|---|
-| Tay bài dễ chọn trên mobile | Quạt lá, chạm để chọn, lá nâng lên |
+| Tay bài dễ chọn trên mobile | Hai hàng lá trên khung 390, chạm để chọn, lá nâng lên |
 | Nút Xếp bài / Đánh / Bỏ lượt | Hàng nút dưới tay bài |
 | Hiệu ứng hình ảnh chặt heo | Overlay CHẶT HEO |
-| Desktop và mobile | Quạt thu nhỏ trên khung 390 |
+| Desktop và mobile | Quạt 13 lá trên desktop; hai hàng lá trên khung 390 |
