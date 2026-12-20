@@ -83,3 +83,13 @@ export {
   type ShoeOptions,
   type Suit
 } from "./deck.js";
+
+export {
+  POKER_HAND_RANKS,
+  POKER_HAND_RANK_VALUE,
+  comparePokerHands,
+  compareSevenCardHands,
+  evaluateSevenCardHand,
+  type PokerHand,
+  type PokerHandRank
+} from "./poker-eval.js";

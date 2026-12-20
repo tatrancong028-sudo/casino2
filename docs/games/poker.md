@@ -224,7 +224,7 @@ Idempotency gợi ý:
 
 ## 14. Việc tài liệu này không làm
 
-- Hand evaluator: PK-T03.
+- Hand evaluator: PK-T03. Cài đặt: [`docs/poker-eval.md`](../poker-eval.md).
 - Chia pot: PK-T04.
 - FSM bàn: PK-T05.
 - Validate hành động: PK-T06.

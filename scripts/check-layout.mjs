@@ -20,6 +20,8 @@ const required = [
   "packages/shared/src/provably-fair.ts",
   "packages/shared/src/deck.ts",
   "docs/deck.md",
+  "packages/shared/src/poker-eval.ts",
+  "docs/poker-eval.md",
   "docker-compose.yml",
   "apps/api-gateway/src/index.ts",
   "apps/ws-gateway/src/index.ts",
