@@ -36,7 +36,7 @@ Mặc định khớp [`docs/games/baccarat.md`](games/baccarat.md):
 - Ván đã bắt đầu vẫn chia hết, kể cả khi phải lấy lá trong 14 lá cuối
 - Trước ván mới: `needsReshuffle()` đúng khi hết bài **hoặc** đã tới cut. `reshuffleIfNeeded()` dựng shoe mới
 
-Đốt bài sau xào thuộc BC-T03, không nằm trong toolkit này.
+Đốt bài sau xào và đổi shoe khi tới Cut Card thuộc BC-T03: [`docs/baccarat-shoe.md`](baccarat-shoe.md).
 
 ## 5. Test
 

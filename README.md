@@ -15,6 +15,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | BC-T01, PK-T01, TL-T01, 3C-T01, LD-T01 | Luật Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề | [docs/games/README.md](docs/games/README.md) |
 | CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md) |
 | CORE-T29 | Bộ bài 52/36, Fisher-Yates, shoe Baccarat | [docs/deck.md](docs/deck.md) |
+| BC-T03 | Baccarat Shoe Manager: 416 lá, đốt bài, Cut Card | [docs/baccarat-shoe.md](docs/baccarat-shoe.md) |
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 
