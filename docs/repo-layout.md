@@ -17,7 +17,7 @@ apps/
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
-  shared/          Kiểu dùng chung, health helper
+  shared/          Kiểu dùng chung, health helper, envelope WS
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện

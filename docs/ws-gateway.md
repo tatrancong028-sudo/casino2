@@ -1,4 +1,4 @@
-# CORE-T20 / CORE-T21 — WebSocket Gateway, JWT, heartbeat, Redis Pub/Sub
+# CORE-T20 / CORE-T21 / CORE-T22 — WebSocket Gateway, JWT, heartbeat, Redis Pub/Sub, envelope
 
 WS Gateway mở kết nối realtime cho sảnh và game. Xu ảo. Gateway không trừ xu và không có thanh toán tiền thật.
 
@@ -56,17 +56,20 @@ Kênh:
 | Kênh | Đích |
 |---|---|
 | `ws:user:{user_id}` | Một user, mọi socket của user đó trên mọi instance |
-| `ws:table:{table_id}` | Một bàn / phòng. Client gửi `{ "type": "join", "roomId": "..." }` hoặc `tableId` |
+| `ws:table:{table_id}` | Một bàn / phòng. Client gửi envelope `join` với `payload.roomId` hoặc `tableId` |
 | `ws:server` | Toàn server |
 | `ws:lobby` | Broadcast sảnh, cùng fan-out tới mọi kết nối đang mở |
 
-Mỗi instance subscribe Redis rồi gửi JSON `{ "type": "message", "target", "payload", ... }` cho socket local khớp đích. Publish đi Redis trước; instance phát tin cũng nhận lại từ Redis nên không gửi trùng.
+Mỗi instance subscribe Redis rồi gửi envelope JSON `{ "event": "message", "payload", "seq_id", "server_time" }` cho socket local khớp đích. Publish đi Redis trước; instance phát tin cũng nhận lại từ Redis nên không gửi trùng. Client vào bàn bằng envelope `join`.
 
 API process: `publishUser`, `publishRoom`, `publishServer`, `publishLobby`.
 
 Hai instance cùng Redis: tin publish từ instance nào cũng tới client trên cả hai instance.
 
-## 6. Việc task này chưa làm
+## 6. Envelope protocol (CORE-T22)
 
-- Envelope protocol: CORE-T22
+Bản tin ứng dụng dùng envelope `{ event, payload, seq_id, server_time }`. Mã lỗi dùng chung nằm trong [`docs/ws-protocol.md`](ws-protocol.md). JSON là đủ. Heartbeat `ping` / `pong` giữ nguyên.
+
+## 7. Việc task này chưa làm
+
 - Reconnect và SDK client: CORE-T23, CORE-T24
