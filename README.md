@@ -13,6 +13,9 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T13 | Đặc tả ví xu ảo và sổ cái | [docs/ledger-spec.md](docs/ledger-spec.md) |
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 | BC-T01, PK-T01, TL-T01, 3C-T01, LD-T01 | Luật Baccarat, Poker, Tiến Lên, Ba Cây, Lô Đề | [docs/games/README.md](docs/games/README.md) |
+| CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md) |
+| CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
+| LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 
 ## Môi trường dev
 
@@ -25,6 +28,7 @@ npm ci
 npm run db:schema
 npm run lint
 npm run build
+npm test
 ```
 
 ## Xem prototype
