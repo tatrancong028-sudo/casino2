@@ -28,7 +28,12 @@ export {
   type RegisterInput,
   type TwoFactorChallenge
 } from "./auth.js";
-export { listOAuthProviders, mintStubOAuthToken } from "./oauth.js";
+export {
+  listOAuthProviders,
+  mintStubOAuthToken,
+  resetOAuthFetch,
+  setOAuthFetch
+} from "./oauth.js";
 export { peekDevOtp } from "./otp.js";
 export { closeAccountRedis } from "./redis.js";
 export { verifyAccessToken } from "./tokens.js";

@@ -52,19 +52,28 @@ Vượt hạn mức trả `429` `{ "error": "RATE_LIMITED", "scope": "ip" | "use
 
 ## 6. OAuth (CORE-T53)
 
-WBS chưa chốt danh sách nhà cung cấp. Repo có interface `OAuthProvider` và một provider stub tên `stub`. Token stub là `stub.<payload>.<hmac>` ký bằng `JWT_SECRET` local. Token sai chữ ký hoặc sai dạng bị từ chối `INVALID_OAUTH_TOKEN`.
+Danh sách nhà cung cấp đã chốt: **Google** và **Facebook**.
 
-Google và Facebook xuất hiện trên prototype UI nhưng **chưa có credential thật**. Gọi hai provider đó trả `OAUTH_PROVIDER_NOT_CONFIGURED`. Không commit client secret.
+Biến môi trường, không commit giá trị thật:
+
+| Provider | Biến |
+|---|---|
+| Google | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` |
+| Facebook | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` |
+
+Google xác minh ID token qua `https://oauth2.googleapis.com/tokeninfo`, kiểm tra `aud`, `iss`, `sub`, `exp`. Facebook gọi Graph `debug_token` rồi `/me`, kiểm tra `is_valid` và `app_id`. Token sai trả `INVALID_OAUTH_TOKEN`. Thiếu credential trả `OAUTH_PROVIDER_NOT_CONFIGURED`. Không dùng stub để giả Google hoặc Facebook.
+
+Stub chỉ bật khi `NODE_ENV=test` và `OAUTH_STUB_ENABLED=true`. Ngoài test, stub bị tắt.
 
 Luồng:
 
-1. Xác minh token với provider.
+1. Xác minh token với Google hoặc Facebook.
 2. Nếu đã có `(provider, provider_subject)` thì đăng nhập user đó.
 3. Nếu email trùng user hiện có thì liên kết identity.
 4. Nếu chưa có user thì tạo tài khoản, GRANT xu tân thủ qua Ledger, rồi cấp JWT như đăng nhập thường.
 5. Nếu user bật 2FA thì chưa cấp phiên cho đến khi OTP đúng.
 
-`GET /auth/oauth/providers` liệt kê stub (bật) và google/facebook (`configured: false`).
+`GET /auth/oauth/providers` liệt kê `google` và `facebook` cùng cờ `configured`.
 
 ## 7. 2FA OTP (CORE-T54)
 
@@ -88,7 +97,7 @@ Sau khi tạo user, Account gọi Ledger `GRANT` với key `account:grant:signup
 |---|---|---|
 | POST | `/auth/register` | Tạo user, GRANT xu tân thủ, lưu fingerprint, cấp token |
 | POST | `/auth/login` | Đăng nhập; nếu 2FA bật thì trả challenge OTP |
-| POST | `/auth/oauth` | OAuth stub; liên kết hoặc tạo tài khoản |
+| POST | `/auth/oauth` | OAuth Google hoặc Facebook; liên kết hoặc tạo tài khoản |
 | GET | `/auth/oauth/providers` | Danh sách provider |
 | POST | `/auth/otp/send` | Gửi lại OTP |
 | POST | `/auth/otp/verify` | Xác thực OTP đăng nhập, cấp phiên |
@@ -114,5 +123,4 @@ npm run start:api
 ## 10. Việc chưa làm
 
 - Frontend nối form: CORE-T10
-- Credential OAuth Google/Facebook thật: chưa cấu hình
 - Nhà mạng SMS thật: không bắt buộc; local dùng dev sender

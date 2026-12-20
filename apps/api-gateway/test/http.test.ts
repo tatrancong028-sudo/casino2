@@ -2,12 +2,18 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createPool } from "@casino/shared";
-import { closeAccountRedis, mintStubOAuthToken, peekDevOtp } from "@casino/account";
+import { closeAccountRedis, peekDevOtp, resetOAuthFetch, setOAuthFetch } from "@casino/account";
 import { createApiServer } from "../src/index.js";
 
 process.env.JWT_SECRET ??= "dev-only-change-me-use-32-chars-min";
 process.env.REDIS_URL ??= "redis://localhost:6379";
 process.env.OTP_SENDER ??= "dev";
+process.env.NODE_ENV = "test";
+process.env.OAUTH_STUB_ENABLED = "false";
+process.env.GOOGLE_OAUTH_CLIENT_ID = "google-client-id.test";
+process.env.GOOGLE_OAUTH_CLIENT_SECRET = "google-client-secret.test";
+process.env.FACEBOOK_APP_ID = "facebook-app-id.test";
+process.env.FACEBOOK_APP_SECRET = "facebook-app-secret.test";
 process.env.RATE_LIMIT_IP ??= "10000";
 process.env.RATE_LIMIT_USER ??= "10000";
 process.env.RATE_LIMIT_FINGERPRINT ??= "10000";
@@ -132,19 +138,54 @@ describe("auth http api", () => {
     assert.equal(byPhone.body.user.phone, phone);
   });
 
-  test("oauth stub login and invalid token rejection", async () => {
+  test("oauth Google login, JWT issue, and invalid token rejection", async () => {
     const subject = `oa${randomUUID().replace(/-/g, "").slice(0, 10)}`;
-    const created = await post("/auth/oauth", {
-      provider: "stub",
-      token: mintStubOAuthToken({ sub: subject, email: `${subject}@example.test` })
+    const token = `google-http-${subject}`;
+    setOAuthFetch(async (input) => {
+      const href =
+        typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const url = new URL(href);
+      if (url.searchParams.get("id_token") === token) {
+        return new Response(
+          JSON.stringify({
+            aud: "google-client-id.test",
+            iss: "https://accounts.google.com",
+            sub: subject,
+            email: `${subject}@example.test`,
+            exp: Math.floor(Date.now() / 1000) + 3600
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ error: "invalid_token" }), { status: 400 });
     });
-    assert.equal(created.status, 200);
-    assert.ok(created.body.accessToken);
-    assert.equal(created.body.wallet.available, "1000");
+    try {
+      const created = await post("/auth/oauth", { provider: "google", token });
+      assert.equal(created.status, 200);
+      assert.ok(created.body.accessToken);
+      assert.equal(created.body.wallet.available, "1000");
 
-    const rejected = await post("/auth/oauth", { provider: "stub", token: "invalid" });
-    assert.equal(rejected.status, 401);
-    assert.equal(rejected.body.error, "INVALID_OAUTH_TOKEN");
+      const rejected = await post("/auth/oauth", { provider: "google", token: "invalid" });
+      assert.equal(rejected.status, 401);
+      assert.equal(rejected.body.error, "INVALID_OAUTH_TOKEN");
+    } finally {
+      resetOAuthFetch();
+    }
+  });
+
+  test("oauth returns not-configured when Facebook credentials are missing", async () => {
+    const previousId = process.env.FACEBOOK_APP_ID;
+    const previousSecret = process.env.FACEBOOK_APP_SECRET;
+    delete process.env.FACEBOOK_APP_ID;
+    delete process.env.FACEBOOK_APP_SECRET;
+    try {
+      const missing = await post("/auth/oauth", { provider: "facebook", token: "anything" });
+      assert.equal(missing.status, 503);
+      assert.equal(missing.body.error, "OAUTH_PROVIDER_NOT_CONFIGURED");
+    } finally {
+      process.env.FACEBOOK_APP_ID = previousId;
+      process.env.FACEBOOK_APP_SECRET = previousSecret;
+    }
   });
 
   test("2FA login requires otp before issuing a session", async () => {

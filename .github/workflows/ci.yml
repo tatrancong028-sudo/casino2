@@ -89,7 +89,7 @@ jobs:
       JWT_SECRET: ci-only-change-me-use-32-chars-min
       NEW_USER_GRANT_XU: "1000"
       OTP_SENDER: "dev"
-      OAUTH_STUB_ENABLED: "true"
+      OAUTH_STUB_ENABLED: "false"
       PGPASSWORD: casino
     steps:
       - uses: actions/checkout@v4

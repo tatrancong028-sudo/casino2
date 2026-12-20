@@ -9,11 +9,12 @@ import {
   getDevicesForSession,
   isTwoFactorChallenge,
   login,
-  mintStubOAuthToken,
   oauthLogin,
   peekDevOtp,
   refresh,
   register,
+  resetOAuthFetch,
+  setOAuthFetch,
   startTwoFactorChange,
   trustDeviceForSession,
   verifyLoginOtp
@@ -24,7 +25,12 @@ process.env.NEW_USER_GRANT_XU ??= "1000";
 process.env.REDIS_URL ??= "redis://localhost:6379";
 process.env.OTP_SENDER ??= "dev";
 process.env.OTP_MAX_ATTEMPTS ??= "5";
-process.env.OAUTH_STUB_ENABLED ??= "true";
+process.env.NODE_ENV = "test";
+process.env.OAUTH_STUB_ENABLED = "false";
+process.env.GOOGLE_OAUTH_CLIENT_ID = "google-client-id.test";
+process.env.GOOGLE_OAUTH_CLIENT_SECRET = "google-client-secret.test";
+process.env.FACEBOOK_APP_ID = "facebook-app-id.test";
+process.env.FACEBOOK_APP_SECRET = "facebook-app-secret.test";
 process.env.MAX_ACCOUNTS_PER_FINGERPRINT ??= "3";
 
 const pool: DbPool = createPool(
@@ -140,33 +146,108 @@ describe("CORE-T07 session and fingerprint", () => {
   });
 });
 
+function requestUrl(input: Parameters<typeof fetch>[0]): URL {
+  if (typeof input === "string") return new URL(input);
+  if (input instanceof URL) return input;
+  return new URL(input.url);
+}
+
+function mockOAuthHttp(handlers: {
+  google?: Record<string, { status?: number; body: Record<string, unknown> }>;
+  facebookDebug?: Record<string, { status?: number; body: Record<string, unknown> }>;
+  facebookMe?: Record<string, { status?: number; body: Record<string, unknown> }>;
+}) {
+  setOAuthFetch(async (input) => {
+    const url = requestUrl(input);
+    if (url.hostname.includes("googleapis.com") || url.pathname.includes("tokeninfo")) {
+      const token = url.searchParams.get("id_token") ?? "";
+      const hit = handlers.google?.[token];
+      if (!hit) return new Response(JSON.stringify({ error: "invalid_token" }), { status: 400 });
+      return new Response(JSON.stringify(hit.body), { status: hit.status ?? 200 });
+    }
+    if (url.pathname.endsWith("/debug_token")) {
+      const token = url.searchParams.get("input_token") ?? "";
+      const hit = handlers.facebookDebug?.[token];
+      if (!hit) return new Response(JSON.stringify({ data: { is_valid: false } }), { status: 200 });
+      return new Response(JSON.stringify(hit.body), { status: hit.status ?? 200 });
+    }
+    if (url.pathname.endsWith("/me")) {
+      const token = url.searchParams.get("access_token") ?? "";
+      const hit = handlers.facebookMe?.[token];
+      if (!hit) return new Response(JSON.stringify({ error: "invalid" }), { status: 400 });
+      return new Response(JSON.stringify(hit.body), { status: hit.status ?? 200 });
+    }
+    return new Response("not mocked", { status: 500 });
+  });
+}
+
 describe("CORE-T53 oauth", () => {
-  test("creates an account from a valid stub token and issues JWT", async () => {
-    const subject = unique("oauth");
-    const token = mintStubOAuthToken({
-      sub: subject,
-      email: `${subject}@example.test`,
-      displayName: "OAuth User"
+  after(() => {
+    resetOAuthFetch();
+  });
+
+  test("creates an account from a valid Google token and issues JWT", async () => {
+    const subject = unique("g");
+    const token = `google-id-${subject}`;
+    mockOAuthHttp({
+      google: {
+        [token]: {
+          body: {
+            aud: "google-client-id.test",
+            iss: "https://accounts.google.com",
+            sub: subject,
+            email: `${subject}@example.test`,
+            name: "Google User",
+            exp: Math.floor(Date.now() / 1000) + 3600
+          }
+        }
+      }
     });
     const created = await oauthLogin(pool, {
-      provider: "stub",
+      provider: "google",
       token,
-      fingerprint: fingerprint("oauth-new")
+      fingerprint: fingerprint("oauth-google-new")
     });
     assert.equal(isTwoFactorChallenge(created), false);
     if (!isTwoFactorChallenge(created)) {
       assert.ok(created.accessToken);
+      assert.equal(created.tokenType, "Bearer");
       assert.equal(created.wallet.available, "1000");
       const identities = await pool.query(
         `SELECT provider, provider_subject FROM casino.user_oauth_identities WHERE user_id = $1`,
         [created.user.id]
       );
-      assert.equal(identities.rows[0].provider, "stub");
+      assert.equal(identities.rows[0].provider, "google");
       assert.equal(identities.rows[0].provider_subject, subject);
     }
   });
 
-  test("links oauth to an existing email account", async () => {
+  test("creates an account from a valid Facebook token and issues JWT", async () => {
+    const subject = unique("f");
+    const token = `fb-access-${subject}`;
+    mockOAuthHttp({
+      facebookDebug: {
+        [token]: {
+          body: { data: { is_valid: true, app_id: "facebook-app-id.test", user_id: subject } }
+        }
+      },
+      facebookMe: {
+        [token]: { body: { id: subject, name: "Facebook User", email: `${subject}@example.test` } }
+      }
+    });
+    const created = await oauthLogin(pool, {
+      provider: "facebook",
+      token,
+      fingerprint: fingerprint("oauth-facebook-new")
+    });
+    assert.equal(isTwoFactorChallenge(created), false);
+    if (!isTwoFactorChallenge(created)) {
+      assert.ok(created.accessToken);
+      assert.equal(created.wallet.available, "1000");
+    }
+  });
+
+  test("links Google oauth to an existing email account", async () => {
     const username = unique("link");
     const email = `${username}@example.test`;
     const registered = await register(pool, {
@@ -175,39 +256,114 @@ describe("CORE-T53 oauth", () => {
       password: "password1",
       fingerprint: fingerprint("link-reg")
     });
-    const token = mintStubOAuthToken({ sub: unique("sub"), email });
+    const subject = unique("gsub");
+    const token = `google-link-${subject}`;
+    mockOAuthHttp({
+      google: {
+        [token]: {
+          body: {
+            aud: "google-client-id.test",
+            iss: "accounts.google.com",
+            sub: subject,
+            email,
+            exp: Math.floor(Date.now() / 1000) + 3600
+          }
+        }
+      }
+    });
     const linked = await oauthLogin(pool, {
-      provider: "stub",
+      provider: "google",
       token,
       fingerprint: fingerprint("link-oauth")
     });
     assert.equal(isTwoFactorChallenge(linked), false);
     if (!isTwoFactorChallenge(linked)) {
       assert.equal(linked.user.id, registered.user.id);
+      assert.ok(linked.accessToken);
     }
   });
 
-  test("rejects an invalid oauth token", async () => {
+  test("rejects an invalid Google token", async () => {
+    mockOAuthHttp({ google: {} });
     await assert.rejects(
       () =>
         oauthLogin(pool, {
-          provider: "stub",
-          token: "stub.not-a-valid.token",
-          fingerprint: fingerprint("oauth-bad")
+          provider: "google",
+          token: "google-invalid-token",
+          fingerprint: fingerprint("oauth-google-bad")
         }),
       (error: unknown) => error instanceof AuthError && error.code === "INVALID_OAUTH_TOKEN"
     );
   });
 
-  test("rejects google and facebook until real credentials exist", async () => {
+  test("rejects an invalid Facebook token", async () => {
+    mockOAuthHttp({
+      facebookDebug: {
+        "fb-invalid": { body: { data: { is_valid: false, app_id: "facebook-app-id.test" } } }
+      }
+    });
     await assert.rejects(
       () =>
         oauthLogin(pool, {
-          provider: "google",
-          token: "anything",
-          fingerprint: fingerprint("oauth-google")
+          provider: "facebook",
+          token: "fb-invalid",
+          fingerprint: fingerprint("oauth-facebook-bad")
         }),
-      (error: unknown) => error instanceof AuthError && error.code === "OAUTH_PROVIDER_NOT_CONFIGURED"
+      (error: unknown) => error instanceof AuthError && error.code === "INVALID_OAUTH_TOKEN"
+    );
+  });
+
+  test("returns not-configured when Facebook credentials are missing", async () => {
+    const previousId = process.env.FACEBOOK_APP_ID;
+    const previousSecret = process.env.FACEBOOK_APP_SECRET;
+    delete process.env.FACEBOOK_APP_ID;
+    delete process.env.FACEBOOK_APP_SECRET;
+    try {
+      await assert.rejects(
+        () =>
+          oauthLogin(pool, {
+            provider: "facebook",
+            token: "anything",
+            fingerprint: fingerprint("oauth-facebook-missing")
+          }),
+        (error: unknown) => error instanceof AuthError && error.code === "OAUTH_PROVIDER_NOT_CONFIGURED"
+      );
+    } finally {
+      process.env.FACEBOOK_APP_ID = previousId;
+      process.env.FACEBOOK_APP_SECRET = previousSecret;
+    }
+  });
+
+  test("returns not-configured when Google credentials are missing", async () => {
+    const previousId = process.env.GOOGLE_OAUTH_CLIENT_ID;
+    const previousSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+    delete process.env.GOOGLE_OAUTH_CLIENT_ID;
+    delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+    try {
+      await assert.rejects(
+        () =>
+          oauthLogin(pool, {
+            provider: "google",
+            token: "anything",
+            fingerprint: fingerprint("oauth-google-missing")
+          }),
+        (error: unknown) => error instanceof AuthError && error.code === "OAUTH_PROVIDER_NOT_CONFIGURED"
+      );
+    } finally {
+      process.env.GOOGLE_OAUTH_CLIENT_ID = previousId;
+      process.env.GOOGLE_OAUTH_CLIENT_SECRET = previousSecret;
+    }
+  });
+
+  test("does not treat stub as Google or Facebook", async () => {
+    await assert.rejects(
+      () =>
+        oauthLogin(pool, {
+          provider: "stub",
+          token: "stub.anything.sig",
+          fingerprint: fingerprint("oauth-stub-off")
+        }),
+      (error: unknown) => error instanceof AuthError && error.code === "OAUTH_PROVIDER_UNKNOWN"
     );
   });
 });

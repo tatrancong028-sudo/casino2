@@ -314,6 +314,6 @@ Mục tiêu tải cụ thể (ví dụ 5.000–10.000 CCU) thuộc task load tes
 - ERD chi tiết (CORE-T02).
 - Cấu trúc repo, Docker, CI (CORE-T03).
 - Cài queue (CORE-T05). PostgreSQL, Redis, PgBouncer: [`docs/infra.md`](infra.md).
-- API đăng nhập, session, rate limit, OAuth stub và 2FA: [`docs/auth-api.md`](auth-api.md). UI nối form: CORE-T10.
+- API đăng nhập, session, rate limit, OAuth Google/Facebook và 2FA: [`docs/auth-api.md`](auth-api.md). UI nối form: CORE-T10.
 
 Prototype đăng nhập và design system nằm ở task CORE-T09 và CORE-T33, tách khỏi tài liệu kiến trúc này.
