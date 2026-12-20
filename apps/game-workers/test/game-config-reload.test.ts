@@ -33,6 +33,7 @@ test("game worker hot-reloads published config from Redis without restart", asyn
       maintenance: true,
       limits: { minStakeXu: 2, maxStakeXu: 9_000 },
       fees: { feeBps: 50 },
+      payouts: { rewardBps: 18_000 },
       unit: "xu",
       publishedAt: new Date().toISOString()
     };
@@ -50,6 +51,7 @@ test("game worker hot-reloads published config from Redis without restart", asyn
     assert.equal(worker.get("slot").enabled, false);
     assert.equal(worker.get("slot").maintenance, true);
     assert.equal(worker.get("slot").limits.maxStakeXu, 9_000);
+    assert.equal(worker.get("slot").payouts.rewardBps, 18_000);
   } finally {
     await worker.stop();
     if (previous) await redis.set(key, previous);

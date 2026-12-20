@@ -16,6 +16,7 @@ export type GameConfigSnapshot = {
   maintenance: boolean;
   limits: { minStakeXu: number; maxStakeXu: number };
   fees: { feeBps: number };
+  payouts: { rewardBps: number };
   unit: "xu";
   publishedVersion: number | null;
   pendingVersion: number | null;
@@ -30,6 +31,7 @@ export type GameConfigVersionRecord = {
   maintenance: boolean;
   limits: { minStakeXu: number; maxStakeXu: number };
   fees: { feeBps: number };
+  payouts: { rewardBps: number };
   unit: "xu";
   status: "pending" | "published" | "rolled_back" | "superseded";
   createdBy: string | null;
@@ -42,9 +44,11 @@ export type GameConfigPatch = {
   maintenance?: unknown;
   limits?: unknown;
   fees?: unknown;
+  payouts?: unknown;
   minStakeXu?: unknown;
   maxStakeXu?: unknown;
   feeBps?: unknown;
+  rewardBps?: unknown;
   currency?: unknown;
   unit?: unknown;
 };
@@ -56,6 +60,7 @@ type LiveRow = {
   min_stake_xu: string;
   max_stake_xu: string;
   fee_bps: number;
+  reward_bps: number;
   published_version: number | null;
   pending_version: number | null;
 };
@@ -68,6 +73,7 @@ type VersionRow = {
   min_stake_xu: string;
   max_stake_xu: string;
   fee_bps: number;
+  reward_bps: number;
   status: GameConfigVersionRecord["status"];
   created_by: string | null;
   created_at: Date;
@@ -80,6 +86,7 @@ type ConfigFields = {
   minStakeXu: number;
   maxStakeXu: number;
   feeBps: number;
+  rewardBps: number;
 };
 
 function httpError(message: string, statusCode: number): Error & { statusCode: number } {
@@ -108,6 +115,14 @@ function asFeeBps(value: unknown): number {
   return n;
 }
 
+function asRewardBps(value: unknown): number {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1_000_000) {
+    throw httpError("rewardBps must be an integer from 0 to 1000000", 400);
+  }
+  return n;
+}
+
 function rejectRealMoney(patch: GameConfigPatch): void {
   if (patch.currency !== undefined && patch.currency !== "xu") {
     throw httpError("only virtual xu game config is allowed", 400);
@@ -128,7 +143,8 @@ function fieldsFromVersion(row: VersionRow): ConfigFields {
     maintenance: row.maintenance,
     minStakeXu: Number(row.min_stake_xu),
     maxStakeXu: Number(row.max_stake_xu),
-    feeBps: row.fee_bps
+    feeBps: row.fee_bps,
+    rewardBps: row.reward_bps
   };
 }
 
@@ -143,6 +159,7 @@ function toRuntime(row: VersionRow, publishedAt: string | null): GameRuntimeConf
       maxStakeXu: Number(row.max_stake_xu)
     },
     fees: { feeBps: row.fee_bps },
+    payouts: { rewardBps: row.reward_bps },
     unit: "xu",
     publishedAt
   };
@@ -159,6 +176,7 @@ function mapVersion(row: VersionRow): GameConfigVersionRecord {
       maxStakeXu: Number(row.max_stake_xu)
     },
     fees: { feeBps: row.fee_bps },
+    payouts: { rewardBps: row.reward_bps },
     unit: "xu",
     status: row.status,
     createdBy: row.created_by,
@@ -249,7 +267,7 @@ export class PgGameConfig {
     const code = this.#requireGame(gameCode);
     const result = await this.#pool.query<VersionRow>(
       `SELECT game_code, version, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-              fee_bps, status, created_by, created_at, published_at
+              fee_bps, reward_bps, status, created_by, created_at, published_at
          FROM casino.game_config_versions
         WHERE game_code = $1
         ORDER BY version DESC`,
@@ -388,6 +406,7 @@ export class PgGameConfig {
         maxStakeXu: Number(live.max_stake_xu)
       },
       fees: { feeBps: live.fee_bps },
+      payouts: { rewardBps: live.reward_bps },
       unit: "xu",
       publishedVersion: live.published_version,
       pendingVersion: live.pending_version,
@@ -404,7 +423,7 @@ export class PgGameConfig {
   async #loadLive(gameCode: GameCode): Promise<LiveRow> {
     const result = await this.#pool.query<LiveRow>(
       `SELECT game_code, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-              fee_bps, published_version, pending_version
+              fee_bps, reward_bps, published_version, pending_version
          FROM casino.game_configs
         WHERE game_code = $1`,
       [gameCode]
@@ -419,7 +438,7 @@ export class PgGameConfig {
   async #loadVersion(gameCode: GameCode, version: number): Promise<VersionRow> {
     const result = await this.#pool.query<VersionRow>(
       `SELECT game_code, version, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-              fee_bps, status, created_by, created_at, published_at
+              fee_bps, reward_bps, status, created_by, created_at, published_at
          FROM casino.game_config_versions
         WHERE game_code = $1 AND version = $2`,
       [gameCode, version]
@@ -447,6 +466,7 @@ export class PgGameConfig {
     }
     const limits = readObject(patch.limits);
     const fees = readObject(patch.fees);
+    const payouts = readObject(patch.payouts);
     if (patch.minStakeXu !== undefined || limits?.minStakeXu !== undefined) {
       next.minStakeXu = asPositiveInt(patch.minStakeXu ?? limits?.minStakeXu, "minStakeXu");
     }
@@ -455,6 +475,9 @@ export class PgGameConfig {
     }
     if (patch.feeBps !== undefined || fees?.feeBps !== undefined) {
       next.feeBps = asFeeBps(patch.feeBps ?? fees?.feeBps);
+    }
+    if (patch.rewardBps !== undefined || payouts?.rewardBps !== undefined) {
+      next.rewardBps = asRewardBps(patch.rewardBps ?? payouts?.rewardBps);
     }
     if (next.maxStakeXu < next.minStakeXu) {
       throw httpError("maxStakeXu must be greater than or equal to minStakeXu", 400);
@@ -472,7 +495,7 @@ export class PgGameConfig {
       await client.query("BEGIN");
       const liveResult = await client.query<LiveRow>(
         `SELECT game_code, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-                fee_bps, published_version, pending_version
+                fee_bps, reward_bps, published_version, pending_version
            FROM casino.game_configs
           WHERE game_code = $1
           FOR UPDATE`,
@@ -488,7 +511,7 @@ export class PgGameConfig {
       }
       const baseResult = await client.query<VersionRow>(
         `SELECT game_code, version, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-                fee_bps, status, created_by, created_at, published_at
+                fee_bps, reward_bps, status, created_by, created_at, published_at
            FROM casino.game_config_versions
           WHERE game_code = $1 AND version = $2`,
         [gameCode, baseVersion]
@@ -513,9 +536,9 @@ export class PgGameConfig {
       }
       await client.query(
         `INSERT INTO casino.game_config_versions (
-           game_code, version, enabled, maintenance, min_stake_xu, max_stake_xu, fee_bps,
+           game_code, version, enabled, maintenance, min_stake_xu, max_stake_xu, fee_bps, reward_bps,
            status, created_by
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', $8)`,
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending', $9)`,
         [
           gameCode,
           version,
@@ -524,6 +547,7 @@ export class PgGameConfig {
           next.minStakeXu,
           next.maxStakeXu,
           next.feeBps,
+          next.rewardBps,
           actorUserId
         ]
       );
@@ -548,7 +572,7 @@ export class PgGameConfig {
       await client.query("BEGIN");
       const liveResult = await client.query<LiveRow>(
         `SELECT game_code, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-                fee_bps, published_version, pending_version
+                fee_bps, reward_bps, published_version, pending_version
            FROM casino.game_configs
           WHERE game_code = $1
           FOR UPDATE`,
@@ -593,7 +617,8 @@ export class PgGameConfig {
       maintenance: source.maintenance,
       minStakeXu: Number(source.min_stake_xu),
       maxStakeXu: Number(source.max_stake_xu),
-      feeBps: source.fee_bps
+      feeBps: source.fee_bps,
+      rewardBps: source.reward_bps
     });
   }
 
@@ -603,7 +628,7 @@ export class PgGameConfig {
       await client.query("BEGIN");
       const liveResult = await client.query<LiveRow>(
         `SELECT game_code, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-                fee_bps, published_version, pending_version
+                fee_bps, reward_bps, published_version, pending_version
            FROM casino.game_configs
           WHERE game_code = $1
           FOR UPDATE`,
@@ -619,7 +644,7 @@ export class PgGameConfig {
       }
       const versionResult = await client.query<VersionRow>(
         `SELECT game_code, version, enabled, maintenance, min_stake_xu::text, max_stake_xu::text,
-                fee_bps, status, created_by, created_at, published_at
+                fee_bps, reward_bps, status, created_by, created_at, published_at
            FROM casino.game_config_versions
           WHERE game_code = $1 AND version = $2`,
         [gameCode, version]
@@ -650,7 +675,8 @@ export class PgGameConfig {
                 min_stake_xu = $4,
                 max_stake_xu = $5,
                 fee_bps = $6,
-                published_version = $7,
+                reward_bps = $7,
+                published_version = $8,
                 pending_version = NULL,
                 updated_at = now()
           WHERE game_code = $1`,
@@ -661,6 +687,7 @@ export class PgGameConfig {
           Number(row.min_stake_xu),
           Number(row.max_stake_xu),
           row.fee_bps,
+          row.reward_bps,
           version
         ]
       );
@@ -721,8 +748,9 @@ export class PgGameConfig {
               min_stake_xu = $4,
               max_stake_xu = $5,
               fee_bps = $6,
-              published_version = $7,
-              pending_version = $8,
+              reward_bps = $7,
+              published_version = $8,
+              pending_version = $9,
               updated_at = now()
         WHERE game_code = $1`,
       [
@@ -732,6 +760,7 @@ export class PgGameConfig {
         before.limits.minStakeXu,
         before.limits.maxStakeXu,
         before.fees.feeBps,
+        before.payouts.rewardBps,
         before.publishedVersion,
         before.pendingVersion
       ]

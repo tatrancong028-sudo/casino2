@@ -44,12 +44,14 @@ export {
 export {
   DEFAULT_GAME_FEES,
   DEFAULT_GAME_LIMITS,
+  DEFAULT_GAME_PAYOUTS,
   GAME_CONFIG_REDIS_PREFIX,
   GAME_CONFIG_RELOAD_CHANNEL,
   defaultGameRuntimeConfig,
   gameConfigRedisKey,
   type GameConfigFees,
   type GameConfigLimits,
+  type GameConfigPayouts,
   type GameConfigReloadMessage,
   type GameRuntimeConfig
 } from "./game-config.js";
