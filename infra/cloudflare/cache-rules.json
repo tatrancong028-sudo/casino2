@@ -1,0 +1,40 @@
+{
+  "name": "casino2 CDN cache rules",
+  "kind": "zone",
+  "phase": "http_request_cache_settings",
+  "comment": "CORE-T52. Cache game graphics and audio at the edge. Bypass API, auth, websocket, and HTML shells. Apply after a Cloudflare zone exists.",
+  "rules": [
+    {
+      "description": "Bypass cache for API, auth, websocket, backoffice, and health",
+      "expression": "starts_with(http.request.uri.path, \"/api/\") or starts_with(http.request.uri.path, \"/auth\") or starts_with(http.request.uri.path, \"/ws\") or starts_with(http.request.uri.path, \"/admin\") or http.request.uri.path eq \"/healthz\"",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": false
+      }
+    },
+    {
+      "description": "Do not cache HTML shells",
+      "expression": "http.request.uri.path.extension eq \"html\" or http.request.uri.path eq \"/\" or ends_with(http.request.uri.path, \"/\")",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": false
+      }
+    },
+    {
+      "description": "Cache static game graphics, fonts, audio, and design assets",
+      "expression": "(http.request.uri.path.extension in {\"svg\" \"png\" \"jpg\" \"jpeg\" \"webp\" \"gif\" \"avif\" \"ico\" \"woff\" \"woff2\" \"ttf\" \"otf\" \"mp3\" \"ogg\" \"wav\" \"webm\" \"m4a\" \"aac\" \"wasm\"}) or starts_with(http.request.uri.path, \"/design/assets/\")",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": true,
+        "edge_ttl": {
+          "mode": "override_origin",
+          "default": 2592000
+        },
+        "browser_ttl": {
+          "mode": "override_origin",
+          "default": 86400
+        }
+      }
+    }
+  ]
+}

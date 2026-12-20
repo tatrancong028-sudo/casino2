@@ -19,9 +19,11 @@ apps/
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02
-docs/              HLD, ERD, ledger, UI
+docs/              HLD, ERD, ledger, UI, staging
 design/            Token và tài nguyên nhận diện
 prototype/         Màn hình tĩnh
+infra/             Nginx origin, Cloudflare cache/WAF
+ops/               Backup PostgreSQL, cert local
 ```
 
 Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose gồm PostgreSQL, Redis, và PgBouncer. Chi tiết: [`docs/infra.md`](infra.md).
@@ -64,5 +66,6 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
-3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
+3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16, rồi smoke backup `ops/backup/pg-backup.sh`
 4. Job `test`, chạy test Auth và Ledger trên PostgreSQL 16
+5. Overlay Compose staging/production: `docker compose -f docker-compose.yml -f docker-compose.staging.yml config` (và production)

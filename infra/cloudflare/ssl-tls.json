@@ -1,0 +1,29 @@
+{
+  "comment": "CORE-T52 SSL/TLS. Apply in the Cloudflare dashboard or API after a zone exists. No account token belongs in this file.",
+  "zone_settings": {
+    "ssl": "strict",
+    "always_use_https": "on",
+    "min_tls_version": "1.2",
+    "tls_1_3": "on",
+    "automatic_https_rewrites": "on",
+    "opportunistic_encryption": "on",
+    "security_header": {
+      "strict_transport_security": {
+        "enabled": true,
+        "max_age": 31536000,
+        "include_subdomains": true,
+        "nosniff": true,
+        "preload": false
+      }
+    }
+  },
+  "origin": {
+    "mode": "Full (strict)",
+    "certificate": "Cloudflare Origin CA, installed on the host as infra/tls/origin.pem and origin.key",
+    "authenticated_origin_pulls": "optional, enable after Origin CA is in place"
+  },
+  "placeholders": {
+    "staging_hostname": "staging.casino2.example",
+    "production_hostname": "play.casino2.example"
+  }
+}

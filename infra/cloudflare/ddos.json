@@ -1,0 +1,26 @@
+{
+  "comment": "CORE-T52 DDoS notes. HTTP DDoS Attack Protection is always on for proxied Cloudflare zones. Overrides need a live zone. Do not put tokens here.",
+  "http_ddos": {
+    "managed_ruleset": "always enabled on proxied zones",
+    "docs": "https://developers.cloudflare.com/ddos-protection/managed-rulesets/http/",
+    "origin_error_rule_id": "dd42da7baabe4e518eaf11c393596a9d",
+    "recommended_override": {
+      "phase": "ddos_l7",
+      "action": "block",
+      "sensitivity_level": "default"
+    }
+  },
+  "network_ddos": {
+    "note": "Layer 3/4 protection applies when traffic is proxied (orange cloud) through Cloudflare."
+  },
+  "dns": {
+    "proxy": "Proxied (orange cloud) required for CDN, WAF, and DDoS. DNS-only records skip Cloudflare protections."
+  },
+  "emergency": {
+    "under_attack_mode": "Security > Settings > Under Attack Mode. Use only during an active flood; it challenges browsers."
+  },
+  "bot_fight_mode": {
+    "free_plan": "Enable Bot Fight Mode on Free.",
+    "paid_plan": "Enable Super Bot Fight Mode on Pro and above."
+  }
+}
