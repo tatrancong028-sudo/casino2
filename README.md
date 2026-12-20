@@ -20,6 +20,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | XD-T01 | Đặc tả luật Xóc Đĩa | [docs/games/xoc-dia.md](docs/games/xoc-dia.md) |
 | XD-T03 | FSM Xóc Đĩa SHAKING → BETTING → LOCKING → OPENING, 4 xu CSPRNG | [docs/xoc-dia-fsm.md](docs/xoc-dia-fsm.md), [apps/game-workers](apps/game-workers) |
+| XD-T04 | API/WS đặt 6 cửa, rebet, x2, trần 1:12 và hạn mức cá nhân | [docs/xoc-dia-betting.md](docs/xoc-dia-betting.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 

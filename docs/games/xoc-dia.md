@@ -187,5 +187,6 @@ Tỷ lệ trả P0 giữ đúng acceptance: 1:0.96, 1:12, 1:2.6. Đổi tỷ l�
 ## 9. Việc task này chưa làm
 
 - FSM và CSPRNG: XD-T03.
-- API/WS đặt cược, rebet, x2, kiểm tra trần: XD-T04.
 - Batch settlement: XD-T05.
+
+Đặt cược XD-T04: [`docs/xoc-dia-betting.md`](../xoc-dia-betting.md).

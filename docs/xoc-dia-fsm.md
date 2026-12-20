@@ -46,5 +46,6 @@ Chỉ `BETTING` có `acceptsBets = true`.
 
 ## 4. Việc task này chưa làm
 
-- API/WS đặt 6 cửa, rebet, x2, trần cược: XD-T04
 - Batch settlement: XD-T05
+
+Đặt cược: [`docs/xoc-dia-betting.md`](xoc-dia-betting.md).
