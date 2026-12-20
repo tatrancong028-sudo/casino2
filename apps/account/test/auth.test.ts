@@ -5,11 +5,13 @@ import { createPool, type DbPool } from "@casino/shared";
 import {
   AuthError,
   closeAccountRedis,
+  getDevicesForSession,
   isTwoFactorChallenge,
   login,
   refresh,
   register,
-  revoke
+  revoke,
+  verifyAccessToken
 } from "../src/index.js";
 
 process.env.JWT_SECRET ??= "dev-only-change-me-use-32-chars-min";
@@ -226,6 +228,12 @@ describe("auth flows", () => {
 
     const rotated = await refresh(pool, registered.refreshToken);
     assert.notEqual(rotated.refreshToken, registered.refreshToken);
+    assert.equal(rotated.user.id, registered.user.id);
+    assert.equal(rotated.wallet.available, "1000");
+    const claims = await verifyAccessToken(rotated.accessToken);
+    assert.equal(claims.sub, registered.user.id);
+    const devices = await getDevicesForSession(pool, rotated.accessToken);
+    assert.ok(devices.length >= 1);
 
     await assert.rejects(
       () => refresh(pool, registered.refreshToken),

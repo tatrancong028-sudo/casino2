@@ -114,6 +114,12 @@ describe("auth http api", () => {
     const refreshed = await post("/auth/refresh", { refreshToken: loggedIn.body.refreshToken });
     assert.equal(refreshed.status, 200);
     assert.ok(refreshed.body.accessToken);
+    assert.equal(refreshed.body.user.id, registered.body.user.id);
+    assert.equal(refreshed.body.wallet.available, "1000");
+
+    const devices = await get("/auth/devices", refreshed.body.accessToken, device);
+    assert.equal(devices.status, 200);
+    assert.ok(Array.isArray(devices.body.devices));
 
     const loggedOut = await post(
       "/auth/logout",

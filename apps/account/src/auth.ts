@@ -679,7 +679,13 @@ export async function refresh(pool: DbPool, refreshToken: string): Promise<AuthT
     return {
       previousSessionId: row.id as string,
       sessionId: inserted.rows[0].id as string,
-      user: publicUser(row),
+      user: publicUser({
+        id: row.user_id as string,
+        username: row.username as string,
+        email: (row.email as string | null) ?? null,
+        phone: (row.phone as string | null) ?? null,
+        display_name: row.display_name as string
+      }),
       device: {
         id: (row.device_id as string | null) ?? "",
         trusted: Boolean(row.trusted)
