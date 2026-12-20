@@ -18,6 +18,8 @@ const required = [
   "docs/lotto-periods.md",
   "packages/shared/src/csprng.ts",
   "packages/shared/src/provably-fair.ts",
+  "packages/shared/src/deck.ts",
+  "docs/deck.md",
   "docker-compose.yml",
   "apps/api-gateway/src/index.ts",
   "apps/ws-gateway/src/index.ts",
