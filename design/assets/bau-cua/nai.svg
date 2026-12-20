@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Nai">
+  <defs>
+    <radialGradient id="naiBody" cx="40%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#F0C75E"/>
+      <stop offset="0.55" stop-color="#C4923A"/>
+      <stop offset="1" stop-color="#8A6230"/>
+    </radialGradient>
+    <linearGradient id="naiAntler" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8A6230"/>
+      <stop offset="1" stop-color="#F4EFE4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="66" cy="118" rx="28" ry="5" fill="#1A1208" opacity=".35"/>
+  <path d="M40 42c-8-16-2-28 8-22 2 8-2 14-2 20" fill="none" stroke="url(#naiAntler)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M42 30c-8-4-12-12-8-16" fill="none" stroke="#F4EFE4" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M52 38c8-18 20-26 24-14-6 4-12 10-14 18" fill="none" stroke="url(#naiAntler)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M66 22c8-6 16-4 16 4" fill="none" stroke="#F4EFE4" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="70" cy="78" rx="30" ry="24" fill="url(#naiBody)"/>
+  <ellipse cx="48" cy="58" rx="20" ry="18" fill="#E2B84A"/>
+  <path d="M34 52c-10-2-16 4-14 12 8-2 12 0 16 6" fill="#C4923A"/>
+  <circle cx="42" cy="56" r="5.5" fill="#F4EFE4"/>
+  <circle cx="40.8" cy="56.6" r="2.8" fill="#12151C"/>
+  <circle cx="39.8" cy="55.6" r="1" fill="#F4EFE4"/>
+  <path d="M30 64h-8l8 4z" fill="#12151C"/>
+  <path d="M42 70c5 5 12 5 16 0" fill="none" stroke="#5A3C18" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="74" cy="74" rx="12" ry="10" fill="#F4EFE4" opacity=".16"/>
+  <circle cx="62" cy="70" r="2.2" fill="#F4EFE4" opacity=".35"/>
+  <circle cx="84" cy="66" r="2" fill="#F4EFE4" opacity=".3"/>
+  <circle cx="78" cy="82" r="1.8" fill="#F4EFE4" opacity=".3"/>
+  <path d="M56 98v16M76 100v14" stroke="#8A6230" stroke-width="5" stroke-linecap="round"/>
+  <path d="M48 114h16M68 114h16" stroke="#5A3C18" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
