@@ -21,6 +21,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | TX-T01 | Đặc tả luật Tài Xỉu | [docs/games/tai-xiu.md](docs/games/tai-xiu.md) |
 | TX-T03 | FSM phiên Tài Xỉu 45s / 5s / 10s, 3 xúc xắc CSPRNG | [docs/tai-xiu-fsm.md](docs/tai-xiu-fsm.md), [apps/game-workers](apps/game-workers) |
+| TX-T04 | API/WS đặt cược Tài Xỉu, Lock xu, cân cửa FIFO | [docs/tai-xiu-bets.md](docs/tai-xiu-bets.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 

@@ -34,9 +34,12 @@ export {
   redisUrl,
   sessionPhaseFanout,
   tableChannel,
+  taiXiuSnapshotFanout,
   type SessionBroadcaster,
   type SessionPhaseFanout,
-  type SessionPhasePayload
+  type SessionPhasePayload,
+  type TaiXiuSnapshotFanout,
+  type TaiXiuSnapshotPayload
 } from "./session-broadcast.js";
 export {
   HOUSE_SESSION_GAMES,
@@ -95,3 +98,35 @@ export {
   type TaiXiuSessionOptions,
   type TaiXiuSnapshot
 } from "./tai-xiu-fsm.js";
+export {
+  TAI_XIU_SIDES,
+  balanceTaiXiuBets,
+  isTaiXiuBetSide,
+  type TaiXiuBalanceBet,
+  type TaiXiuBalanceLine,
+  type TaiXiuBalanceResult,
+  type TaiXiuBetSide
+} from "./tai-xiu-balance.js";
+export {
+  TAI_XIU_MAX_BET_PER_USER,
+  TAI_XIU_MIN_BET,
+  TAI_XIU_STAKE_STEP,
+  TaiXiuBetError,
+  TaiXiuTable,
+  TaiXiuTableBook,
+  getTaiXiuTableBook,
+  resetTaiXiuTableBook,
+  type TaiXiuLiveBet,
+  type TaiXiuPlaceBetInput,
+  type TaiXiuPlaceBetResult,
+  type TaiXiuPublicBet,
+  type TaiXiuTableOptions,
+  type TaiXiuTablePublisher,
+  type TaiXiuTableSnapshot
+} from "./tai-xiu-bets.js";
+export {
+  createTaiXiuHttpServer,
+  gameWorkersUrl,
+  publicTaiXiuPayload,
+  type TaiXiuHttpOptions
+} from "./tai-xiu-http.js";

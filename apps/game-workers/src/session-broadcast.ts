@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type RedisClientType } from "redis";
 import type { SessionTransition } from "./session-fsm.js";
+import type { TaiXiuTableSnapshot } from "./tai-xiu-bets.js";
 
 /** Same table channel the WS Gateway subscribes to (CORE-T21). */
 export const TABLE_CHANNEL_PREFIX = "ws:table:";
@@ -24,9 +25,23 @@ export type SessionPhaseFanout = {
   originInstanceId: string;
 };
 
+export type TaiXiuSnapshotPayload = {
+  type: "tai-xiu.snapshot";
+  table: TaiXiuTableSnapshot;
+};
+
+export type TaiXiuSnapshotFanout = {
+  target: "room";
+  roomId: string;
+  payload: TaiXiuSnapshotPayload;
+  publishedAt: number;
+  originInstanceId: string;
+};
+
 export type SessionBroadcaster = {
   instanceId: string;
   publish: (transition: SessionTransition) => Promise<number>;
+  publishTaiXiuSnapshot: (snapshot: TaiXiuTableSnapshot) => Promise<number>;
   close: () => Promise<void>;
 };
 
@@ -36,6 +51,24 @@ export function tableChannel(tableId: string): string {
 
 export function redisUrl(fallback = "redis://localhost:6379"): string {
   return process.env.REDIS_URL ?? fallback;
+}
+
+/** Publish only the public Tài Xỉu snapshot. Never send the live FSM instance. */
+export function taiXiuSnapshotFanout(
+  snapshot: TaiXiuTableSnapshot,
+  instanceId: string,
+  publishedAt = Date.now()
+): TaiXiuSnapshotFanout {
+  return {
+    target: "room",
+    roomId: snapshot.tableId,
+    payload: {
+      type: "tai-xiu.snapshot",
+      table: snapshot
+    },
+    publishedAt,
+    originInstanceId: instanceId
+  };
 }
 
 export function sessionPhaseFanout(
@@ -77,6 +110,10 @@ export async function createSessionBroadcaster(options: {
     publish: async (transition) => {
       const message = sessionPhaseFanout(transition, instanceId);
       return publisher.publish(tableChannel(transition.tableId), JSON.stringify(message));
+    },
+    publishTaiXiuSnapshot: async (snapshot) => {
+      const message = taiXiuSnapshotFanout(snapshot, instanceId);
+      return publisher.publish(tableChannel(snapshot.tableId), JSON.stringify(message));
     },
     close: async () => {
       if (!publisher.isOpen) return;

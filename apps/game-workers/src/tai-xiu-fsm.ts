@@ -221,6 +221,14 @@ export class TaiXiuSessionFsm extends AbstractSessionFsm {
     return this.markManual(super.advance());
   }
 
+  /**
+   * JSON clients must only see the public snapshot. TypeScript `private` fields
+   * compile to ordinary properties, so a raw instance would leak dice and seed.
+   */
+  toJSON(): TaiXiuSnapshot {
+    return this.taiXiuSnapshot();
+  }
+
   protected override onPhaseEntered(phase: SessionPhase, previous: SessionPhase): void {
     void previous;
     if (phase === "REVEALING") {
