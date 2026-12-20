@@ -358,8 +358,6 @@ Double-click Spin dùng cùng idempotency key của client request. Key cũ tr�
 | Cấu hình đổi giữa chuỗi Free Spins | Chuỗi đang mở giữ paytable, cược, và hệ số lúc kích hoạt |
 | Sinh stop lỗi | `REFUND` `total_bet`. Chưa trích hũ vì trích chỉ chạy sau khi ma trận đã sinh xong |
 
-Cập nhật thứ tự mục 11 cho khớp case lỗi RNG: Lock → sinh ma trận → trích hũ → chấm thưởng → quay hũ → trả xu. Nếu sinh ma trận lỗi, Refund và dừng.
-
 ## 13. Cấu hình mặc định
 
 | Key | Mặc định |
