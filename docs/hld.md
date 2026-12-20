@@ -317,5 +317,6 @@ Mục tiêu tải cụ thể (ví dụ 5.000–10.000 CCU) thuộc task load tes
 - API đăng nhập: [`docs/auth-api.md`](auth-api.md). UI nối form: CORE-T10.
 - WS Gateway JWT, heartbeat, graceful shutdown và Redis Pub/Sub: [`docs/ws-gateway.md`](ws-gateway.md).
 - FSM phiên BETTING → LOCKING → REVEALING → PAYOUT: [`docs/session-fsm.md`](session-fsm.md).
+- Room Manager PvP, matchmaking, mức cược, số dư tối thiểu, Zombie Room: [`docs/pvp-rooms.md`](pvp-rooms.md).
 
 Prototype đăng nhập và design system nằm ở task CORE-T09 và CORE-T33, tách khỏi tài liệu kiến trúc này.
