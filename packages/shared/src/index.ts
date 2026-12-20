@@ -95,6 +95,22 @@ export {
 } from "./poker-eval.js";
 
 export {
+  POKER_MAX_PLAYERS,
+  POKER_MIN_PLAYERS,
+  buildPokerPots,
+  seatsLeftOfDealer,
+  settlePokerPots,
+  splitPotAmount,
+  type PokerPotAward,
+  type PokerPotBuild,
+  type PokerPotKind,
+  type PokerPotLayer,
+  type PokerPotPlayer,
+  type PokerRefund,
+  type PokerSettlement
+} from "./poker-pots.js";
+
+export {
   BA_CAY_SUIT_LABELS,
   BA_CAY_SUIT_ORDER,
   BaCayScoreError,

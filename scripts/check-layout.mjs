@@ -22,6 +22,8 @@ const required = [
   "docs/deck.md",
   "packages/shared/src/poker-eval.ts",
   "docs/poker-eval.md",
+  "packages/shared/src/poker-pots.ts",
+  "docs/poker-pots.md",
   "packages/shared/src/ba-cay.ts",
   "packages/shared/test/ba-cay.test.ts",
   "docs/ba-cay-score.md",
