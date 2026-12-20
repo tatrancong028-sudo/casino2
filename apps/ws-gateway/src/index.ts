@@ -15,3 +15,17 @@ export {
   type TrackedConnection,
   type WsGatewayOptions
 } from "./gateway.js";
+export {
+  createRedisBus,
+  LOBBY_CHANNEL,
+  SERVER_CHANNEL,
+  TABLE_CHANNEL_PREFIX,
+  USER_CHANNEL_PREFIX,
+  parseFanoutMessage,
+  redisUrl,
+  tableChannel,
+  userChannel,
+  type FanoutMessage,
+  type FanoutTarget,
+  type RedisBus
+} from "./pubsub.js";

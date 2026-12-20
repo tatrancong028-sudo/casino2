@@ -1,4 +1,4 @@
-# CORE-T20 — WebSocket Gateway, JWT và heartbeat
+# CORE-T20 / CORE-T21 — WebSocket Gateway, JWT, heartbeat, Redis Pub/Sub
 
 WS Gateway mở kết nối realtime cho sảnh và game. Xu ảo. Gateway không trừ xu và không có thanh toán tiền thật.
 
@@ -41,13 +41,32 @@ Khi nhận `SIGINT` / `SIGTERM`:
 npm run build
 JWT_SECRET=dev-only-change-me-use-32-chars-min \
 DATABASE_URL=postgres://casino:casino@localhost:5432/casino \
+REDIS_URL=redis://localhost:6379 \
 npm run start:ws
 ```
 
 Health: `GET /health` trên cổng `WS_PORT` (mặc định `3001`).
 
-## 5. Việc task này chưa làm
+## 5. Redis Pub/Sub nhiều node (CORE-T21)
 
-- Redis Pub/Sub nhiều node: CORE-T21
+Nhiều instance WS Gateway dùng Redis Pub/Sub sẵn có. Không thêm Kafka. Xu ảo. Gateway không trừ xu.
+
+Kênh:
+
+| Kênh | Đích |
+|---|---|
+| `ws:user:{user_id}` | Một user, mọi socket của user đó trên mọi instance |
+| `ws:table:{table_id}` | Một bàn / phòng. Client gửi `{ "type": "join", "roomId": "..." }` hoặc `tableId` |
+| `ws:server` | Toàn server |
+| `ws:lobby` | Broadcast sảnh, cùng fan-out tới mọi kết nối đang mở |
+
+Mỗi instance subscribe Redis rồi gửi JSON `{ "type": "message", "target", "payload", ... }` cho socket local khớp đích. Publish đi Redis trước; instance phát tin cũng nhận lại từ Redis nên không gửi trùng.
+
+API process: `publishUser`, `publishRoom`, `publishServer`, `publishLobby`.
+
+Hai instance cùng Redis: tin publish từ instance nào cũng tới client trên cả hai instance.
+
+## 6. Việc task này chưa làm
+
 - Envelope protocol: CORE-T22
 - Reconnect và SDK client: CORE-T23, CORE-T24

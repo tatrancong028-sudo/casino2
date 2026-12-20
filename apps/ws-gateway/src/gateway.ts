@@ -6,6 +6,15 @@ import { createPool, type DbPool } from "@casino/shared";
 import { WebSocketServer, type WebSocket } from "ws";
 import { extractAccessToken } from "./auth.js";
 import { getHealth } from "./index.js";
+import {
+  createRedisBus,
+  LOBBY_CHANNEL,
+  SERVER_CHANNEL,
+  TABLE_CHANNEL_PREFIX,
+  USER_CHANNEL_PREFIX,
+  type FanoutMessage,
+  type RedisBus
+} from "./pubsub.js";
 
 export const HEARTBEAT_TIMEOUT_MS = 10_000;
 export const HEARTBEAT_INTERVAL_MS = 3_000;
@@ -17,10 +26,12 @@ export type TrackedConnection = {
   sessionId: string;
   connectedAt: number;
   lastPongAt: number;
+  rooms: string[];
 };
 
 export type WsGatewayOptions = {
   pool?: DbPool;
+  redisUrl?: string;
   heartbeatTimeoutMs?: number;
   heartbeatIntervalMs?: number;
   shutdownGraceMs?: number;
@@ -28,6 +39,7 @@ export type WsGatewayOptions = {
 
 type LiveConnection = TrackedConnection & {
   socket: WebSocket;
+  roomSet: Set<string>;
 };
 
 function envMs(name: string, fallback: number): number {
@@ -52,6 +64,13 @@ function rejectUpgrade(socket: Duplex, status: number, error: string, message: s
   socket.destroy();
 }
 
+function roomIdFromMessage(parsed: { roomId?: unknown; tableId?: unknown }): string | undefined {
+  const raw = parsed.roomId ?? parsed.tableId;
+  if (typeof raw !== "string") return undefined;
+  const id = raw.trim();
+  return id || undefined;
+}
+
 export function createWsGateway(options: WsGatewayOptions = {}) {
   const pool = options.pool ?? createPool();
   const ownsPool = options.pool === undefined;
@@ -60,13 +79,18 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
   const heartbeatIntervalMs =
     options.heartbeatIntervalMs ?? envMs("WS_HEARTBEAT_INTERVAL_MS", HEARTBEAT_INTERVAL_MS);
   const shutdownGraceMs = options.shutdownGraceMs ?? envMs("WS_SHUTDOWN_GRACE_MS", SHUTDOWN_GRACE_MS);
+  const instanceId = randomUUID();
 
   const connections = new Map<string, LiveConnection>();
+  const byUser = new Map<string, Set<string>>();
+  const byRoom = new Map<string, Set<string>>();
   const wss = new WebSocketServer({ noServer: true });
   let accepting = true;
   let heartbeatTimer: NodeJS.Timeout | undefined;
   let lastHeartbeatAt = 0;
   let sweeping = false;
+  let bus: RedisBus | undefined;
+  let busStarting: Promise<RedisBus> | undefined;
 
   const httpServer: HttpServer = createServer((req, res) => {
     if (req.method === "GET" && (req.url === "/health" || req.url?.startsWith("/health?"))) {
@@ -76,7 +100,9 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
           ...getHealth(),
           accepting,
           connections: connections.size,
-          heartbeatTimeoutMs
+          heartbeatTimeoutMs,
+          instanceId,
+          redis: bus?.isReady() ?? false
         })
       );
       return;
@@ -86,18 +112,111 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
   });
 
   function snapshot(): TrackedConnection[] {
-    return [...connections.values()].map(({ id, userId, sessionId, connectedAt, lastPongAt }) => ({
+    return [...connections.values()].map(({ id, userId, sessionId, connectedAt, lastPongAt, rooms }) => ({
       id,
       userId,
       sessionId,
       connectedAt,
-      lastPongAt
+      lastPongAt,
+      rooms
     }));
+  }
+
+  function addIndex(map: Map<string, Set<string>>, key: string, connectionId: string) {
+    const set = map.get(key) ?? new Set<string>();
+    set.add(connectionId);
+    map.set(key, set);
+  }
+
+  function removeIndex(map: Map<string, Set<string>>, key: string, connectionId: string) {
+    const set = map.get(key);
+    if (!set) return;
+    set.delete(connectionId);
+    if (set.size === 0) map.delete(key);
+  }
+
+  function sendJson(connection: LiveConnection, body: unknown) {
+    if (connection.socket.readyState === connection.socket.OPEN) {
+      connection.socket.send(JSON.stringify(body));
+    }
+  }
+
+  function deliverLocal(targets: Iterable<string>, message: FanoutMessage) {
+    for (const connectionId of targets) {
+      const connection = connections.get(connectionId);
+      if (!connection) continue;
+      sendJson(connection, {
+        type: "message",
+        target: message.target,
+        userId: message.userId,
+        roomId: message.roomId,
+        payload: message.payload,
+        publishedAt: message.publishedAt
+      });
+    }
+  }
+
+  function handleFanout(channel: string, message: FanoutMessage) {
+    if (channel === SERVER_CHANNEL || channel === LOBBY_CHANNEL || message.target === "server" || message.target === "lobby") {
+      deliverLocal(connections.keys(), message);
+      return;
+    }
+    if (channel.startsWith(USER_CHANNEL_PREFIX) || message.target === "user") {
+      const userId = message.userId ?? channel.slice(USER_CHANNEL_PREFIX.length);
+      deliverLocal(byUser.get(userId) ?? [], message);
+      return;
+    }
+    if (channel.startsWith(TABLE_CHANNEL_PREFIX) || message.target === "room") {
+      const roomId = message.roomId ?? channel.slice(TABLE_CHANNEL_PREFIX.length);
+      deliverLocal(byRoom.get(roomId) ?? [], message);
+    }
+  }
+
+  async function ensureBus() {
+    if (bus) return bus;
+    if (!busStarting) {
+      busStarting = createRedisBus({
+        url: options.redisUrl,
+        instanceId,
+        onMessage: handleFanout
+      }).then((created) => {
+        bus = created;
+        return created;
+      });
+    }
+    return busStarting;
+  }
+
+  function joinRoom(connection: LiveConnection, roomId: string) {
+    if (connection.roomSet.has(roomId)) return;
+    connection.roomSet.add(roomId);
+    connection.rooms = [...connection.roomSet];
+    addIndex(byRoom, roomId, connection.id);
+    sendJson(connection, { type: "joined", roomId });
+  }
+
+  function leaveRoom(connection: LiveConnection, roomId: string) {
+    if (!connection.roomSet.has(roomId)) return;
+    connection.roomSet.delete(roomId);
+    connection.rooms = [...connection.roomSet];
+    removeIndex(byRoom, roomId, connection.id);
+    sendJson(connection, { type: "left", roomId });
+  }
+
+  function forget(connection: LiveConnection) {
+    if (!connections.has(connection.id)) return;
+    connections.delete(connection.id);
+    removeIndex(byUser, connection.userId, connection.id);
+    for (const roomId of connection.roomSet) {
+      removeIndex(byRoom, roomId, connection.id);
+    }
+    connection.roomSet.clear();
+    connection.rooms = [];
   }
 
   function drop(connection: LiveConnection, code: number, reason: string) {
     if (!connections.has(connection.id)) return;
-    connections.delete(connection.id);
+    forget(connection);
     if (connection.socket.readyState === connection.socket.OPEN) {
       connection.socket.close(code, reason);
     } else if (connection.socket.readyState !== connection.socket.CLOSED) {
@@ -113,29 +232,44 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       sessionId,
       connectedAt: now,
       lastPongAt: now,
+      rooms: [],
+      roomSet: new Set<string>(),
       socket
     };
     connections.set(connection.id, connection);
+    addIndex(byUser, userId, connection.id);
 
     socket.on("pong", () => {
       connection.lastPongAt = Date.now();
     });
     socket.on("message", (data) => {
       try {
-        const parsed = JSON.parse(String(data)) as { type?: string };
+        const parsed = JSON.parse(String(data)) as {
+          type?: string;
+          roomId?: unknown;
+          tableId?: unknown;
+        };
         if (parsed.type === "pong") connection.lastPongAt = Date.now();
         if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
           socket.send(JSON.stringify({ type: "pong", serverTime: Date.now() }));
         }
+        if (parsed.type === "join") {
+          const roomId = roomIdFromMessage(parsed);
+          if (roomId) joinRoom(connection, roomId);
+        }
+        if (parsed.type === "leave") {
+          const roomId = roomIdFromMessage(parsed);
+          if (roomId) leaveRoom(connection, roomId);
+        }
       } catch {
-        // Ignore non-JSON application frames in this task.
+        // Ignore non-JSON application frames. Envelope protocol is CORE-T22.
       }
     });
     socket.on("close", () => {
-      connections.delete(connection.id);
+      forget(connection);
     });
     socket.on("error", () => {
-      connections.delete(connection.id);
+      forget(connection);
     });
 
     socket.send(
@@ -234,6 +368,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
   }
 
   async function listen(port = Number(process.env.WS_PORT ?? 3001), host = "0.0.0.0") {
+    await ensureBus();
     startHeartbeat();
     await new Promise<void>((resolve) => {
       httpServer.listen(port, host, () => resolve());
@@ -241,8 +376,16 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     return httpServer.address();
   }
 
+  async function closeBus() {
+    const current = bus;
+    bus = undefined;
+    busStarting = undefined;
+    if (current) await current.close();
+  }
+
   async function shutdown() {
     if (!accepting && !heartbeatTimer && connections.size === 0 && !httpServer.listening) {
+      await closeBus();
       if (ownsPool) await pool.end();
       return;
     }
@@ -256,7 +399,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       (connection) =>
         new Promise<void>((resolve) => {
           const finish = () => {
-            connections.delete(connection.id);
+            forget(connection);
             resolve();
           };
           if (connection.socket.readyState === connection.socket.CLOSED) {
@@ -281,7 +424,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
 
     for (const connection of [...connections.values()]) {
       connection.socket.terminate();
-      connections.delete(connection.id);
+      forget(connection);
     }
 
     await new Promise<void>((resolve, reject) => {
@@ -293,7 +436,28 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       httpServer.closeAllConnections();
     });
     wss.close();
+    await closeBus();
     if (ownsPool) await pool.end();
+  }
+
+  async function publishUser(userId: string, payload: unknown) {
+    const redis = await ensureBus();
+    return redis.publishUser(userId, payload);
+  }
+
+  async function publishRoom(roomId: string, payload: unknown) {
+    const redis = await ensureBus();
+    return redis.publishRoom(roomId, payload);
+  }
+
+  async function publishServer(payload: unknown) {
+    const redis = await ensureBus();
+    return redis.publishServer(payload);
+  }
+
+  async function publishLobby(payload: unknown) {
+    const redis = await ensureBus();
+    return redis.publishLobby(payload);
   }
 
   return {
@@ -303,6 +467,11 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     connectionCount: () => connections.size,
     connections: snapshot,
     heartbeatTimeoutMs,
-    isAccepting: () => accepting
+    isAccepting: () => accepting,
+    instanceId,
+    publishUser,
+    publishRoom,
+    publishServer,
+    publishLobby
   };
 }
