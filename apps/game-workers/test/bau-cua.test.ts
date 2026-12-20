@@ -190,6 +190,9 @@ describe("BCU-T03 Bầu Cua session FSM", () => {
     fsm.lock();
     assert.equal(fsm.isOutcomeRevealed(), false);
     assert.throws(() => fsm.getRevealedOutcome(), BauCuaError);
+    assert.equal(fsm.publicSnapshot().outcome, null);
+    assert.equal(JSON.stringify(fsm).includes('"dice"'), false);
+    assert.equal(JSON.stringify(fsm.publicSnapshot()).includes('"dice"'), false);
 
     fsm.reveal();
     const first = fsm.getRevealedOutcome();

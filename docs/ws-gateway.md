@@ -66,7 +66,11 @@ API process: `publishUser`, `publishRoom`, `publishServer`, `publishLobby`.
 
 Hai instance cùng Redis: tin publish từ instance nào cũng tới client trên cả hai instance.
 
-## 6. Việc task này chưa làm
+## 6. Bầu Cua (BCU-T04)
+
+Gateway nhận `bau-cua.bet`, `bau-cua.rebet`, và `bau-cua.board`. Tổng xu 6 ô đi kênh `ws:table:{tableId}` với payload `bau-cua.spots`. Chi tiết: [`docs/bau-cua-bets.md`](bau-cua-bets.md).
+
+## 7. Việc task này chưa làm
 
 - Envelope protocol: CORE-T22
 - Reconnect và SDK client: CORE-T23, CORE-T24

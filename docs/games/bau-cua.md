@@ -223,5 +223,5 @@ Tổng bốn mốc thời gian phải luôn bằng 45.000 ms. Worker P0 từ ch�
 ## 12. Việc task này chưa làm
 
 - FSM, CSPRNG, sinh `M`: BCU-T03.
-- API/WS đặt nhiều cửa: BCU-T04.
+- API/WS đặt nhiều cửa: BCU-T04, [`docs/bau-cua-bets.md`](../bau-cua-bets.md).
 - Code trả thưởng x1/x2/x3, hệ số, và phí theo cấu hình: BCU-T05.

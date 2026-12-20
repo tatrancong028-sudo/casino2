@@ -2,7 +2,8 @@ import { randomInt } from "node:crypto";
 import {
   AbstractSessionFsm,
   type SessionFsmOptions,
-  type SessionPhase
+  type SessionPhase,
+  type SessionSnapshot
 } from "./session-fsm.js";
 
 /** Six mascot faces. Index is the CSPRNG value in 0..5. */
@@ -70,6 +71,12 @@ export type BauCuaSessionOptions = {
   sessionId?: string;
   multiplierEnabled?: boolean;
   rng?: BauCuaRng;
+};
+
+/** Client-safe session view. Dice and M stay null until REVEALING. */
+export type BauCuaPublicSnapshot = SessionSnapshot & {
+  multiplierEnabled: boolean;
+  outcome: BauCuaOutcome | null;
 };
 
 export function isBauCuaFace(value: number): value is BauCuaFace {
@@ -161,16 +168,16 @@ function sessionOptions(options: BauCuaSessionOptions): SessionFsmOptions {
  */
 export class BauCuaSessionFsm extends AbstractSessionFsm {
   readonly config: BauCuaConfig;
-  private readonly rng: BauCuaRng;
-  private outcome: BauCuaOutcome;
+  readonly #rng: BauCuaRng;
+  #outcome: BauCuaOutcome;
 
   constructor(options: BauCuaSessionOptions) {
     super(sessionOptions(options));
     this.config = {
       multiplierEnabled: options.multiplierEnabled ?? DEFAULT_BAU_CUA_MULTIPLIER_ENABLED
     };
-    this.rng = options.rng ?? csprng;
-    this.outcome = commitRoundOutcome(this.config, this.rng);
+    this.#rng = options.rng ?? csprng;
+    this.#outcome = commitRoundOutcome(this.config, this.#rng);
   }
 
   isOutcomeRevealed(): boolean {
@@ -186,12 +193,28 @@ export class BauCuaSessionFsm extends AbstractSessionFsm {
         "Bầu Cua dice and multiplier stay hidden until REVEALING"
       );
     }
-    return this.outcome;
+    return this.#outcome;
+  }
+
+  /**
+   * Snapshot for clients and logs. Never includes the committed dice or M
+   * before REVEALING. Call this instead of serializing the FSM instance.
+   */
+  publicSnapshot(): BauCuaPublicSnapshot {
+    return {
+      ...this.snapshot(),
+      multiplierEnabled: this.config.multiplierEnabled,
+      outcome: this.isOutcomeRevealed() ? this.#outcome : null
+    };
+  }
+
+  toJSON(): BauCuaPublicSnapshot {
+    return this.publicSnapshot();
   }
 
   protected override onPhaseEntered(phase: SessionPhase, previous: SessionPhase): void {
     if (phase === "BETTING" && previous === "PAYOUT") {
-      this.outcome = commitRoundOutcome(this.config, this.rng);
+      this.#outcome = commitRoundOutcome(this.config, this.#rng);
     }
   }
 }
