@@ -11,9 +11,11 @@
     "packages/*"
   ],
   "scripts": {
-    "lint": "eslint . && npm run lint:layout && npm run lint:compose && npm run lint --workspaces --if-present",
+    "lint": "eslint . && npm run lint:layout && npm run lint:compose && npm run lint:staging && npm run lint --workspaces --if-present",
     "lint:layout": "node scripts/check-layout.mjs",
     "lint:compose": "node scripts/check-compose.mjs",
+    "lint:staging": "node scripts/check-staging.mjs",
+    "backup:db": "sh ops/backup/pg-backup.sh",
     "build": "npm run build -w @casino/shared && npm run build -w @casino/ledger && npm run build -w @casino/account && npm run build --workspaces --if-present",
     "dev:infra": "docker compose up -d postgres redis pgbouncer",
     "db:schema": "docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql",

@@ -86,7 +86,7 @@ docker compose exec -T redis redis-cli PUBLISH ws:lobby ping
 
 ## 6. Staging
 
-Cùng Compose file. Đổi mật khẩu trong `.env` trên máy staging. Không mở Postgres ra internet; app chỉ thấy cổng PgBouncer trong mạng nội bộ. TLS, backup và WAF thuộc CORE-T52.
+Cùng Compose file, cộng overlay [`docker-compose.staging.yml`](../docker-compose.staging.yml). Đổi mật khẩu trong `.env` trên máy staging. Không mở Postgres ra internet; app chỉ thấy cổng PgBouncer trong mạng nội bộ. TLS, CDN, WAF và backup: [`docs/staging.md`](staging.md).
 
 ## 7. Việc task này chưa làm
 

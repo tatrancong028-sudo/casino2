@@ -1,0 +1,5 @@
+# CORE-T52 — host cron if the Compose backup loop is not used.
+# Install on the staging/production host. Secrets stay in the host environment, not in this file.
+#
+# 15 2 * * *  PGDATABASE=casino BACKUP_DIR=/var/backups/casino2 BACKUP_RETENTION_DAYS=7 /opt/casino2/ops/backup/pg-backup.sh
+# Production: use BACKUP_RETENTION_DAYS=30 and copy dumps off the database host.

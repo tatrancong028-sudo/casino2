@@ -1,0 +1,110 @@
+# CORE-T52 — production overlay. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Stronger Postgres settings, WAL archive, longer backup retention. Host ports for data stay on loopback.
+
+name: casino2-prod
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - wal_level=replica
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - timezone=UTC
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=300
+      - -c
+      - archive_command=test ! -f /wal_archive/%f && cp %p /wal_archive/%f
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-production-db-password}
+    volumes: !override
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema:/schema:ro
+      - ./db/postgres/postgresql.prod.conf:/etc/postgresql/postgresql.conf:ro
+      - wal_archive:/wal_archive
+
+  pgbouncer:
+    ports: !override
+      - "127.0.0.1:${PGBOUNCER_PORT:-6432}:5432"
+    environment:
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-change-me-production-db-password}
+      MAX_CLIENT_CONN: "400"
+      DEFAULT_POOL_SIZE: "40"
+
+  redis:
+    ports: !override
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+  db-backup:
+    image: postgres:16-alpine
+    container_name: casino2-db-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-casino}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-change-me-production-db-password}
+      PGDATABASE: ${POSTGRES_DB:-casino}
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_KEEP_MIN: ${BACKUP_KEEP_MIN:-7}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      WAL_ARCHIVE_DIR: /wal_archive
+    volumes:
+      - postgres_backups:/backups
+      - wal_archive:/wal_archive
+      - ./ops/backup/pg-backup.sh:/usr/local/bin/pg-backup.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        while true; do
+          /usr/local/bin/pg-backup.sh
+          sleep "$$BACKUP_INTERVAL_SECONDS"
+        done
+    healthcheck:
+      test: ["CMD-SHELL", "ls /backups/casino-*.dump >/dev/null 2>&1"]
+      interval: 60s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  origin-proxy:
+    image: nginx:1.27-alpine
+    container_name: casino2-origin-proxy
+    restart: unless-stopped
+    ports:
+      - "${ORIGIN_HTTP_PORT:-80}:80"
+      - "${ORIGIN_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./infra/tls:/etc/nginx/tls:ro
+      - ./design:/var/www/design:ro
+      - ./prototype:/var/www/prototype:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --no-check-certificate https://127.0.0.1/healthz | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_backups:
+  wal_archive:

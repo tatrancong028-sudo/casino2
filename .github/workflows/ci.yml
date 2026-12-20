@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: docker compose config
+      - run: docker compose -f docker-compose.yml -f docker-compose.staging.yml config
+      - run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config
 
   schema:
     runs-on: ubuntu-latest
@@ -55,6 +57,20 @@ jobs:
         env:
           PGPASSWORD: casino
         run: psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
+      - name: PostgreSQL backup smoke
+        env:
+          PGHOST: localhost
+          PGUSER: casino
+          PGPASSWORD: casino
+          PGDATABASE: casino
+          BACKUP_DIR: /tmp/casino-backups
+          BACKUP_RETENTION_DAYS: "7"
+        run: |
+          sh ops/backup/pg-backup.sh
+          dump=$(ls -1 /tmp/casino-backups/casino-casino-*.dump | head -n 1)
+          test -s "$dump"
+          pg_restore --list "$dump" >/dev/null
+          test -s "${dump}.sha256"
 
   test:
     runs-on: ubuntu-latest

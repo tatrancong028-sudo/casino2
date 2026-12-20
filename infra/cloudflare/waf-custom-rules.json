@@ -1,0 +1,28 @@
+{
+  "name": "casino2 WAF custom rules",
+  "kind": "zone",
+  "phase": "http_request_firewall_custom",
+  "comment": "CORE-T52. Custom WAF rules that can be pasted into Cloudflare after a zone exists. No live account is required to keep this file in the repo.",
+  "rules": [
+    {
+      "description": "Block path traversal, leaked env files, and common scanner paths",
+      "expression": "(http.request.uri.path contains \"../\") or (http.request.uri.path contains \"/.env\") or (http.request.uri.path contains \"/wp-admin\") or (http.request.uri.path contains \"/wp-login\") or (http.request.uri.path contains \"/xmlrpc.php\") or (http.request.uri.path contains \"/.git\")",
+      "action": "block"
+    },
+    {
+      "description": "Block obvious SQL injection probes in the query string",
+      "expression": "(lower(http.request.uri.query) contains \"union select\") or (lower(http.request.uri.query) contains \"information_schema\") or (lower(http.request.uri.query) contains \"sleep(\")",
+      "action": "block"
+    },
+    {
+      "description": "Block empty User-Agent on auth and API",
+      "expression": "(starts_with(http.request.uri.path, \"/api/\") or starts_with(http.request.uri.path, \"/auth\")) and http.user_agent eq \"\"",
+      "action": "block"
+    },
+    {
+      "description": "Managed challenge for high Cloudflare threat score",
+      "expression": "cf.threat_score gt 14",
+      "action": "managed_challenge"
+    }
+  ]
+}

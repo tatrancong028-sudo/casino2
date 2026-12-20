@@ -1,0 +1,35 @@
+{
+  "comment": "CORE-T52 managed WAF deploy payload for phase http_request_firewall_managed. Free zones get the Free Managed Ruleset automatically. Pro and above should also execute Cloudflare Managed and OWASP.",
+  "name": "casino2 managed WAF",
+  "kind": "zone",
+  "phase": "http_request_firewall_managed",
+  "rules": [
+    {
+      "description": "Deploy Cloudflare Free Managed Ruleset",
+      "expression": "true",
+      "action": "execute",
+      "action_parameters": {
+        "id": "77454fe2d30c4220b5701f6fdfb893ba"
+      }
+    },
+    {
+      "description": "Deploy Cloudflare Managed Ruleset (Pro and above)",
+      "expression": "true",
+      "action": "execute",
+      "action_parameters": {
+        "id": "efb7b8c949ac4650a09736fc376e9aee"
+      }
+    },
+    {
+      "description": "Deploy Cloudflare OWASP Core Ruleset (Pro and above; watch false positives)",
+      "expression": "true",
+      "action": "execute",
+      "action_parameters": {
+        "id": "4814384a9e5d4991b9815dcfc25d2f1f",
+        "overrides": {
+          "action": "managed_challenge"
+        }
+      }
+    }
+  ]
+}
