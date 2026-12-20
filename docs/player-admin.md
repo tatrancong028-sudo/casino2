@@ -49,6 +49,20 @@ Mở khóa không phục hồi session cũ.
 - Trừ xu: Nợ `AVAILABLE`, Có `ISSUANCE`. Available không được âm.
 - Cùng key và cùng payload trả journal cũ, không ghi lần hai.
 
+## Bộ lọc nâng cao
+
+`GET /admin/players` vẫn bắt buộc `id`, `username`, hoặc `ip`. Có thể kèm:
+
+- `status` — `active`, `locked`, hoặc `banned`
+- `createdFrom`, `createdTo` — ISO date hoặc timestamp
+- `minAvailable`, `maxAvailable` — số xu nguyên không âm
+
+## Sổ cái
+
+`GET /admin/players/:id/ledger`
+
+Đọc journal có bút toán trên tài khoản `AVAILABLE` / `LOCKED` của người chơi. Nếu chưa có journal, trả `journals: []` và ghi chú. Đơn vị `xu`.
+
 ## Lịch sử ván
 
 `GET /admin/players/:id/history`

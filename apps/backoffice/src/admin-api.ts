@@ -3,6 +3,7 @@ import { health } from "@casino/shared";
 import { adminBindFromEnv } from "./bind.js";
 import type { AdminStore } from "./store.js";
 import type { AdminPrincipal } from "./rbac.js";
+import { serveAdminUi } from "./ui.js";
 
 export const ADMIN_PATH_PREFIX = "/admin";
 
@@ -38,11 +39,11 @@ function header(req: IncomingMessage, name: string): string | undefined {
  * Identity on this branch: internal bearer token + admin user id.
  * Player JWT from CORE-T06 is not on this branch (PR #5).
  */
-export function resolveAdmin(
+export async function resolveAdmin(
   req: IncomingMessage,
   store: AdminStore,
   internalToken: string
-): AdminPrincipal {
+): Promise<AdminPrincipal> {
   const auth = header(req, "authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : "";
   if (!internalToken || token !== internalToken) {
@@ -56,7 +57,7 @@ export function resolveAdmin(
     error.statusCode = 401;
     throw error;
   }
-  const principal = store.principal(userId);
+  const principal = (await store.lookupRole(userId)) ?? store.principal(userId);
   if (!principal) {
     const error = new Error("user is not an admin") as Error & { statusCode: number };
     error.statusCode = 403;
@@ -80,12 +81,16 @@ export async function handleAdminRequest(
       return;
     }
 
+    if (await serveAdminUi(req, res, url.pathname)) {
+      return;
+    }
+
     if (!url.pathname.startsWith(ADMIN_PATH_PREFIX)) {
       send(res, 404, { error: "not found" });
       return;
     }
 
-    const actor = resolveAdmin(req, store, internalToken);
+    const actor = await resolveAdmin(req, store, internalToken);
 
     if (method === "GET" && url.pathname === "/admin/me") {
       send(res, 200, actor);
@@ -134,14 +139,19 @@ export async function handleAdminRequest(
         await store.searchPlayers(actor, {
           id: url.searchParams.get("id") ?? undefined,
           username: url.searchParams.get("username") ?? undefined,
-          ip: url.searchParams.get("ip") ?? undefined
+          ip: url.searchParams.get("ip") ?? undefined,
+          status: url.searchParams.get("status") ?? undefined,
+          createdFrom: url.searchParams.get("createdFrom") ?? undefined,
+          createdTo: url.searchParams.get("createdTo") ?? undefined,
+          minAvailable: url.searchParams.get("minAvailable") ?? undefined,
+          maxAvailable: url.searchParams.get("maxAvailable") ?? undefined
         })
       );
       return;
     }
 
     const playerMatch = url.pathname.match(
-      /^\/admin\/players\/([^/]+)(?:\/(history|lock|unlock|coins))?$/
+      /^\/admin\/players\/([^/]+)(?:\/(history|ledger|lock|unlock|coins))?$/
     );
     if (playerMatch) {
       const playerId = decodeURIComponent(playerMatch[1] ?? "");
@@ -152,6 +162,10 @@ export async function handleAdminRequest(
       }
       if (method === "GET" && action === "history") {
         send(res, 200, await store.playerHistory(actor, playerId));
+        return;
+      }
+      if (method === "GET" && action === "ledger") {
+        send(res, 200, await store.playerLedger(actor, playerId));
         return;
       }
       if (method === "POST" && action === "lock") {

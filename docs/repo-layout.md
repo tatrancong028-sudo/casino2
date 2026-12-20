@@ -14,7 +14,7 @@ apps/
   ledger/          Sổ cái xu ảo
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
-  backoffice/      CMS và quản trị
+  backoffice/      CMS và quản trị, UI người chơi ở `apps/backoffice/ui`
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
   shared/          Kiểu dùng chung, health helper

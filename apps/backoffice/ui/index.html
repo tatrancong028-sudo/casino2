@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Backoffice — Quản lý người chơi</title>
+    <link rel="stylesheet" href="/design/tokens.css" />
+    <link rel="stylesheet" href="/ui/app.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Tới nội dung</a>
+    <header class="topbar">
+      <div class="brand">
+        <strong>Sảnh Xu</strong>
+        <span>Backoffice nội bộ</span>
+      </div>
+      <div class="session" id="session-box" hidden>
+        <span id="session-role"></span>
+        <button type="button" class="btn btn-ghost" id="logout-btn">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="card login-card" id="login-view">
+        <h1>Đăng nhập quản trị</h1>
+        <p class="muted">API nội bộ. Token không gửi ra mạng người chơi.</p>
+        <form id="login-form">
+          <label>
+            Mã quản trị
+            <input id="admin-user-id" name="adminUserId" autocomplete="username" required />
+          </label>
+          <label>
+            Token nội bộ
+            <input id="admin-token" name="token" type="password" autocomplete="current-password" required />
+          </label>
+          <p class="banner banner-error" id="login-error" hidden role="alert"></p>
+          <button type="submit" class="btn btn-primary" id="login-submit">Vào quản lý người chơi</button>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Quản lý người chơi</h1>
+            <p class="muted">Tra cứu theo ID, username hoặc IP. Xu ảo, không đổi thành tiền thật.</p>
+          </div>
+        </div>
+
+        <form class="card search-card" id="search-form">
+          <div class="search-grid">
+            <label>
+              ID
+              <input id="search-id" name="id" placeholder="UUID người chơi" />
+            </label>
+            <label>
+              Username
+              <input id="search-username" name="username" placeholder="username" />
+            </label>
+            <label>
+              IP
+              <input id="search-ip" name="ip" placeholder="203.0.113.10" />
+            </label>
+          </div>
+
+          <details class="advanced" id="advanced-filters">
+            <summary>Bộ lọc nâng cao</summary>
+            <div class="search-grid">
+              <label>
+                Trạng thái
+                <select id="filter-status" name="status">
+                  <option value="">Tất cả</option>
+                  <option value="active">active</option>
+                  <option value="locked">locked</option>
+                  <option value="banned">banned</option>
+                </select>
+              </label>
+              <label>
+                Tạo từ
+                <input id="filter-created-from" name="createdFrom" type="date" />
+              </label>
+              <label>
+                Tạo đến
+                <input id="filter-created-to" name="createdTo" type="date" />
+              </label>
+              <label>
+                Xu khả dụng từ
+                <input id="filter-min-available" name="minAvailable" inputmode="numeric" placeholder="0" />
+              </label>
+              <label>
+                Xu khả dụng đến
+                <input id="filter-max-available" name="maxAvailable" inputmode="numeric" placeholder="100000" />
+              </label>
+            </div>
+          </details>
+
+          <p class="banner banner-error" id="search-error" hidden role="alert"></p>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="search-submit">Tìm kiếm</button>
+            <button type="button" class="btn btn-ghost" id="search-reset">Xóa bộ lọc</button>
+          </div>
+        </form>
+
+        <section class="card" id="results-card">
+          <div class="section-head">
+            <h2>Kết quả</h2>
+            <span class="muted" id="results-count">Chưa tìm kiếm</span>
+          </div>
+          <div class="table-wrap" id="results-table-wrap" hidden>
+            <table class="data-table" id="results-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>ID</th>
+                  <th>Trạng thái</th>
+                  <th>Xu khả dụng</th>
+                  <th>Xu khóa</th>
+                  <th>IP</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+          <div class="result-cards" id="results-cards" hidden></div>
+          <p class="empty" id="results-empty" hidden>Không có người chơi khớp tiêu chí.</p>
+        </section>
+
+        <section class="card detail-card" id="detail-card" hidden>
+          <div class="section-head">
+            <h2>Chi tiết người chơi</h2>
+            <button type="button" class="btn btn-ghost" id="detail-close">Đóng</button>
+          </div>
+          <dl class="detail-grid" id="detail-fields"></dl>
+
+          <div class="lock-box" id="lock-box" hidden>
+            <label>
+              Lý do khóa / mở
+              <input id="lock-reason" placeholder="Ví dụ: nghi gian lận" />
+            </label>
+            <div class="actions">
+              <button type="button" class="btn btn-danger" id="lock-btn">Khóa tài khoản</button>
+              <button type="button" class="btn btn-primary" id="unlock-btn">Mở khóa</button>
+            </div>
+            <p class="banner" id="lock-status" hidden></p>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab is-active" data-tab="ledger" role="tab" aria-selected="true">Sổ cái</button>
+            <button type="button" class="tab" data-tab="history" role="tab" aria-selected="false">Lịch sử ván bài</button>
+          </div>
+
+          <div id="ledger-panel" class="tab-panel">
+            <p class="muted" id="ledger-wallet"></p>
+            <p class="empty" id="ledger-empty" hidden></p>
+            <div id="ledger-list"></div>
+          </div>
+          <div id="history-panel" class="tab-panel" hidden>
+            <p class="empty" id="history-empty" hidden></p>
+            <div id="history-list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">Xu ảo. Xu không đổi thành tiền thật. Không có nạp, rút, hay thanh toán tiền thật.</footer>
+    <script src="/ui/app.js"></script>
+  </body>
+</html>
