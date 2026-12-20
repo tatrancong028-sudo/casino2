@@ -21,12 +21,21 @@ export const WS_EVENTS = {
   LEAVE: "leave",
   LEFT: "left",
   MESSAGE: "message",
-  ERROR: "error"
+  ERROR: "error",
+  TIME_SYNC: "time_sync",
+  TIME_SYNCED: "time_synced",
+  HYDRATE: "hydrate",
+  HYDRATED: "hydrated"
 } as const;
 
 export type WsEvent = (typeof WS_EVENTS)[keyof typeof WS_EVENTS];
 
-export const CLIENT_EVENTS = [WS_EVENTS.JOIN, WS_EVENTS.LEAVE] as const;
+export const CLIENT_EVENTS = [
+  WS_EVENTS.JOIN,
+  WS_EVENTS.LEAVE,
+  WS_EVENTS.TIME_SYNC,
+  WS_EVENTS.HYDRATE
+] as const;
 
 export type WsEnvelope<T = unknown> = {
   event: string;

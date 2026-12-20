@@ -26,6 +26,7 @@ import {
   type FanoutMessage,
   type RedisBus
 } from "./pubsub.js";
+import { createRoomStateStore, type RoomStateStore, type TableSnapshot } from "./state.js";
 
 export const HEARTBEAT_TIMEOUT_MS = 10_000;
 export const HEARTBEAT_INTERVAL_MS = 3_000;
@@ -109,6 +110,8 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
   let sweeping = false;
   let bus: RedisBus | undefined;
   let busStarting: Promise<RedisBus> | undefined;
+  let store: RoomStateStore | undefined;
+  let storeStarting: Promise<RoomStateStore> | undefined;
 
   const httpServer: HttpServer = createServer((req, res) => {
     if (req.method === "GET" && (req.url === "/health" || req.url?.startsWith("/health?"))) {
@@ -221,19 +224,70 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     return busStarting;
   }
 
-  function joinRoom(connection: LiveConnection, roomId: string) {
-    if (connection.roomSet.has(roomId)) return;
-    connection.roomSet.add(roomId);
-    connection.rooms = [...connection.roomSet];
-    addIndex(byRoom, roomId, connection.id);
-    sendEnvelope(connection, WS_EVENTS.JOINED, { roomId });
+  async function ensureStore() {
+    if (store) return store;
+    if (!storeStarting) {
+      storeStarting = createRoomStateStore({ url: options.redisUrl }).then((created) => {
+        store = created;
+        return created;
+      });
+    }
+    return storeStarting;
   }
 
-  function leaveRoom(connection: LiveConnection, roomId: string) {
+  async function readRoomSnapshot(roomId: string): Promise<TableSnapshot | undefined> {
+    try {
+      const rooms = await ensureStore();
+      return await rooms.getRoomState(roomId);
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function sendHydrated(connection: LiveConnection, roomId: string) {
+    const snapshot = await readRoomSnapshot(roomId);
+    sendEnvelope(connection, WS_EVENTS.HYDRATED, {
+      roomId,
+      state: snapshot?.state ?? null,
+      revision: snapshot?.revision ?? 0,
+      updatedAt: snapshot?.updatedAt ?? null
+    });
+  }
+
+  function clientTimeFromPayload(payload: unknown): number | undefined {
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return undefined;
+    const value = (payload as { client_time?: unknown }).client_time;
+    if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+    return value;
+  }
+
+  async function joinRoom(connection: LiveConnection, roomId: string) {
+    if (!connection.roomSet.has(roomId)) {
+      connection.roomSet.add(roomId);
+      connection.rooms = [...connection.roomSet];
+      addIndex(byRoom, roomId, connection.id);
+    }
+    try {
+      const rooms = await ensureStore();
+      await rooms.addUserRoom(connection.userId, roomId);
+    } catch {
+      // Membership persistence is best-effort; the live socket still joins.
+    }
+    sendEnvelope(connection, WS_EVENTS.JOINED, { roomId });
+    await sendHydrated(connection, roomId);
+  }
+
+  async function leaveRoom(connection: LiveConnection, roomId: string) {
     if (!connection.roomSet.has(roomId)) return;
     connection.roomSet.delete(roomId);
     connection.rooms = [...connection.roomSet];
     removeIndex(byRoom, roomId, connection.id);
+    try {
+      const rooms = await ensureStore();
+      await rooms.removeUserRoom(connection.userId, roomId);
+    } catch {
+      // Leaving the live socket still succeeds if Redis is unavailable.
+    }
     sendEnvelope(connection, WS_EVENTS.LEFT, { roomId });
   }
 
@@ -278,41 +332,69 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       connection.lastPongAt = Date.now();
     });
     socket.on("message", (data) => {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(String(data)) as unknown;
-      } catch {
-        sendError(connection, WS_ERROR_CODES.INVALID_JSON, "Message is not valid JSON");
-        return;
-      }
-
-      if (isHeartbeatMessage(parsed)) {
-        if (parsed.type === "pong") connection.lastPongAt = Date.now();
-        if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
-          socket.send(JSON.stringify({ type: "pong", serverTime: Date.now() }));
+      void (async () => {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(String(data)) as unknown;
+        } catch {
+          sendError(connection, WS_ERROR_CODES.INVALID_JSON, "Message is not valid JSON");
+          return;
         }
-        return;
-      }
 
-      const result = parseEnvelope(parsed);
-      if (!result.ok) {
-        sendError(connection, result.code, result.message, result.field);
-        return;
-      }
+        if (isHeartbeatMessage(parsed)) {
+          if (parsed.type === "pong") connection.lastPongAt = Date.now();
+          if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
+            socket.send(JSON.stringify({ type: "pong", serverTime: Date.now() }));
+          }
+          return;
+        }
 
-      const { event, payload } = result.envelope;
-      if (!isClientEvent(event)) {
-        sendError(connection, WS_ERROR_CODES.UNKNOWN_EVENT, `Unknown event: ${event}`);
-        return;
-      }
+        const result = parseEnvelope(parsed);
+        if (!result.ok) {
+          sendError(connection, result.code, result.message, result.field);
+          return;
+        }
 
-      const roomId = roomIdFromPayload(payload);
-      if (!roomId) {
-        sendError(connection, WS_ERROR_CODES.INVALID_PAYLOAD, "roomId or tableId is required", "payload");
-        return;
-      }
-      if (event === WS_EVENTS.JOIN) joinRoom(connection, roomId);
-      if (event === WS_EVENTS.LEAVE) leaveRoom(connection, roomId);
+        const { event, payload } = result.envelope;
+        if (!isClientEvent(event)) {
+          sendError(connection, WS_ERROR_CODES.UNKNOWN_EVENT, `Unknown event: ${event}`);
+          return;
+        }
+
+        if (event === WS_EVENTS.TIME_SYNC) {
+          const clientTime = clientTimeFromPayload(payload);
+          if (clientTime === undefined) {
+            sendError(connection, WS_ERROR_CODES.INVALID_PAYLOAD, "client_time is required", "payload");
+            return;
+          }
+          sendEnvelope(connection, WS_EVENTS.TIME_SYNCED, {
+            client_time: clientTime,
+            server_recv_time: Date.now()
+          });
+          return;
+        }
+
+        const roomId = roomIdFromPayload(payload);
+        if (!roomId) {
+          sendError(connection, WS_ERROR_CODES.INVALID_PAYLOAD, "roomId or tableId is required", "payload");
+          return;
+        }
+        if (event === WS_EVENTS.JOIN) {
+          await joinRoom(connection, roomId);
+          return;
+        }
+        if (event === WS_EVENTS.LEAVE) {
+          await leaveRoom(connection, roomId);
+          return;
+        }
+        if (event === WS_EVENTS.HYDRATE) {
+          if (!connection.roomSet.has(roomId)) {
+            sendError(connection, WS_ERROR_CODES.INVALID_PAYLOAD, "join the table before hydrate", "payload");
+            return;
+          }
+          await sendHydrated(connection, roomId);
+        }
+      })();
     });
     socket.on("close", () => {
       forget(connection);
@@ -321,11 +403,21 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       forget(connection);
     });
 
-    sendEnvelope(connection, WS_EVENTS.CONNECTED, {
-      connectionId: connection.id,
-      userId,
-      heartbeatTimeoutMs
-    });
+    void (async () => {
+      let rooms: string[] = [];
+      try {
+        const roomStore = await ensureStore();
+        rooms = await roomStore.listUserRooms(userId);
+      } catch {
+        rooms = [];
+      }
+      sendEnvelope(connection, WS_EVENTS.CONNECTED, {
+        connectionId: connection.id,
+        userId,
+        heartbeatTimeoutMs,
+        rooms
+      });
+    })();
   }
 
   async function authenticate(req: IncomingMessage) {
@@ -415,6 +507,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
 
   async function listen(port = Number(process.env.WS_PORT ?? 3001), host = "0.0.0.0") {
     await ensureBus();
+    await ensureStore();
     startHeartbeat();
     await new Promise<void>((resolve) => {
       httpServer.listen(port, host, () => resolve());
@@ -429,9 +522,17 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     if (current) await current.close();
   }
 
+  async function closeStore() {
+    const current = store;
+    store = undefined;
+    storeStarting = undefined;
+    if (current) await current.close();
+  }
+
   async function shutdown() {
     if (!accepting && !heartbeatTimer && connections.size === 0 && !httpServer.listening) {
       await closeBus();
+      await closeStore();
       if (ownsPool) await pool.end();
       return;
     }
@@ -483,7 +584,18 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     });
     wss.close();
     await closeBus();
+    await closeStore();
     if (ownsPool) await pool.end();
+  }
+
+  async function setRoomState(roomId: string, state: unknown) {
+    const rooms = await ensureStore();
+    return rooms.setRoomState(roomId, state);
+  }
+
+  async function getRoomState(roomId: string) {
+    const rooms = await ensureStore();
+    return rooms.getRoomState(roomId);
   }
 
   async function publishUser(userId: string, payload: unknown) {
@@ -518,6 +630,8 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     publishUser,
     publishRoom,
     publishServer,
-    publishLobby
+    publishLobby,
+    setRoomState,
+    getRoomState
   };
 }

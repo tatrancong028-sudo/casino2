@@ -17,7 +17,8 @@ apps/
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
-  shared/          Kiểu dùng chung, health helper, envelope WS
+  shared/          Kiểu dùng chung, health helper, envelope WS, time-offset
+  ws-client/       Client reconnect, hydrate bàn, đồng bộ đồng hồ
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI, staging
 design/            Token và tài nguyên nhận diện

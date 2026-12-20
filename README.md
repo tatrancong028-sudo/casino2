@@ -18,6 +18,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T20 | WebSocket Gateway JWT và heartbeat | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T22 | Envelope JSON và mã lỗi dùng chung | [docs/ws-protocol.md](docs/ws-protocol.md), [packages/shared](packages/shared) |
+| CORE-T23 | Reconnect, hydrate bàn, đồng bộ đồng hồ | [docs/ws-reconnect.md](docs/ws-reconnect.md), [packages/ws-client](packages/ws-client) |
 | CORE-T52 | Staging/Production, SSL, CDN, WAF, backup DB | [docs/staging.md](docs/staging.md) |
 
 ## Môi trường dev

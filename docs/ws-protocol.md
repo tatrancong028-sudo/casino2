@@ -34,16 +34,20 @@ Client gửi:
 |---|---|
 | `join` | `{ "roomId": "..." }` hoặc `{ "tableId": "..." }` |
 | `leave` | `{ "roomId": "..." }` hoặc `{ "tableId": "..." }` |
+| `time_sync` | `{ "client_time": <unix ms> }` |
+| `hydrate` | `{ "roomId": "..." }` hoặc `{ "tableId": "..." }` |
 
 Server gửi:
 
 | `event` | `payload` |
 |---|---|
-| `connected` | `{ "connectionId", "userId", "heartbeatTimeoutMs" }` |
+| `connected` | `{ "connectionId", "userId", "heartbeatTimeoutMs", "rooms" }` |
 | `joined` | `{ "roomId" }` |
 | `left` | `{ "roomId" }` |
 | `message` | `{ "target", "userId?", "roomId?", "payload", "publishedAt" }` — fan-out user / bàn / server / sảnh |
 | `error` | `{ "code", "message", "field?" }` |
+| `time_synced` | `{ "client_time", "server_recv_time" }` |
+| `hydrated` | `{ "roomId", "state", "revision", "updatedAt" }` |
 
 Sự kiện client không nằm trong danh sách: `UNKNOWN_EVENT`. `join` / `leave` thiếu `roomId` và `tableId`: `INVALID_PAYLOAD`.
 
@@ -102,5 +106,5 @@ Fan-out một user:
 
 ## 5. Việc task này chưa làm
 
-- Reconnect, hydrate state, time-offset: CORE-T23
-- SDK client: CORE-T24
+- Reconnect, hydrate state, time-offset: [`docs/ws-reconnect.md`](ws-reconnect.md) (CORE-T23)
+- SDK client đầy đủ (hàng đợi, event bus): CORE-T24

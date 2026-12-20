@@ -11,6 +11,7 @@ const required = [
   "docs/auth-api.md",
   "docs/ws-gateway.md",
   "docs/ws-protocol.md",
+  "docs/ws-reconnect.md",
   "docs/ui-auth.md",
   "docs/design-system.md",
   "prototype/auth/index.html",
@@ -32,6 +33,7 @@ const required = [
   "apps/backoffice/src/index.ts",
   "apps/game-workers/src/index.ts",
   "packages/shared/src/index.ts",
+  "packages/ws-client/src/index.ts",
   ".github/workflows/ci.yml"
 ];
 

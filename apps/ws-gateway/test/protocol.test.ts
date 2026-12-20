@@ -242,18 +242,21 @@ describe("ws protocol envelope", () => {
       client.socket.send(JSON.stringify(createEnvelope(WS_EVENTS.JOIN, { roomId }, 1)));
       const joined = await client.box.waitFor((message) => message.event === WS_EVENTS.JOINED);
       assert.equal(joined.seq_id, 2);
+      const hydrated = await client.box.waitFor((message) => message.event === WS_EVENTS.HYDRATED);
+      assert.equal(hydrated.seq_id, 3);
 
       client.socket.send(JSON.stringify(createEnvelope(WS_EVENTS.LEAVE, { roomId }, 2)));
       const left = await client.box.waitFor((message) => message.event === WS_EVENTS.LEFT);
-      assert.equal(left.seq_id, 3);
-      assert.ok(Number(left.seq_id) > Number(joined.seq_id));
+      assert.equal(left.seq_id, 4);
+      assert.ok(Number(left.seq_id) > Number(hydrated.seq_id));
+      assert.ok(Number(hydrated.seq_id) > Number(joined.seq_id));
       assert.ok(Number(joined.seq_id) > Number(client.connected.seq_id));
 
       const published = { kind: "seq-check", n: 1 };
       await gateway.publishUser(client.session.user.id, published);
       const delivered = await client.box.waitFor((message) => message.event === WS_EVENTS.MESSAGE);
       assertEnvelope(delivered, WS_EVENTS.MESSAGE);
-      assert.equal(delivered.seq_id, 4);
+      assert.equal(delivered.seq_id, 5);
 
       client.socket.close();
       await waitForClose(client.socket);
