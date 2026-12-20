@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Lô Đề giải trí</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./lo-de.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">LD-T02 · Prototype Lô Đề</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app lode">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Lô Đề giải trí</p>
+              <p class="brand__meta">1 điểm = 100 xu · không mua vé số thật</p>
+            </div>
+          </div>
+          <div class="wallet">8.400 xu</div>
+        </div>
+
+        <div class="ld-filters panel">
+          <label for="ky">Kỳ</label>
+          <select id="ky">
+            <option value="MB">Miền Bắc · 27 giải · cut-off 18:05</option>
+            <option value="MN">Miền Nam · 18 giải · cut-off 16:05</option>
+            <option value="MT">Miền Trung · 18 giải · cut-off 17:05</option>
+            <option value="FAST">Quay nhanh 1 phút · 27 giải</option>
+          </select>
+          <label for="bet-type">Loại</label>
+          <select id="bet-type">
+            <option value="bao2">Bao lô 2</option>
+            <option value="de-dau">Đề đầu</option>
+            <option value="de-duoi">Đề đuôi</option>
+            <option value="xien2">Xiên 2</option>
+          </select>
+        </div>
+
+        <div class="ld-layout">
+          <section class="panel">
+            <h2>Chọn số 00–99</h2>
+            <div class="ld-quick" role="group" aria-label="Chọn nhanh">
+              <span>Đầu</span>
+              <div class="ld-quick__row" id="quick-head"></div>
+              <span>Đuôi</span>
+              <div class="ld-quick__row" id="quick-tail"></div>
+              <div class="ld-quick__row">
+                <button type="button" class="chip" data-quick="even">Chẵn</button>
+                <button type="button" class="chip" data-quick="odd">Lẻ</button>
+                <button type="button" class="chip" data-quick="clear">Bỏ chọn</button>
+              </div>
+            </div>
+            <div class="ld-board" id="board" role="grid" aria-label="Bảng số 00 đến 99"></div>
+            <div class="ld-entry">
+              <label for="quick-input">Nhập nhanh</label>
+              <input id="quick-input" class="mono" inputmode="numeric" maxlength="20" placeholder="07 45 89">
+              <label for="points">Điểm</label>
+              <input id="points" class="mono" type="number" min="1" value="1">
+              <button type="button" class="primary" id="btn-add">Thêm vào giỏ</button>
+            </div>
+          </section>
+
+          <aside class="panel">
+            <h2>Giỏ vé</h2>
+            <ul id="cart" class="ld-cart"></ul>
+            <p class="mono" id="cart-total">0 xu</p>
+            <button type="button" class="primary" id="btn-submit">Đặt vé mẫu</button>
+
+            <h2>Bảng kết quả</h2>
+            <div class="ld-result-tabs" role="group" aria-label="Cấu trúc giải">
+              <button type="button" class="chip is-active" data-board="27">27 giải</button>
+              <button type="button" class="chip" data-board="18">18 giải</button>
+            </div>
+            <div id="results" class="ld-results"></div>
+          </aside>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Kết quả 3 miền chỉ là dãy số để so vé trong hệ thống. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./lo-de.js"></script>
+</body>
+</html>
