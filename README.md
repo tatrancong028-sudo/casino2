@@ -17,6 +17,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 | CORE-T20 | WebSocket Gateway JWT và heartbeat | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
+| CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | CORE-T28 | Room Manager và matchmaking PvP | [docs/pvp-rooms.md](docs/pvp-rooms.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
