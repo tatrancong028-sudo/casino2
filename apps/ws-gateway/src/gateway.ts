@@ -2,7 +2,18 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
 import { authenticateAccessToken, AuthError } from "@casino/account";
-import { createPool, type DbPool } from "@casino/shared";
+import {
+  CLIENT_EVENTS,
+  WS_ERROR_CODES,
+  WS_EVENTS,
+  createEnvelope,
+  createPool,
+  isHeartbeatMessage,
+  parseEnvelope,
+  type DbPool,
+  type WsErrorCode,
+  type WsErrorPayload
+} from "@casino/shared";
 import { WebSocketServer, type WebSocket } from "ws";
 import { extractAccessToken } from "./auth.js";
 import { getHealth } from "./index.js";
@@ -40,6 +51,7 @@ export type WsGatewayOptions = {
 type LiveConnection = TrackedConnection & {
   socket: WebSocket;
   roomSet: Set<string>;
+  nextSeq: number;
 };
 
 function envMs(name: string, fallback: number): number {
@@ -64,11 +76,17 @@ function rejectUpgrade(socket: Duplex, status: number, error: string, message: s
   socket.destroy();
 }
 
-function roomIdFromMessage(parsed: { roomId?: unknown; tableId?: unknown }): string | undefined {
-  const raw = parsed.roomId ?? parsed.tableId;
+function roomIdFromPayload(payload: unknown): string | undefined {
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return undefined;
+  const record = payload as { roomId?: unknown; tableId?: unknown };
+  const raw = record.roomId ?? record.tableId;
   if (typeof raw !== "string") return undefined;
   const id = raw.trim();
   return id || undefined;
+}
+
+function isClientEvent(event: string): event is (typeof CLIENT_EVENTS)[number] {
+  return (CLIENT_EVENTS as readonly string[]).includes(event);
 }
 
 export function createWsGateway(options: WsGatewayOptions = {}) {
@@ -141,12 +159,28 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
   }
 
+  function sendEnvelope(connection: LiveConnection, event: string, payload: unknown) {
+    const envelope = createEnvelope(event, payload, connection.nextSeq);
+    connection.nextSeq += 1;
+    sendJson(connection, envelope);
+    return envelope;
+  }
+
+  function sendError(
+    connection: LiveConnection,
+    code: WsErrorCode,
+    message: string,
+    field?: string
+  ) {
+    const payload: WsErrorPayload = field ? { code, message, field } : { code, message };
+    sendEnvelope(connection, WS_EVENTS.ERROR, payload);
+  }
+
   function deliverLocal(targets: Iterable<string>, message: FanoutMessage) {
     for (const connectionId of targets) {
       const connection = connections.get(connectionId);
       if (!connection) continue;
-      sendJson(connection, {
-        type: "message",
+      sendEnvelope(connection, WS_EVENTS.MESSAGE, {
         target: message.target,
         userId: message.userId,
         roomId: message.roomId,
@@ -192,7 +226,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     connection.roomSet.add(roomId);
     connection.rooms = [...connection.roomSet];
     addIndex(byRoom, roomId, connection.id);
-    sendJson(connection, { type: "joined", roomId });
+    sendEnvelope(connection, WS_EVENTS.JOINED, { roomId });
   }
 
   function leaveRoom(connection: LiveConnection, roomId: string) {
@@ -200,7 +234,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     connection.roomSet.delete(roomId);
     connection.rooms = [...connection.roomSet];
     removeIndex(byRoom, roomId, connection.id);
-    sendJson(connection, { type: "left", roomId });
+    sendEnvelope(connection, WS_EVENTS.LEFT, { roomId });
   }
 
   function forget(connection: LiveConnection) {
@@ -234,7 +268,8 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       lastPongAt: now,
       rooms: [],
       roomSet: new Set<string>(),
-      socket
+      socket,
+      nextSeq: 1
     };
     connections.set(connection.id, connection);
     addIndex(byUser, userId, connection.id);
@@ -243,27 +278,41 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       connection.lastPongAt = Date.now();
     });
     socket.on("message", (data) => {
+      let parsed: unknown;
       try {
-        const parsed = JSON.parse(String(data)) as {
-          type?: string;
-          roomId?: unknown;
-          tableId?: unknown;
-        };
+        parsed = JSON.parse(String(data)) as unknown;
+      } catch {
+        sendError(connection, WS_ERROR_CODES.INVALID_JSON, "Message is not valid JSON");
+        return;
+      }
+
+      if (isHeartbeatMessage(parsed)) {
         if (parsed.type === "pong") connection.lastPongAt = Date.now();
         if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
           socket.send(JSON.stringify({ type: "pong", serverTime: Date.now() }));
         }
-        if (parsed.type === "join") {
-          const roomId = roomIdFromMessage(parsed);
-          if (roomId) joinRoom(connection, roomId);
-        }
-        if (parsed.type === "leave") {
-          const roomId = roomIdFromMessage(parsed);
-          if (roomId) leaveRoom(connection, roomId);
-        }
-      } catch {
-        // Ignore non-JSON application frames. Envelope protocol is CORE-T22.
+        return;
       }
+
+      const result = parseEnvelope(parsed);
+      if (!result.ok) {
+        sendError(connection, result.code, result.message, result.field);
+        return;
+      }
+
+      const { event, payload } = result.envelope;
+      if (!isClientEvent(event)) {
+        sendError(connection, WS_ERROR_CODES.UNKNOWN_EVENT, `Unknown event: ${event}`);
+        return;
+      }
+
+      const roomId = roomIdFromPayload(payload);
+      if (!roomId) {
+        sendError(connection, WS_ERROR_CODES.INVALID_PAYLOAD, "roomId or tableId is required", "payload");
+        return;
+      }
+      if (event === WS_EVENTS.JOIN) joinRoom(connection, roomId);
+      if (event === WS_EVENTS.LEAVE) leaveRoom(connection, roomId);
     });
     socket.on("close", () => {
       forget(connection);
@@ -272,14 +321,11 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       forget(connection);
     });
 
-    socket.send(
-      JSON.stringify({
-        type: "connected",
-        connectionId: connection.id,
-        userId,
-        heartbeatTimeoutMs
-      })
-    );
+    sendEnvelope(connection, WS_EVENTS.CONNECTED, {
+      connectionId: connection.id,
+      userId,
+      heartbeatTimeoutMs
+    });
   }
 
   async function authenticate(req: IncomingMessage) {
