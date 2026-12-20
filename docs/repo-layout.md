@@ -65,3 +65,7 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql`, `002_admin_rbac.sql`, `003_lotto_periods.sql` lên PostgreSQL 16
 4. Job `test`, chạy `npm test`
+
+## 6. Deploy
+
+Workflow [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) chạy sau khi CI trên `main` thành công. Cách start trên host và khoảng trống production: [docs/deploy.md](deploy.md).

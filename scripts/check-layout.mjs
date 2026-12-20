@@ -32,7 +32,10 @@ const required = [
   "apps/backoffice/src/index.ts",
   "apps/game-workers/src/index.ts",
   "packages/shared/src/index.ts",
-  ".github/workflows/ci.yml"
+  ".github/workflows/ci.yml",
+  ".github/workflows/deploy.yml",
+  "docs/deploy.md",
+  "scripts/deploy-on-host.sh"
 ];
 
 const missing = [];

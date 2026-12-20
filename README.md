@@ -19,6 +19,10 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 
+## Deploy
+
+Sau khi CI trên `main` thành công, workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) SSH vào host và chạy [`scripts/deploy-on-host.sh`](scripts/deploy-on-host.sh). Chi tiết, secret cần thêm, và phần start path production còn thiếu: [docs/deploy.md](docs/deploy.md).
+
 ## Môi trường dev
 
 Cần Node.js 22 và Docker Compose.
