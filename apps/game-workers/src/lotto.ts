@@ -22,3 +22,9 @@ export {
 } from "./lotto/schedule.js";
 
 export { LOTTO_TZ, ictDate, ictParts } from "./lotto/timezone.js";
+
+export {
+  DrawError,
+  applyApprovedRegionResults,
+  drawDueFastPeriods
+} from "./lotto/draw.js";

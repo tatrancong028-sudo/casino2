@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { GAME_CODES, health, type GameCode } from "@casino/shared";
+import { GAME_CODES, health, LottoResultBook, type GameCode } from "@casino/shared";
 import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
 export const serviceName = "game-workers";
@@ -12,6 +12,7 @@ export const workerGroups = {
 } as const satisfies Record<string, readonly GameCode[]>;
 
 export const lottoBook = new LottoPeriodBook();
+export const lottoResults = new LottoResultBook();
 
 let lottoCron: CronHandle | undefined;
 
@@ -27,10 +28,10 @@ export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
 
-/** Starts the Lô Đề open/cut-off cron for this process. */
+/** Starts the Lô Đề open/cut-off cron and fast-draw CSPRNG for this process. */
 export function startGameWorkers(): CronHandle {
   if (!lottoCron) {
-    lottoCron = startLottoCron(lottoBook);
+    lottoCron = startLottoCron(lottoBook, 1000, () => new Date(), lottoResults);
   }
   return lottoCron;
 }
