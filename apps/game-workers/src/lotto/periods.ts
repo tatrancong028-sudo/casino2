@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { LottoResultBook } from "@casino/shared";
+import { LottoResultBook, type LottoResultStore } from "@casino/shared";
 import {
   isBeforeCutoff,
   windowsToEnsure,
@@ -172,16 +172,23 @@ export function startLottoCron(
   book: LottoPeriodBook,
   intervalMs = 1000,
   now: () => Date = () => new Date(),
-  results: LottoResultBook = new LottoResultBook()
+  results: LottoResultStore = new LottoResultBook()
 ): CronHandle {
+  let running = false;
+  const run = async (at: Date): Promise<void> => {
+    if (running) return;
+    running = true;
+    try {
+      book.tick(at);
+      await drawDueFastPeriods(book, results, at);
+    } finally {
+      running = false;
+    }
+  };
   const timer = setInterval(() => {
-    const at = now();
-    book.tick(at);
-    drawDueFastPeriods(book, results, at);
+    void run(now());
   }, intervalMs);
-  const started = now();
-  book.tick(started);
-  drawDueFastPeriods(book, results, started);
+  void run(now());
   return {
     stop: () => clearInterval(timer)
   };

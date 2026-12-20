@@ -27,7 +27,7 @@ Mỗi thay đổi ghi `admin_audit_log`:
 
 Gán vai và sửa cấu hình đều đi qua `withAudit`. Mỗi lần đổi ghi một hàng `casino.admin_audit_log` với `before_value` và `after_value`. Request bị từ chối quyền không ghi thay đổi.
 
-Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL` và ghi audit vào PostgreSQL.
+Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL`, ghi audit vào PostgreSQL, và đọc vai từ `casino.admin_roles`.
 
 ## 3. API quản trị không public
 

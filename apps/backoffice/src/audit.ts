@@ -42,13 +42,13 @@ export class AuditLog implements AuditSink {
 export async function withAudit<T>(
   log: AuditSink,
   meta: Omit<AuditWrite, "beforeValue" | "afterValue">,
-  readBefore: () => unknown,
-  mutate: () => T,
+  readBefore: () => unknown | Promise<unknown>,
+  mutate: () => T | Promise<T>,
   readAfter: (result: T) => unknown,
-  undo: (beforeValue: unknown) => void
+  undo: (beforeValue: unknown) => void | Promise<void>
 ): Promise<T> {
-  const beforeValue = readBefore();
-  const result = mutate();
+  const beforeValue = await readBefore();
+  const result = await mutate();
   const afterValue = readAfter(result);
   try {
     await log.append({
@@ -57,7 +57,7 @@ export async function withAudit<T>(
       afterValue
     });
   } catch (error) {
-    undo(beforeValue);
+    await undo(beforeValue);
     throw error;
   }
   return result;

@@ -70,21 +70,21 @@ test("incomplete or wrong-width boards are rejected", () => {
   assert.throws(() => parsePrizeBoard("SOUTH_18", board), /structure must be SOUTH_18/);
 });
 
-test("admin cannot enter a fast-draw board and region results stay pending until approve", () => {
+test("admin cannot enter a fast-draw board and region results stay pending until approve", async () => {
   const book = new LottoResultBook();
   const north = generatePrizeBoard("NORTH_27", sequenceDigits());
-  const fast = book.recordFastDraw({ product: "FAST_1M", periodKey: "fast-1" });
+  const fast = await book.recordFastDraw({ product: "FAST_1M", periodKey: "fast-1" });
   assert.equal(fast.approvalStatus, "approved");
   assert.equal(fast.source, "csprng");
   assert.equal(prizeCount(fast.prizes), 27);
-  const again = book.recordFastDraw({ product: "FAST_1M", periodKey: "fast-1" });
+  const again = await book.recordFastDraw({ product: "FAST_1M", periodKey: "fast-1" });
   assert.equal(again.prizes.structure, "NORTH_27");
   assert.equal(fast.prizes.structure, "NORTH_27");
   if (again.prizes.structure === "NORTH_27" && fast.prizes.structure === "NORTH_27") {
     assert.equal(again.prizes.special, fast.prizes.special);
   }
 
-  assert.throws(
+  await assert.rejects(
     () =>
       book.enterRegionResult({
         product: "FAST_1M",
@@ -96,7 +96,7 @@ test("admin cannot enter a fast-draw board and region results stay pending until
     /cannot be entered/
   );
 
-  const pending = book.enterRegionResult({
+  const pending = await book.enterRegionResult({
     product: "NORTH",
     periodKey: "2026-12-20",
     prizes: north,
@@ -104,16 +104,16 @@ test("admin cannot enter a fast-draw board and region results stay pending until
     actorUserId: "ops"
   });
   assert.equal(pending.approvalStatus, "pending");
-  assert.equal(book.isApproved({ product: "NORTH", periodKey: "2026-12-20" }), false);
+  assert.equal(await book.isApproved({ product: "NORTH", periodKey: "2026-12-20" }), false);
 
-  const approved = book.approveRegionResult({
+  const approved = await book.approveRegionResult({
     product: "NORTH",
     periodKey: "2026-12-20",
     actorUserId: "root"
   });
   assert.equal(approved.approvalStatus, "approved");
-  assert.equal(book.isApproved({ product: "NORTH", periodKey: "2026-12-20" }), true);
-  assert.throws(
+  assert.equal(await book.isApproved({ product: "NORTH", periodKey: "2026-12-20" }), true);
+  await assert.rejects(
     () =>
       book.enterRegionResult({
         product: "NORTH",

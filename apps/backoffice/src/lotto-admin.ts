@@ -1,21 +1,26 @@
-import { LottoResultBook, type LottoProduct, type LottoResultRecord } from "@casino/shared";
+import {
+  LottoResultBook,
+  type LottoProduct,
+  type LottoResultRecord,
+  type LottoResultStore
+} from "@casino/shared";
 import { withAudit } from "./audit.js";
 import { assertPermission, type AdminPrincipal } from "./rbac.js";
 import type { AdminStore } from "./store.js";
 
 export class LottoAdminService {
-  readonly results: LottoResultBook;
+  readonly results: LottoResultStore;
   readonly #store: AdminStore;
 
-  constructor(store: AdminStore, results: LottoResultBook = new LottoResultBook()) {
+  constructor(store: AdminStore, results: LottoResultStore = new LottoResultBook()) {
     this.#store = store;
     this.results = results;
   }
 
-  list(
+  async list(
     actor: AdminPrincipal,
     filter?: { product?: LottoProduct; periodKey?: string }
-  ): LottoResultRecord[] {
+  ): Promise<LottoResultRecord[]> {
     assertPermission(actor, "lotto.results.read");
     return this.results.list(filter);
   }
@@ -39,12 +44,12 @@ export class LottoAdminService {
         resourceType: "lotto_result",
         resourceId: `${body.product}:${body.periodKey}:${body.station ?? ""}`
       },
-      () =>
-        this.results.get({
+      async () =>
+        (await this.results.get({
           product: body.product as LottoProduct,
           periodKey: body.periodKey,
           station: body.station
-        }) ?? null,
+        })) ?? null,
       () =>
         this.results.enterRegionResult({
           product: body.product,
@@ -55,8 +60,8 @@ export class LottoAdminService {
           actorUserId: actor.userId
         }),
       (result) => result,
-      (beforeValue) => {
-        this.results.restore(
+      async (beforeValue) => {
+        await this.results.restore(
           {
             product: body.product as LottoProduct,
             periodKey: body.periodKey,
@@ -88,12 +93,12 @@ export class LottoAdminService {
         resourceType: "lotto_result",
         resourceId: `${body.product}:${body.periodKey}:${body.station ?? ""}`
       },
-      () =>
-        this.results.get({
+      async () =>
+        (await this.results.get({
           product: body.product as LottoProduct,
           periodKey: body.periodKey,
           station: body.station
-        }) ?? null,
+        })) ?? null,
       () =>
         this.results.enterRegionResult({
           product: body.product,
@@ -105,8 +110,8 @@ export class LottoAdminService {
           actorUserId: actor.userId
         }),
       (result) => result,
-      (beforeValue) => {
-        this.results.restore(
+      async (beforeValue) => {
+        await this.results.restore(
           {
             product: body.product as LottoProduct,
             periodKey: body.periodKey,
@@ -132,12 +137,12 @@ export class LottoAdminService {
         resourceType: "lotto_result",
         resourceId: `${body.product}:${body.periodKey}:${body.station ?? ""}`
       },
-      () =>
-        this.results.get({
+      async () =>
+        (await this.results.get({
           product: body.product as LottoProduct,
           periodKey: body.periodKey,
           station: body.station
-        }) ?? null,
+        })) ?? null,
       () =>
         this.results.approveRegionResult({
           product: body.product,
@@ -146,8 +151,8 @@ export class LottoAdminService {
           actorUserId: actor.userId
         }),
       (result) => result,
-      (beforeValue) => {
-        this.results.restore(
+      async (beforeValue) => {
+        await this.results.restore(
           {
             product: body.product as LottoProduct,
             periodKey: body.periodKey,
