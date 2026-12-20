@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Prototype bàn chơi P0</title>
+  <link rel="icon" href="../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../design/tokens.css">
+  <link rel="stylesheet" href="./shared/table.css">
+  <style>
+    .hub { display: grid; gap: var(--space-4); }
+    .hub__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+    }
+    .hub a.tile {
+      display: block;
+      padding: var(--space-4);
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      color: inherit;
+      text-decoration: none;
+    }
+    .hub a.tile:hover, .hub a.tile:focus-visible {
+      border-color: var(--color-gold);
+      outline: none;
+    }
+    .hub h1 { margin: 0 0 var(--space-2); font-size: var(--text-xl); }
+    .hub p { color: var(--color-text-muted); margin: 0; }
+    .hub .task { color: var(--color-gold); font-weight: var(--weight-bold); font-size: var(--text-sm); }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">P0 · Prototype UI năm bàn chơi</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+  </header>
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app hub">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../design/assets/mascots/mascot-cat.svg" alt="Linh vật Sảnh Xu">
+            <div>
+              <p class="brand__name">Sảnh Xu</p>
+              <p class="brand__meta">Năm bàn P0. Xu ảo, không đổi thành tiền thật.</p>
+            </div>
+          </div>
+        </div>
+        <h1>Chọn bàn để xem bố cục</h1>
+        <p>Mỗi màn hình chạy trên desktop và mobile. Prototype không gọi API và không tính thắng thua.</p>
+        <div class="hub__grid">
+          <a class="tile" href="./baccarat/">
+            <p class="task">BC-T02</p>
+            <h2>Baccarat</h2>
+            <p>Bàn cược Player/Banker, chia bài, 5 bảng cầu thu phóng.</p>
+          </a>
+          <a class="tile" href="./poker/">
+            <p class="task">PK-T02</p>
+            <h2>Poker</h2>
+            <p>Bàn bầu dục, ghế xoay theo góc nhìn, mức cược 1/2 · 2/3 · Pot · All-in.</p>
+          </a>
+          <a class="tile" href="./tien-len/">
+            <p class="task">TL-T02</p>
+            <h2>Tiến Lên</h2>
+            <p>Tay 13 lá dễ chọn, Xếp bài / Đánh / Bỏ lượt, hiệu ứng chặt heo.</p>
+          </a>
+          <a class="tile" href="./ba-cay/">
+            <p class="task">3C-T02</p>
+            <h2>Ba Cây</h2>
+            <p>8 ghế gọn trên mobile, biểu tượng Chương, tổng gà, cược biên.</p>
+          </a>
+          <a class="tile" href="./lo-de/">
+            <p class="task">LD-T02</p>
+            <h2>Lô Đề</h2>
+            <p>Bảng 00–99, chọn nhanh đầu/đuôi/chẵn/lẻ, bảng 27/18 giải.</p>
+          </a>
+        </div>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="./shared/table.js"></script>
+</body>
+</html>

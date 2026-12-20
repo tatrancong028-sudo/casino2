@@ -13,6 +13,8 @@ Các tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
 | SL-T01 | Slot | [slot.md](slot.md) |
 
+UI bàn chơi P0: [`docs/ui/README.md`](../ui/README.md).
+
 Luật chung:
 
 1. Ledger là nơi duy nhất đổi số dư. Worker Lock trước khi nhận cược hoặc buy-in, rồi Refund / Settle / chuyển PvP khi ván đóng.

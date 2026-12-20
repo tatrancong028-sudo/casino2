@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Tiến Lên</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./tien-len.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">TL-T02 · Prototype bàn Tiến Lên</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app tienlen">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Tiến Lên Miền Nam</p>
+              <p class="brand__meta">Bàn TL10 · 4 người · lượt 15s</p>
+            </div>
+          </div>
+          <div class="wallet">800 xu khóa</div>
+        </div>
+
+        <section class="felt tl-table" aria-label="Bàn Tiến Lên">
+          <div class="tl-opponents">
+            <article class="tl-seat" data-seat="left">
+              <p>Lan · 9 lá</p>
+              <div class="tl-backs" data-count="9"></div>
+            </article>
+            <article class="tl-seat" data-seat="top">
+              <p>Huy · 8 lá</p>
+              <div class="tl-backs" data-count="8"></div>
+            </article>
+            <article class="tl-seat" data-seat="right">
+              <p>Minh · 11 lá</p>
+              <div class="tl-backs" data-count="11"></div>
+            </article>
+          </div>
+
+          <div class="tl-trick" aria-live="polite">
+            <p class="tl-trick__label" id="trick-label">Bài đang bàn: heo Cơ</p>
+            <div class="tl-trick__cards" id="trick-cards"></div>
+          </div>
+
+          <div class="chop-fx" id="chop-fx" hidden>
+            <div class="chop-fx__slash"></div>
+            <p>CHẶT HEO</p>
+            <small>Ba đôi thông đè 2 Cơ</small>
+          </div>
+        </section>
+
+        <section class="tl-hand-wrap">
+          <p class="tl-hand__hint">Chạm lá để chọn. Lá đã chọn nâng lên.</p>
+          <div class="tl-hand" id="hand" role="listbox" aria-label="Tay bài 13 lá" aria-multiselectable="true"></div>
+        </section>
+
+        <div class="tl-actions">
+          <button type="button" class="secondary" id="btn-sort">Xếp bài</button>
+          <button type="button" class="primary" id="btn-play">Đánh</button>
+          <button type="button" class="secondary" id="btn-pass">Bỏ lượt</button>
+          <button type="button" class="secondary" id="btn-chop">Xem chặt heo</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./tien-len.js"></script>
+</body>
+</html>
