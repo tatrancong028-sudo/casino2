@@ -66,6 +66,61 @@ describe("auth flows", () => {
     assert.equal(phoneUser.wallet.available, "1000");
   });
 
+  test("registers with email only and grants coins through the ledger", async () => {
+    const email = `${unique("em")}@example.test`;
+    const created = await register(pool, { email, password: "password1" });
+    assert.equal(created.user.email, email);
+    assert.equal(created.user.phone, null);
+    assert.match(created.user.username, /^[a-z0-9_]{3,32}$/);
+    assert.equal(created.wallet.available, "1000");
+
+    const journals = await pool.query(
+      `SELECT j.operation
+       FROM casino.ledger_idempotency i
+       JOIN casino.ledger_journals j
+         ON j.id = i.journal_id AND j.created_at = i.journal_created_at
+       WHERE i.idempotency_key = $1`,
+      [`account:grant:signup:${created.user.id}`]
+    );
+    assert.equal(journals.rowCount, 1);
+    assert.equal(journals.rows[0].operation, "GRANT");
+
+    const loggedIn = await login(pool, { identifier: email, password: "password1" });
+    assert.equal(loggedIn.user.id, created.user.id);
+  });
+
+  test("registers with phone only and grants coins through the ledger", async () => {
+    const phone = `07${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const created = await register(pool, { phone, password: "password1" });
+    assert.equal(created.user.phone, phone);
+    assert.equal(created.user.email, null);
+    assert.match(created.user.username, /^[a-z0-9_]{3,32}$/);
+    assert.equal(created.wallet.available, "1000");
+
+    const journals = await pool.query(
+      `SELECT j.operation
+       FROM casino.ledger_idempotency i
+       JOIN casino.ledger_journals j
+         ON j.id = i.journal_id AND j.created_at = i.journal_created_at
+       WHERE i.idempotency_key = $1`,
+      [`account:grant:signup:${created.user.id}`]
+    );
+    assert.equal(journals.rowCount, 1);
+    assert.equal(journals.rows[0].operation, "GRANT");
+
+    const loggedIn = await login(pool, { identifier: phone, password: "password1" });
+    assert.equal(loggedIn.user.id, created.user.id);
+  });
+
+  test("registers with username only", async () => {
+    const username = unique("uo");
+    const created = await register(pool, { username, password: "password1" });
+    assert.equal(created.user.username, username);
+    assert.equal(created.wallet.available, "1000");
+    const loggedIn = await login(pool, { identifier: username, password: "password1" });
+    assert.equal(loggedIn.user.id, created.user.id);
+  });
+
   test("logs in with username, email, or phone", async () => {
     const username = unique("log");
     const email = `${username}@example.test`;

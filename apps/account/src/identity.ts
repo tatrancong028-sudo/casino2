@@ -45,6 +45,24 @@ export type LoginIdentifier =
   | { kind: "phone"; value: string }
   | { kind: "username"; value: string };
 
+export function usernameCandidateFromEmail(email: string): string {
+  const local = email.split("@")[0] ?? "user";
+  let slug = local.toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+  if (slug.length < 3) slug = `u_${slug || "mail"}`;
+  return slug.slice(0, 24);
+}
+
+export function usernameCandidateFromPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "") || "000";
+  return `p${digits}`.slice(0, 24);
+}
+
+export function withUsernameSuffix(base: string, suffix: string): string {
+  const trimmed = base.slice(0, Math.max(3, 32 - suffix.length));
+  const candidate = `${trimmed}${suffix}`.slice(0, 32);
+  return USERNAME_RE.test(candidate) ? candidate : `u${suffix}`.slice(0, 32);
+}
+
 export function parseLoginIdentifier(raw: string): LoginIdentifier {
   const value = raw.trim();
   if (!value) {
