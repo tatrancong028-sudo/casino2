@@ -21,6 +21,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | SL-T06 | Mô phỏng Monte Carlo 10 triệu lượt kiểm chứng RTP | [docs/games/slot-rtp-report.md](docs/games/slot-rtp-report.md), [apps/game-workers/src/slot/simulate.ts](apps/game-workers/src/slot/simulate.ts) |
 | CORE-T44 | API quản lý người chơi | [docs/player-admin.md](docs/player-admin.md) |
 | LD-T04 | Sinh kết quả quay nhanh và nhập/duyệt KQXS | [docs/lotto-draw.md](docs/lotto-draw.md) |
+| CORE-T48 | Giao diện Backoffice quản lý user | [docs/player-admin-ui.md](docs/player-admin-ui.md) |
 
 ## Môi trường dev
 

@@ -5,6 +5,7 @@ import type { AdminStore } from "./store.js";
 import type { AdminPrincipal } from "./rbac.js";
 import { LottoAdminService } from "./lotto-admin.js";
 import { isLottoProduct, type LottoProduct } from "@casino/shared";
+import { serveAdminUi } from "./ui.js";
 
 export const ADMIN_PATH_PREFIX = "/admin";
 
@@ -80,6 +81,10 @@ export async function handleAdminRequest(
   try {
     if (method === "GET" && url.pathname === "/health") {
       send(res, 200, health("backoffice"));
+      return;
+    }
+
+    if (await serveAdminUi(req, res, url.pathname)) {
       return;
     }
 
@@ -195,14 +200,19 @@ export async function handleAdminRequest(
         await store.searchPlayers(actor, {
           id: url.searchParams.get("id") ?? undefined,
           username: url.searchParams.get("username") ?? undefined,
-          ip: url.searchParams.get("ip") ?? undefined
+          ip: url.searchParams.get("ip") ?? undefined,
+          status: url.searchParams.get("status") ?? undefined,
+          createdFrom: url.searchParams.get("createdFrom") ?? undefined,
+          createdTo: url.searchParams.get("createdTo") ?? undefined,
+          minAvailable: url.searchParams.get("minAvailable") ?? undefined,
+          maxAvailable: url.searchParams.get("maxAvailable") ?? undefined
         })
       );
       return;
     }
 
     const playerMatch = url.pathname.match(
-      /^\/admin\/players\/([^/]+)(?:\/(history|lock|unlock|coins))?$/
+      /^\/admin\/players\/([^/]+)(?:\/(history|ledger|lock|unlock|coins))?$/
     );
     if (playerMatch) {
       const playerId = decodeURIComponent(playerMatch[1] ?? "");
@@ -213,6 +223,10 @@ export async function handleAdminRequest(
       }
       if (method === "GET" && action === "history") {
         send(res, 200, await store.playerHistory(actor, playerId));
+        return;
+      }
+      if (method === "GET" && action === "ledger") {
+        send(res, 200, await store.playerLedger(actor, playerId));
         return;
       }
       if (method === "POST" && action === "lock") {

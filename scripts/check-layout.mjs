@@ -18,6 +18,8 @@ const required = [
   "docs/provably-fair.md",
   "docs/admin-rbac.md",
   "docs/player-admin.md",
+  "docs/player-admin-ui.md",
+  "apps/backoffice/ui/index.html",
   "docs/lotto-periods.md",
   "docs/lotto-draw.md",
   "packages/shared/src/csprng.ts",

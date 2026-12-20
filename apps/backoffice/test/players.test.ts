@@ -59,6 +59,8 @@ test("public player API does not mount player-admin routes", async () => {
       method: "POST"
     });
     assert.equal(coins.status, 404);
+    const ledger = await fetch(`${url}/admin/players/00000000-0000-0000-0000-000000000001/ledger`);
+    assert.equal(ledger.status, 404);
   } finally {
     await close();
   }
@@ -150,6 +152,37 @@ test("admin can search, lock, unlock, read empty history, and adjust xu", async 
     assert.deepEqual(historyBody.rounds, []);
     assert.match(historyBody.note ?? "", /No game rounds/);
 
+    const emptyLedger = await fetch(`${admin.url}/admin/players/${playerId}/ledger`, {
+      headers: adminHeaders(cskhId)
+    });
+    assert.equal(emptyLedger.status, 200);
+    const emptyLedgerBody = (await emptyLedger.json()) as {
+      currency: string;
+      journals: unknown[];
+      note: string | null;
+      wallet: { available: string } | null;
+    };
+    assert.equal(emptyLedgerBody.currency, "xu");
+    assert.deepEqual(emptyLedgerBody.journals, []);
+    assert.match(emptyLedgerBody.note ?? "", /No ledger journals/);
+    assert.equal(emptyLedgerBody.wallet?.available, "0");
+
+    const filteredOut = await fetch(
+      `${admin.url}/admin/players?username=${encodeURIComponent(playerUsername)}&status=locked`,
+      { headers: adminHeaders(cskhId) }
+    );
+    assert.equal(filteredOut.status, 200);
+    const filteredOutBody = (await filteredOut.json()) as { players: unknown[] };
+    assert.equal(filteredOutBody.players.length, 0);
+
+    const filteredIn = await fetch(
+      `${admin.url}/admin/players?username=${encodeURIComponent(playerUsername)}&status=active&minAvailable=0`,
+      { headers: adminHeaders(cskhId) }
+    );
+    assert.equal(filteredIn.status, 200);
+    const filteredInBody = (await filteredIn.json()) as { players: Array<{ id: string }> };
+    assert.equal(filteredInBody.players[0]?.id, playerId);
+
     const locked = await fetch(`${admin.url}/admin/players/${playerId}/lock`, {
       method: "POST",
       headers: adminHeaders(cskhId),
@@ -207,6 +240,22 @@ test("admin can search, lock, unlock, read empty history, and adjust xu", async 
     };
     assert.equal(creditedBody.replayed, false);
     assert.equal(creditedBody.player.wallet.available, "80");
+
+    const filledLedger = await fetch(`${admin.url}/admin/players/${playerId}/ledger`, {
+      headers: adminHeaders(actorId)
+    });
+    assert.equal(filledLedger.status, 200);
+    const filledLedgerBody = (await filledLedger.json()) as {
+      journals: Array<{ journalId: string; operation: string; entries: Array<{ amount: string }> }>;
+      note: string | null;
+    };
+    assert.equal(filledLedgerBody.note, null);
+    assert.equal(filledLedgerBody.journals[0]?.journalId, creditedBody.journalId);
+    assert.equal(filledLedgerBody.journals[0]?.operation, "ADMIN_ADJUST");
+    assert.equal(
+      filledLedgerBody.journals[0]?.entries.some((entry) => entry.amount === "80"),
+      true
+    );
 
     const replay = await fetch(`${admin.url}/admin/players/${playerId}/coins`, {
       method: "POST",
