@@ -19,9 +19,9 @@ apps/
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02
-docs/              HLD, ERD, ledger, UI
+docs/              HLD, ERD, ledger, UI, test plan
 design/            Token và tài nguyên nhận diện
-prototype/         Màn hình tĩnh
+prototype/         Màn hình tĩnh: auth, design system, lobby
 ```
 
 Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose hiện chỉ gồm PostgreSQL và Redis cho môi trường dev.

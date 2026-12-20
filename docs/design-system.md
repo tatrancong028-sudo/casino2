@@ -125,7 +125,7 @@ Token phục vụ các thành phần sau. Task này cung cấp token và mẫu; 
 - Icon linh vật
 - Lớp Big Win
 
-Màn đăng nhập ở CORE-T09 dùng đúng các token này.
+Màn đăng nhập ở CORE-T09 và sảnh ở CORE-T34 dùng đúng các token này.
 
 ## 9. Acceptance
 
