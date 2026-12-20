@@ -3,11 +3,23 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "lint": "eslint src",
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@casino/shared": "0.0.0"
+    "@casino/ledger": "0.0.0",
+    "@casino/shared": "0.0.0",
+    "@node-rs/argon2": "^2.2.2",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
   }
 }
