@@ -39,10 +39,11 @@ Server gửi:
 
 | `event` | `payload` |
 |---|---|
-| `connected` | `{ "connectionId", "userId", "heartbeatTimeoutMs" }` |
+| `connected` | `{ "connectionId", "userId", "heartbeatTimeoutMs", "lobby" }` |
 | `joined` | `{ "roomId" }` |
 | `left` | `{ "roomId" }` |
 | `message` | `{ "target", "userId?", "roomId?", "payload", "publishedAt" }` — fan-out user / bàn / server / sảnh |
+| `lobby.stats` | `{ "online", "connections", "games" }` — số user đang mở socket và số user trong bàn từng game |
 | `error` | `{ "code", "message", "field?" }` |
 
 Sự kiện client không nằm trong danh sách: `UNKNOWN_EVENT`. `join` / `leave` thiếu `roomId` và `tableId`: `INVALID_PAYLOAD`.
@@ -104,3 +105,4 @@ Fan-out một user:
 
 - Reconnect, hydrate state, time-offset: CORE-T23
 - SDK client dùng envelope này: [`docs/ws-sdk.md`](ws-sdk.md)
+- Sảnh frontend đọc `connected.lobby` và `lobby.stats` qua SDK: [`docs/lobby-frontend.md`](lobby-frontend.md)

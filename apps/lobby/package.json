@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint src",
-    "build": "tsc -p tsconfig.json"
+    "lint": "eslint src test",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js"
   },
   "dependencies": {
-    "@casino/shared": "0.0.0"
+    "@casino/shared": "0.0.0",
+    "@casino/ws-sdk": "0.0.0"
   }
 }

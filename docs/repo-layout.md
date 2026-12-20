@@ -12,7 +12,7 @@ apps/
   ws-gateway/      WebSocket, heartbeat
   account/         Đăng ký, đăng nhập, session
   ledger/          Sổ cái xu ảo
-  lobby/           Sảnh và presence
+  lobby/           Sảnh frontend, presence, phục vụ UI CORE-T35
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
@@ -22,7 +22,7 @@ packages/
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện
-prototype/         Màn hình tĩnh
+prototype/         Màn hình tĩnh, gồm sảnh CORE-T34
 ```
 
 Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose gồm PostgreSQL, Redis, và PgBouncer. Chi tiết: [`docs/infra.md`](infra.md).

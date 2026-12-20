@@ -27,6 +27,7 @@ export {
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
   SHUTDOWN_GRACE_MS,
+  type LobbyStats,
   type TrackedConnection,
   type WsGatewayOptions
 } from "./gateway.js";

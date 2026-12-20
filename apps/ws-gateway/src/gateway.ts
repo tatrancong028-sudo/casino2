@@ -4,6 +4,7 @@ import type { Duplex } from "node:stream";
 import { authenticateAccessToken, AuthError } from "@casino/account";
 import {
   CLIENT_EVENTS,
+  GAME_CODES,
   WS_ERROR_CODES,
   WS_EVENTS,
   createEnvelope,
@@ -11,6 +12,7 @@ import {
   isHeartbeatMessage,
   parseEnvelope,
   type DbPool,
+  type GameCode,
   type WsErrorCode,
   type WsErrorPayload
 } from "@casino/shared";
@@ -89,6 +91,23 @@ function isClientEvent(event: string): event is (typeof CLIENT_EVENTS)[number] {
   return (CLIENT_EVENTS as readonly string[]).includes(event);
 }
 
+export type LobbyStats = {
+  online: number;
+  connections: number;
+  games: Record<GameCode, number>;
+};
+
+function gameCodeFromRoom(roomId: string): GameCode | undefined {
+  for (const code of GAME_CODES) {
+    if (roomId === code || roomId.startsWith(`${code}-`)) return code;
+  }
+  return undefined;
+}
+
+function emptyGameCounts(): Record<GameCode, number> {
+  return Object.fromEntries(GAME_CODES.map((code) => [code, 0])) as Record<GameCode, number>;
+}
+
 export function createWsGateway(options: WsGatewayOptions = {}) {
   const pool = options.pool ?? createPool();
   const ownsPool = options.pool === undefined;
@@ -138,6 +157,35 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       lastPongAt,
       rooms
     }));
+  }
+
+  function lobbyStats(): LobbyStats {
+    const games = emptyGameCounts();
+    const usersByGame = new Map<GameCode, Set<string>>();
+    for (const connection of connections.values()) {
+      for (const roomId of connection.roomSet) {
+        const code = gameCodeFromRoom(roomId);
+        if (!code) continue;
+        const users = usersByGame.get(code) ?? new Set<string>();
+        users.add(connection.userId);
+        usersByGame.set(code, users);
+      }
+    }
+    for (const code of GAME_CODES) {
+      games[code] = usersByGame.get(code)?.size ?? 0;
+    }
+    return {
+      online: byUser.size,
+      connections: connections.size,
+      games
+    };
+  }
+
+  function broadcastLobbyStats() {
+    const payload = lobbyStats();
+    for (const connection of connections.values()) {
+      sendEnvelope(connection, WS_EVENTS.LOBBY_STATS, payload);
+    }
   }
 
   function addIndex(map: Map<string, Set<string>>, key: string, connectionId: string) {
@@ -227,6 +275,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     connection.rooms = [...connection.roomSet];
     addIndex(byRoom, roomId, connection.id);
     sendEnvelope(connection, WS_EVENTS.JOINED, { roomId });
+    broadcastLobbyStats();
   }
 
   function leaveRoom(connection: LiveConnection, roomId: string) {
@@ -235,6 +284,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     connection.rooms = [...connection.roomSet];
     removeIndex(byRoom, roomId, connection.id);
     sendEnvelope(connection, WS_EVENTS.LEFT, { roomId });
+    broadcastLobbyStats();
   }
 
   function forget(connection: LiveConnection) {
@@ -246,6 +296,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
     connection.roomSet.clear();
     connection.rooms = [];
+    broadcastLobbyStats();
   }
 
   function drop(connection: LiveConnection, code: number, reason: string) {
@@ -324,8 +375,10 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     sendEnvelope(connection, WS_EVENTS.CONNECTED, {
       connectionId: connection.id,
       userId,
-      heartbeatTimeoutMs
+      heartbeatTimeoutMs,
+      lobby: lobbyStats()
     });
+    broadcastLobbyStats();
   }
 
   async function authenticate(req: IncomingMessage) {
@@ -511,6 +564,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     listen,
     shutdown,
     connectionCount: () => connections.size,
+    lobbyStats,
     connections: snapshot,
     heartbeatTimeoutMs,
     isAccepting: () => accepting,
