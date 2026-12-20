@@ -17,6 +17,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 | CORE-T20 | WebSocket Gateway JWT và heartbeat | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
+| CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md), [packages/shared](packages/shared) |
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | CORE-T28 | Room Manager và matchmaking PvP | [docs/pvp-rooms.md](docs/pvp-rooms.md), [apps/game-workers](apps/game-workers) |
 | 3C-T03 | Bộ máy tính điểm Ba Cây và so bài | [docs/ba-cay-score.md](docs/ba-cay-score.md) |
@@ -28,6 +29,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | BCU-T04 | API/WS đặt nhiều cửa Bầu Cua, Rebet, hạn mức | [docs/bau-cua-bets.md](docs/bau-cua-bets.md), [apps/game-workers](apps/game-workers) |
 | XD-T01 | Đặc tả luật Xóc Đĩa | [docs/games/xoc-dia.md](docs/games/xoc-dia.md) |
 | XD-T03 | FSM Xóc Đĩa SHAKING → BETTING → LOCKING → OPENING, 4 xu CSPRNG | [docs/xoc-dia-fsm.md](docs/xoc-dia-fsm.md), [apps/game-workers](apps/game-workers) |
+| TX-T01 | Đặc tả luật Tài Xỉu | [docs/games/tai-xiu.md](docs/games/tai-xiu.md) |
+| TX-T03 | FSM phiên Tài Xỉu 45s / 5s / 10s, 3 xúc xắc CSPRNG | [docs/tai-xiu-fsm.md](docs/tai-xiu-fsm.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 

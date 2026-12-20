@@ -28,7 +28,7 @@ Một lớp `AbstractSessionFsm` trong [`apps/game-workers`](../apps/game-worker
 - Xóc Đĩa (`xoc-dia`)
 - Bầu Cua (`bau-cua`)
 
-Thời lượng từng pha và FSM riêng Tài Xỉu, Baccarat thuộc TX-T03, BC-T05. Xóc Đĩa kế thừa máy này và thêm `SHAKING`: [`docs/xoc-dia-fsm.md`](xoc-dia-fsm.md). Bầu Cua kế thừa máy này ở [`docs/bau-cua-fsm.md`](bau-cua-fsm.md) (BCU-T03). Đặt cược Bầu Cua: [`docs/bau-cua-bets.md`](bau-cua-bets.md) (BCU-T04). Lô Đề dùng lịch kỳ quay, không dùng FSM này.
+Thời lượng từng pha và FSM riêng Baccarat thuộc BC-T05. Tài Xỉu map Betting 45s / Balance 5s / Reveal 10s lên máy này: [`docs/tai-xiu-fsm.md`](tai-xiu-fsm.md). Xóc Đĩa kế thừa máy này và thêm `SHAKING`: [`docs/xoc-dia-fsm.md`](xoc-dia-fsm.md). Bầu Cua kế thừa máy này ở [`docs/bau-cua-fsm.md`](bau-cua-fsm.md) (BCU-T03). Đặt cược Bầu Cua: [`docs/bau-cua-bets.md`](bau-cua-bets.md) (BCU-T04). Lô Đề dùng lịch kỳ quay, không dùng FSM này.
 
 Slot và game đối kháng không mở máy này.
 
@@ -57,8 +57,8 @@ WS Gateway đã subscribe kênh bàn và gửi tin tới thành viên bàn trên
 
 ## 4. Việc task này chưa làm
 
-- FSM và luật từng game còn lại: TX-T03, BC-T05
+- FSM và luật từng game còn lại: BC-T05
 - Đặt cược, cân cửa, trần cược
-- CSPRNG / Provably Fair lúc REVEALING cho Tài Xỉu và Baccarat
+- CSPRNG / Provably Fair lúc REVEALING cho Baccarat
 - Lock / payout trên Ledger
 - Envelope JSON chuẩn CORE-T22
