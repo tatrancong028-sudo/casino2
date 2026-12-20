@@ -15,7 +15,7 @@ apps/
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
-  game-workers/    Worker phiên, PvP, Slot, Lô Đề
+  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md)
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02
@@ -65,4 +65,4 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
-4. Job `test`, chạy test Auth, Ledger, và WS Gateway trên PostgreSQL 16
+4. Job `test`, chạy test Auth, Ledger, WS Gateway, và FSM phiên trên PostgreSQL 16
