@@ -22,7 +22,12 @@ export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
 
-export { createHouseWorkerSession, games as houseGames, workerName as houseWorkerName } from "./house.js";
+export {
+  createHouseWorkerSession,
+  games as houseGames,
+  workerName as houseWorkerName,
+  type HouseWorkerSession
+} from "./house.js";
 export {
   TABLE_CHANNEL_PREFIX,
   createSessionBroadcaster,
@@ -52,3 +57,41 @@ export {
   type SessionSnapshot,
   type SessionTransition
 } from "./session-fsm.js";
+export {
+  TAI_XIU_DICE_COUNT,
+  TAI_XIU_DIE_MAX,
+  TAI_XIU_DIE_MIN,
+  classifyTaiXiu,
+  commitTaiXiuRoll,
+  csprngTaiXiuEntropy,
+  isTaiXiuBao,
+  isTaiXiuDie,
+  rollTaiXiuDice,
+  taiXiuOutcomeHash,
+  taiXiuSum,
+  verifyTaiXiuFair,
+  type TaiXiuDice,
+  type TaiXiuEntropy,
+  type TaiXiuFairVerifyInput,
+  type TaiXiuResult,
+  type TaiXiuRoll
+} from "./tai-xiu-dice.js";
+export {
+  DEFAULT_TAI_XIU_DURATIONS,
+  TAI_XIU_BALANCING_MS,
+  TAI_XIU_BETTING_MS,
+  TAI_XIU_PHASES,
+  TAI_XIU_PHASE_MS,
+  TAI_XIU_REVEAL_MS,
+  TAI_XIU_ROUND_MS,
+  TaiXiuSessionFsm,
+  createTaiXiuSessionFsm,
+  resolveTaiXiuDurations,
+  taiXiuPhaseOf,
+  type TaiXiuDurations,
+  type TaiXiuPhase,
+  type TaiXiuPublicFair,
+  type TaiXiuReveal,
+  type TaiXiuSessionOptions,
+  type TaiXiuSnapshot
+} from "./tai-xiu-fsm.js";
