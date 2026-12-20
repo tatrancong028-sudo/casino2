@@ -11,7 +11,9 @@ Không có OAuth (CORE-T53) và không có 2FA (CORE-T54).
 
 ## 2. Định danh
 
-Đăng ký cần `username`, mật khẩu, và email hoặc SĐT.
+Đăng ký nhận mật khẩu và **một** trong các định danh: `username`, `email`, hoặc `phone`. Có thể gửi thêm định danh khác nếu muốn.
+
+Schema bắt buộc `users.username`. Khi đăng ký chỉ bằng email hoặc chỉ bằng SĐT, Account sinh username duy nhất từ định danh đó. Người chơi vẫn đăng nhập được bằng email hoặc SĐT đã đăng ký.
 
 Đăng nhập nhận `identifier` là username, email, hoặc SĐT.
 

@@ -30,7 +30,7 @@ export function createApiServer(pool: DbPool = createPool()) {
       if (req.method === "POST" && url === "/auth/register") {
         const body = await readJson(req);
         const result = await register(pool, {
-          username: String(body.username ?? ""),
+          username: body.username ? String(body.username) : undefined,
           email: body.email ? String(body.email) : undefined,
           phone: body.phone ? String(body.phone) : undefined,
           password: String(body.password ?? ""),

@@ -14,7 +14,10 @@ import {
   normalizeEmail,
   normalizePhone,
   normalizeUsername,
-  parseLoginIdentifier
+  parseLoginIdentifier,
+  usernameCandidateFromEmail,
+  usernameCandidateFromPhone,
+  withUsernameSuffix
 } from "./identity.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import {
@@ -42,7 +45,7 @@ export type AuthTokens = {
 };
 
 export type RegisterInput = {
-  username: string;
+  username?: string;
   email?: string;
   phone?: string;
   password: string;
@@ -138,20 +141,45 @@ async function writeLoginHistory(
   );
 }
 
-export async function register(pool: DbPool, input: RegisterInput): Promise<AuthTokens> {
-  const username = normalizeUsername(input.username ?? "");
-  const password = input.password ?? "";
-  const email = input.email ? normalizeEmail(input.email) : null;
-  const phone = input.phone ? normalizePhone(input.phone) : null;
-
-  assertUsername(username);
-  assertPassword(password);
-  if (!email && !phone) {
-    throw new AuthError("EMAIL_OR_PHONE_REQUIRED", "Email or phone is required");
+async function allocateUsername(
+  pool: DbPool,
+  preferred: string | null,
+  email: string | null,
+  phone: string | null
+): Promise<string> {
+  if (preferred) {
+    assertUsername(preferred);
+    return preferred;
   }
+
+  const base = email
+    ? usernameCandidateFromEmail(email)
+    : usernameCandidateFromPhone(phone ?? "");
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const suffix = attempt === 0 ? "" : `_${Math.random().toString(36).slice(2, 8)}`;
+    const candidate = suffix ? withUsernameSuffix(base, suffix) : withUsernameSuffix(base, "");
+    assertUsername(candidate);
+    const taken = await pool.query(`SELECT 1 FROM casino.users WHERE username = $1`, [candidate]);
+    if (taken.rowCount === 0) return candidate;
+  }
+  throw new AuthError("USERNAME_ALLOCATION_FAILED", "Could not allocate a unique username", 500);
+}
+
+export async function register(pool: DbPool, input: RegisterInput): Promise<AuthTokens> {
+  const password = input.password ?? "";
+  const usernameInput = input.username?.trim() ? normalizeUsername(input.username) : null;
+  const email = input.email?.trim() ? normalizeEmail(input.email) : null;
+  const phone = input.phone?.trim() ? normalizePhone(input.phone) : null;
+
+  assertPassword(password);
+  if (!usernameInput && !email && !phone) {
+    throw new AuthError("IDENTIFIER_REQUIRED", "Username, email, or phone is required");
+  }
+  if (usernameInput) assertUsername(usernameInput);
   if (email) assertEmail(email);
   if (phone) assertPhone(phone);
 
+  const username = await allocateUsername(pool, usernameInput, email, phone);
   const passwordHash = await hashPassword(password);
 
   let user: PublicUser;

@@ -72,4 +72,18 @@ describe("auth http api", () => {
     assert.equal(loggedOut.status, 200);
     assert.equal(loggedOut.body.revoked, true);
   });
+
+  test("registers with email only or phone only", async () => {
+    const email = `http${randomUUID().replace(/-/g, "").slice(0, 10)}@example.test`;
+    const byEmail = await post("/auth/register", { email, password: "password1" });
+    assert.equal(byEmail.status, 201);
+    assert.equal(byEmail.body.wallet.available, "1000");
+    assert.equal(byEmail.body.user.email, email);
+
+    const phone = `06${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const byPhone = await post("/auth/register", { phone, password: "password1" });
+    assert.equal(byPhone.status, 201);
+    assert.equal(byPhone.body.wallet.available, "1000");
+    assert.equal(byPhone.body.user.phone, phone);
+  });
 });
