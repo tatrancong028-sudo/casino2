@@ -242,10 +242,21 @@ Retry mạng an toàn. Worker gửi lại cùng key và cùng payload.
 
 Lệch thì cảnh báo. Không tự sửa số dư ngoài một journal điều chỉnh có audit.
 
-## 9. Việc đặc tả này chưa làm
+## 9. Engine CORE-T14
 
-- Code Ledger Engine: CORE-T14.
+Code nằm ở [`apps/ledger`](../apps/ledger). Lệnh `GRANT`, `LOCK`, `REFUND`/`UNLOCK`, `SETTLE_LOSS`, `SETTLE_WIN` chạy trong transaction PostgreSQL:
+
+1. Bắt buộc `idempotency_key`.
+2. `pg_advisory_xact_lock` theo key, rồi `SELECT ... FOR UPDATE` trên `ledger_accounts` (thứ tự `id`) và `wallets`.
+3. Ghi journal, entries, ảnh chụp wallet, và `ledger_idempotency` cùng một commit.
+4. Available và Locked không âm. Thiếu số dư thì từ chối cả journal.
+
+Replay cùng key và cùng payload trả journal cũ. Cùng key khác payload bị từ chối.
+
+## 10. Việc đặc tả này chưa làm
+
 - Batch settlement: CORE-T15.
 - Job đối soát: CORE-T16.
 - Công thức phí và tỷ lệ từng game: task BA của từng game.
 - UI ví: CORE-T18.
+- FEE, JACKPOT, PVP_TRANSFER, ADMIN_ADJUST trên engine.

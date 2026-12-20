@@ -55,3 +55,48 @@ jobs:
         env:
           PGPASSWORD: casino
         run: psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: casino
+          POSTGRES_PASSWORD: casino
+          POSTGRES_DB: casino
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U casino -d casino"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://casino:casino@localhost:5432/casino
+      DIRECT_DATABASE_URL: postgres://casino:casino@localhost:5432/casino
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-change-me-use-32-chars-min
+      NEW_USER_GRANT_XU: "1000"
+      PGPASSWORD: casino
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Apply core schema
+        run: psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
+      - name: Auth and ledger tests
+        run: npm test

@@ -24,7 +24,7 @@ design/            Token và tài nguyên nhận diện
 prototype/         Màn hình tĩnh
 ```
 
-Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose hiện chỉ gồm PostgreSQL và Redis cho môi trường dev.
+Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose gồm PostgreSQL, Redis, và PgBouncer. Chi tiết: [`docs/infra.md`](infra.md).
 
 ## 2. Git
 
@@ -37,12 +37,13 @@ Message Queue chưa cài trong task này. CORE-T05 thêm broker. Compose hiện 
 
 ```bash
 cp .env.example .env
-docker compose up -d postgres redis
+docker compose up -d postgres redis pgbouncer
 npm run db:schema
 ```
 
 - PostgreSQL 16, cổng `5432`, database `casino`.
-- Redis 7, cổng `6379`, bật AOF.
+- PgBouncer, cổng `6432`, `pool_mode=session`.
+- Redis 7, cổng `6379`, AOF + RDB, Pub/Sub.
 - Schema mount tại `/schema` trong container Postgres.
 
 ## 4. Lint và build
@@ -64,3 +65,4 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
+4. Job `test`, chạy test Auth và Ledger trên PostgreSQL 16

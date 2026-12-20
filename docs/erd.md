@@ -188,7 +188,7 @@ Cân bằng Nợ = Có và số dư không âm sau mỗi journal được Ledger
 Môi trường local:
 
 ```bash
-docker compose up -d postgres redis
+docker compose up -d postgres redis pgbouncer
 docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql
 ```
 

@@ -33,3 +33,13 @@ export type HealthStatus = {
 export function health(service: string): HealthStatus {
   return { status: "ok", service };
 }
+
+export {
+  asBigInt,
+  assertPositiveInteger,
+  createPool,
+  requireEnv,
+  withTransaction,
+  type DbClient,
+  type DbPool
+} from "./db.js";
