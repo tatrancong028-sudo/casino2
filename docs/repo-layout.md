@@ -15,7 +15,7 @@ apps/
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
-  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Room Manager: [`docs/pvp-rooms.md`](pvp-rooms.md). Bầu Cua: [`docs/bau-cua-fsm.md`](bau-cua-fsm.md), cược: [`docs/bau-cua-bets.md`](bau-cua-bets.md). Xóc Đĩa: [`docs/xoc-dia-fsm.md`](xoc-dia-fsm.md)
+  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Room Manager: [`docs/pvp-rooms.md`](pvp-rooms.md). Bầu Cua: [`docs/bau-cua-fsm.md`](bau-cua-fsm.md), cược: [`docs/bau-cua-bets.md`](bau-cua-bets.md). Xóc Đĩa: [`docs/xoc-dia-fsm.md`](xoc-dia-fsm.md), đặt cược [`docs/xoc-dia-betting.md`](xoc-dia-betting.md)
 packages/
   shared/          Kiểu dùng chung, bộ bài, điểm Ba Cây, health helper
 db/schema/         SQL lõi CORE-T02
