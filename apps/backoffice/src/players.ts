@@ -48,10 +48,68 @@ export type CoinAdjustInput = {
   currency?: string;
 };
 
+export type PlayerSearchQuery = {
+  id?: string;
+  username?: string;
+  ip?: string;
+  status?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minAvailable?: string;
+  maxAvailable?: string;
+};
+
+export type LedgerEntryView = {
+  id: string;
+  accountId: string;
+  accountType: string;
+  ownerUserId: string | null;
+  side: string;
+  amount: string;
+};
+
+export type LedgerJournalView = {
+  journalId: string;
+  createdAt: string;
+  operation: string;
+  businessRef: string;
+  actor: string;
+  entries: LedgerEntryView[];
+};
+
+export type PlayerLedgerResult = {
+  playerId: string;
+  currency: "xu";
+  wallet: { available: string; locked: string } | null;
+  journals: LedgerJournalView[];
+  note: string | null;
+};
+
+const USER_STATUSES = new Set(["active", "locked", "banned"]);
+
 function httpError(message: string, statusCode: number): Error & { statusCode: number } {
   const error = new Error(message) as Error & { statusCode: number };
   error.statusCode = statusCode;
   return error;
+}
+
+function parseOptionalInstant(value: string | undefined, field: string): string | null {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return null;
+  const parsed = Date.parse(trimmed);
+  if (Number.isNaN(parsed)) {
+    throw httpError(`${field} must be an ISO date or timestamp`, 400);
+  }
+  return new Date(parsed).toISOString();
+}
+
+function parseOptionalXu(value: string | undefined, field: string): string | null {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return null;
+  if (!/^[0-9]+$/.test(trimmed)) {
+    throw httpError(`${field} must be a non-negative integer xu amount`, 400);
+  }
+  return trimmed;
 }
 
 function mapLedgerError(error: unknown): never {
@@ -92,7 +150,7 @@ export class PgPlayerDirectory {
 
   async search(
     actor: AdminPrincipal,
-    query: { id?: string; username?: string; ip?: string }
+    query: PlayerSearchQuery
   ): Promise<{ players: PlayerRecord[] }> {
     assertPermission(actor, "player.read");
     const id = query.id?.trim() ?? "";
@@ -127,6 +185,34 @@ export class PgPlayerDirectory {
            WHERE h.user_id = u.id AND h.ip = $${params.length}::inet
         )
       )`);
+    }
+    const status = query.status?.trim() ?? "";
+    if (status) {
+      if (!USER_STATUSES.has(status)) {
+        throw httpError("status must be active, locked, or banned", 400);
+      }
+      params.push(status);
+      clauses.push(`u.status = $${params.length}::casino.user_status`);
+    }
+    const createdFrom = parseOptionalInstant(query.createdFrom, "createdFrom");
+    if (createdFrom) {
+      params.push(createdFrom);
+      clauses.push(`u.created_at >= $${params.length}::timestamptz`);
+    }
+    const createdTo = parseOptionalInstant(query.createdTo, "createdTo");
+    if (createdTo) {
+      params.push(createdTo);
+      clauses.push(`u.created_at <= $${params.length}::timestamptz`);
+    }
+    const minAvailable = parseOptionalXu(query.minAvailable, "minAvailable");
+    if (minAvailable !== null) {
+      params.push(minAvailable);
+      clauses.push(`COALESCE(w.available_balance, 0) >= $${params.length}::bigint`);
+    }
+    const maxAvailable = parseOptionalXu(query.maxAvailable, "maxAvailable");
+    if (maxAvailable !== null) {
+      params.push(maxAvailable);
+      clauses.push(`COALESCE(w.available_balance, 0) <= $${params.length}::bigint`);
     }
 
     try {
@@ -214,6 +300,74 @@ export class PgPlayerDirectory {
       note:
         rounds.length === 0
           ? "No game rounds are recorded for this player. game_hands and hand_history exist; engines have not written rounds on this branch."
+          : null
+    };
+  }
+
+  async ledger(actor: AdminPrincipal, playerId: string): Promise<PlayerLedgerResult> {
+    assertPermission(actor, "player.read");
+    const player = await this.#toRecord(await this.#loadUser(playerId));
+    const journals = await this.#pool.query<{
+      id: string;
+      created_at: Date;
+      operation: string;
+      business_ref: string;
+      actor: string;
+    }>(
+      `SELECT DISTINCT j.id, j.created_at, j.operation::text, j.business_ref, j.actor
+         FROM casino.ledger_journals j
+         JOIN casino.ledger_entries e
+           ON e.journal_id = j.id AND e.created_at = j.created_at
+         JOIN casino.ledger_accounts a
+           ON a.id = e.account_id
+        WHERE a.owner_user_id = $1
+        ORDER BY j.created_at DESC, j.id DESC
+        LIMIT 100`,
+      [playerId]
+    );
+
+    const views: LedgerJournalView[] = [];
+    for (const journal of journals.rows) {
+      const entries = await this.#pool.query<{
+        id: string;
+        account_id: string;
+        account_type: string;
+        owner_user_id: string | null;
+        side: string;
+        amount: string;
+      }>(
+        `SELECT e.id, e.account_id, a.account_type::text, a.owner_user_id, e.side::text, e.amount::text
+           FROM casino.ledger_entries e
+           JOIN casino.ledger_accounts a ON a.id = e.account_id
+          WHERE e.journal_id = $1
+          ORDER BY e.side ASC, a.account_type ASC, e.id ASC`,
+        [journal.id]
+      );
+      views.push({
+        journalId: journal.id,
+        createdAt: journal.created_at.toISOString(),
+        operation: journal.operation,
+        businessRef: journal.business_ref,
+        actor: journal.actor,
+        entries: entries.rows.map((row) => ({
+          id: row.id,
+          accountId: row.account_id,
+          accountType: row.account_type,
+          ownerUserId: row.owner_user_id,
+          side: row.side,
+          amount: row.amount
+        }))
+      });
+    }
+
+    return {
+      playerId,
+      currency: "xu",
+      wallet: player.wallet,
+      journals: views,
+      note:
+        views.length === 0
+          ? "No ledger journals are recorded for this player. Wallet balances are shown from the real ledger tables."
           : null
     };
   }

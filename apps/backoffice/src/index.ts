@@ -12,3 +12,4 @@ export { AdminStore } from "./store.js";
 export { assertInternalBindHost, adminBindFromEnv } from "./bind.js";
 export { createAdminServer, listenAdminServer, ADMIN_PATH_PREFIX } from "./admin-api.js";
 export { PgPlayerDirectory } from "./players.js";
+export { serveAdminUi, isUiPath } from "./ui.js";

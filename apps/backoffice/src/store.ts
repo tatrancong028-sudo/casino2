@@ -1,7 +1,7 @@
 import pg from "pg";
 import { AuditLog, withAudit, type AuditSink } from "./audit.js";
 import { PgAuditLog } from "./audit-pg.js";
-import { PgPlayerDirectory, type CoinAdjustInput } from "./players.js";
+import { PgPlayerDirectory, type CoinAdjustInput, type PlayerSearchQuery } from "./players.js";
 import {
   assertPermission,
   isAdminRole,
@@ -18,11 +18,17 @@ export class AdminStore {
   readonly audit: AuditSink;
   readonly players: PgPlayerDirectory | null;
   readonly #roles = new Map<string, AdminRole>();
+  readonly #pool: pg.Pool | null;
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
 
-  constructor(audit: AuditSink = new AuditLog(), players: PgPlayerDirectory | null = null) {
+  constructor(
+    audit: AuditSink = new AuditLog(),
+    players: PgPlayerDirectory | null = null,
+    pool: pg.Pool | null = null
+  ) {
     this.audit = audit;
     this.players = players;
+    this.#pool = pool;
   }
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
@@ -32,7 +38,7 @@ export class AdminStore {
     }
     const pool = new pg.Pool({ connectionString });
     const audit = new PgAuditLog(pool);
-    return new AdminStore(audit, new PgPlayerDirectory(pool, audit));
+    return new AdminStore(audit, new PgPlayerDirectory(pool, audit), pool);
   }
 
   requirePlayers(): PgPlayerDirectory {
@@ -44,10 +50,7 @@ export class AdminStore {
     return this.players;
   }
 
-  searchPlayers(
-    actor: AdminPrincipal,
-    query: { id?: string; username?: string; ip?: string }
-  ) {
+  searchPlayers(actor: AdminPrincipal, query: PlayerSearchQuery) {
     return this.requirePlayers().search(actor, query);
   }
 
@@ -57,6 +60,10 @@ export class AdminStore {
 
   playerHistory(actor: AdminPrincipal, playerId: string) {
     return this.requirePlayers().history(actor, playerId);
+  }
+
+  playerLedger(actor: AdminPrincipal, playerId: string) {
+    return this.requirePlayers().ledger(actor, playerId);
   }
 
   lockPlayer(actor: AdminPrincipal, playerId: string, reason: string) {
@@ -79,6 +86,28 @@ export class AdminStore {
     const role = this.#roles.get(userId);
     if (!role) return undefined;
     return { userId, role };
+  }
+
+  async lookupRole(userId: string): Promise<AdminPrincipal | undefined> {
+    const cached = this.principal(userId);
+    if (cached) return cached;
+    if (!this.#pool) return undefined;
+    try {
+      const result = await this.#pool.query<{ user_id: string; role: string }>(
+        `SELECT user_id, role::text AS role
+           FROM casino.admin_roles
+          WHERE user_id = $1`,
+        [userId]
+      );
+      const row = result.rows[0];
+      if (!row || !isAdminRole(row.role)) return undefined;
+      this.seedRole(row.user_id, row.role);
+      return { userId: row.user_id, role: row.role };
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+      if (code === "22P02") return undefined;
+      throw error;
+    }
   }
 
   listRoles(): Array<{ userId: string; role: AdminRole }> {

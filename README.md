@@ -17,6 +17,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 | CORE-T44 | API quản lý người chơi | [docs/player-admin.md](docs/player-admin.md) |
+| CORE-T48 | Giao diện Backoffice quản lý user | [docs/player-admin-ui.md](docs/player-admin-ui.md) |
 
 ## Môi trường dev
 
