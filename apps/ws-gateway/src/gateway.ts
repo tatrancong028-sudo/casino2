@@ -32,6 +32,7 @@ export type TrackedConnection = {
 export type WsGatewayOptions = {
   pool?: DbPool;
   redisUrl?: string;
+  gameWorkersUrl?: string;
   heartbeatTimeoutMs?: number;
   heartbeatIntervalMs?: number;
   shutdownGraceMs?: number;
@@ -40,7 +41,12 @@ export type WsGatewayOptions = {
 type LiveConnection = TrackedConnection & {
   socket: WebSocket;
   roomSet: Set<string>;
+  accessToken: string;
 };
+
+function gameWorkersUrl(override?: string): string {
+  return override ?? process.env.GAME_WORKERS_URL ?? "http://127.0.0.1:3003";
+}
 
 function envMs(name: string, fallback: number): number {
   const raw = process.env[name];
@@ -187,6 +193,46 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     return busStarting;
   }
 
+  async function placeTaiXiuBet(
+    connection: LiveConnection,
+    parsed: { tableId?: unknown; roomId?: unknown; side?: unknown; amount?: unknown; idempotencyKey?: unknown }
+  ) {
+    const tableId = roomIdFromMessage(parsed);
+    if (!tableId) {
+      sendJson(connection, { type: "tai-xiu.bet.error", error: "TABLE_REQUIRED" });
+      return;
+    }
+    try {
+      const response = await fetch(
+        `${gameWorkersUrl(options.gameWorkersUrl)}/games/tai-xiu/tables/${encodeURIComponent(tableId)}/bets`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${connection.accessToken}`,
+            "content-type": "application/json"
+          },
+          body: JSON.stringify({
+            side: parsed.side,
+            amount: parsed.amount,
+            idempotencyKey: parsed.idempotencyKey
+          })
+        }
+      );
+      const body = (await response.json()) as Record<string, unknown>;
+      sendJson(connection, {
+        type: response.ok ? "tai-xiu.bet.ok" : "tai-xiu.bet.error",
+        status: response.status,
+        ...body
+      });
+    } catch (error) {
+      sendJson(connection, {
+        type: "tai-xiu.bet.error",
+        error: "WORKER_UNAVAILABLE",
+        message: error instanceof Error ? error.message : "error"
+      });
+    }
+  }
+
   function joinRoom(connection: LiveConnection, roomId: string) {
     if (connection.roomSet.has(roomId)) return;
     connection.roomSet.add(roomId);
@@ -224,7 +270,7 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
   }
 
-  function attach(socket: WebSocket, userId: string, sessionId: string) {
+  function attach(socket: WebSocket, userId: string, sessionId: string, accessToken: string) {
     const now = Date.now();
     const connection: LiveConnection = {
       id: randomUUID(),
@@ -234,7 +280,8 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
       lastPongAt: now,
       rooms: [],
       roomSet: new Set<string>(),
-      socket
+      socket,
+      accessToken
     };
     connections.set(connection.id, connection);
     addIndex(byUser, userId, connection.id);
@@ -248,6 +295,9 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
           type?: string;
           roomId?: unknown;
           tableId?: unknown;
+          side?: unknown;
+          amount?: unknown;
+          idempotencyKey?: unknown;
         };
         if (parsed.type === "pong") connection.lastPongAt = Date.now();
         if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
@@ -260,6 +310,9 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
         if (parsed.type === "leave") {
           const roomId = roomIdFromMessage(parsed);
           if (roomId) leaveRoom(connection, roomId);
+        }
+        if (parsed.type === "tai-xiu.bet") {
+          void placeTaiXiuBet(connection, parsed);
         }
       } catch {
         // Ignore non-JSON application frames. Envelope protocol is CORE-T22.
@@ -298,8 +351,9 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
           rejectUpgrade(socket, 503, "SHUTTING_DOWN", "WebSocket gateway is shutting down");
           return;
         }
+        const accessToken = extractAccessToken(req) ?? "";
         wss.handleUpgrade(req, socket, head, (ws) => {
-          attach(ws, claims.sub, claims.sid);
+          attach(ws, claims.sub, claims.sid, accessToken);
         });
       } catch (error) {
         if (error instanceof AuthError) {

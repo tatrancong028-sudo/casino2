@@ -58,6 +58,6 @@ WS Gateway đã subscribe kênh bàn và gửi tin tới thành viên bàn trên
 ## 4. Việc task này chưa làm
 
 - FSM và luật từng game còn lại: BC-T05, XD-T03, BCU-T03
-- Đặt cược, cân cửa, trần cược
-- Lock / payout trên Ledger
+- Đặt cược Tài Xỉu và cân cửa FIFO: [`docs/tai-xiu-bets.md`](tai-xiu-bets.md)
+- Payout trên Ledger
 - Envelope JSON chuẩn CORE-T22
