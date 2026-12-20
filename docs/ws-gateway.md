@@ -74,3 +74,4 @@ Bản tin ứng dụng dùng envelope `{ event, payload, seq_id, server_time }`.
 
 - Reconnect, hydrate state, time-offset: CORE-T23
 - SDK client: [`docs/ws-sdk.md`](ws-sdk.md)
+- Số người online trên sảnh: envelope `lobby.stats` và `connected.lobby`

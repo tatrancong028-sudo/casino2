@@ -21,7 +21,8 @@ export const WS_EVENTS = {
   LEAVE: "leave",
   LEFT: "left",
   MESSAGE: "message",
-  ERROR: "error"
+  ERROR: "error",
+  LOBBY_STATS: "lobby.stats"
 } as const;
 
 export type WsEvent = (typeof WS_EVENTS)[keyof typeof WS_EVENTS];

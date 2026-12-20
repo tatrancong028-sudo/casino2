@@ -19,6 +19,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T22 | Envelope JSON và mã lỗi dùng chung | [docs/ws-protocol.md](docs/ws-protocol.md), [packages/shared](packages/shared) |
 | CORE-T24 | SDK WebSocket dùng chung cho 9 game | [docs/ws-sdk.md](docs/ws-sdk.md), [packages/ws-sdk](packages/ws-sdk) |
+| CORE-T34 | UI/UX sảnh 9 game | [docs/ui-lobby.md](docs/ui-lobby.md), [prototype/lobby/index.html](prototype/lobby/index.html) |
+| CORE-T35 | Frontend sảnh responsive | [docs/lobby-frontend.md](docs/lobby-frontend.md), [apps/lobby](apps/lobby) |
 
 ## Môi trường dev
 
@@ -44,5 +46,17 @@ python3 -m http.server 8080
 
 - Đăng nhập: http://localhost:8080/prototype/auth/
 - Design system: http://localhost:8080/prototype/design-system/
+- Sảnh prototype CORE-T34: http://localhost:8080/prototype/lobby/
+
+Frontend sảnh CORE-T35:
+
+```bash
+npm run build
+npm run start:api
+npm run start:ws
+npm run start:lobby
+```
+
+Mở http://localhost:4174. Đăng nhập để SDK nhận số người online từ WS Gateway.
 
 Prototype đăng nhập không gọi API. Mật khẩu `otp` mở bước OTP. OTP đúng là `123456`. Mật khẩu `sai` hiện lỗi đăng nhập.

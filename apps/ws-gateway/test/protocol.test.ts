@@ -241,11 +241,10 @@ describe("ws protocol envelope", () => {
       const roomId = unique("table");
       client.socket.send(JSON.stringify(createEnvelope(WS_EVENTS.JOIN, { roomId }, 1)));
       const joined = await client.box.waitFor((message) => message.event === WS_EVENTS.JOINED);
-      assert.equal(joined.seq_id, 2);
+      assert.ok(Number(joined.seq_id) > Number(client.connected.seq_id));
 
       client.socket.send(JSON.stringify(createEnvelope(WS_EVENTS.LEAVE, { roomId }, 2)));
       const left = await client.box.waitFor((message) => message.event === WS_EVENTS.LEFT);
-      assert.equal(left.seq_id, 3);
       assert.ok(Number(left.seq_id) > Number(joined.seq_id));
       assert.ok(Number(joined.seq_id) > Number(client.connected.seq_id));
 
@@ -253,7 +252,7 @@ describe("ws protocol envelope", () => {
       await gateway.publishUser(client.session.user.id, published);
       const delivered = await client.box.waitFor((message) => message.event === WS_EVENTS.MESSAGE);
       assertEnvelope(delivered, WS_EVENTS.MESSAGE);
-      assert.equal(delivered.seq_id, 4);
+      assert.ok(Number(delivered.seq_id) > Number(left.seq_id));
 
       client.socket.close();
       await waitForClose(client.socket);

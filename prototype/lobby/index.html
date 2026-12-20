@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Sảnh chính</title>
+  <link rel="icon" href="../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../design/tokens.css">
+  <link rel="stylesheet" href="./lobby.css">
+</head>
+<body>
+  <a class="skip" href="#lobby-main">Bỏ qua điều hướng</a>
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <img src="../../design/assets/mascots/mascot-cat.svg" alt="" width="40" height="40">
+      <div>
+        <p class="topbar__name">Sảnh Xu</p>
+        <p class="topbar__tag">Game giải trí bằng xu ảo</p>
+      </div>
+    </div>
+    <p class="topbar__online"><span id="online-count">2.418</span> đang online</p>
+    <div class="wallet" aria-label="Số dư xu">
+      <span class="wallet__label">Khả dụng</span>
+      <strong class="wallet__value" id="wallet-available">12.500</strong>
+      <span class="wallet__unit">xu</span>
+    </div>
+  </header>
+
+  <section class="jackpot" aria-live="polite" aria-label="Jackpot realtime">
+    <div class="jackpot__head">
+      <p class="jackpot__kicker">Jackpot</p>
+      <p class="jackpot__hint">Thanh hũ chạy realtime trên sảnh</p>
+    </div>
+    <div class="jackpot__track">
+      <article class="jackpot__item" data-pool="tai-xiu">
+        <span>Tài Xỉu</span>
+        <strong class="mono" id="jp-tai-xiu">1.248.600</strong>
+      </article>
+      <article class="jackpot__item" data-pool="slot">
+        <span>Slot</span>
+        <strong class="mono" id="jp-slot">3.812.450</strong>
+      </article>
+      <article class="jackpot__item" data-pool="xoc-dia">
+        <span>Xóc Đĩa</span>
+        <strong class="mono" id="jp-xoc-dia">864.220</strong>
+      </article>
+      <article class="jackpot__item" data-pool="bau-cua">
+        <span>Bầu Cua</span>
+        <strong class="mono" id="jp-bau-cua">512.080</strong>
+      </article>
+      <article class="jackpot__item" data-pool="baccarat">
+        <span>Baccarat</span>
+        <strong class="mono" id="jp-baccarat">1.090.340</strong>
+      </article>
+    </div>
+  </section>
+
+  <nav class="groups" aria-label="Nhóm game">
+    <button type="button" class="group-chip is-active" data-group="all">Tất cả</button>
+    <button type="button" class="group-chip" data-group="bai">Game Bài</button>
+    <button type="button" class="group-chip" data-group="mini">Mini/Phiên</button>
+    <button type="button" class="group-chip" data-group="slot">Slot</button>
+    <button type="button" class="group-chip" data-group="lode">Lô Đề</button>
+  </nav>
+
+  <main id="lobby-main">
+    <section class="group" data-group="bai" id="group-bai">
+      <header class="group__head">
+        <h1>Game Bài</h1>
+        <p>Baccarat, Poker, Tiến Lên, Ba Cây</p>
+      </header>
+      <div class="grid" id="grid-bai"></div>
+    </section>
+
+    <section class="group" data-group="mini" id="group-mini">
+      <header class="group__head">
+        <h1>Mini/Phiên</h1>
+        <p>Tài Xỉu, Xóc Đĩa, Bầu Cua</p>
+      </header>
+      <div class="grid" id="grid-mini"></div>
+    </section>
+
+    <section class="group" data-group="slot" id="group-slot">
+      <header class="group__head">
+        <h1>Slot</h1>
+        <p>Máy quay độc lập, mức cược theo vòng</p>
+      </header>
+      <div class="grid" id="grid-slot"></div>
+    </section>
+
+    <section class="group" data-group="lode" id="group-lode">
+      <header class="group__head">
+        <h1>Lô Đề</h1>
+        <p>Kỳ quay giải trí, mức điểm theo vé</p>
+      </header>
+      <div class="grid" id="grid-lode"></div>
+    </section>
+  </main>
+
+  <dialog class="tables" id="tables-dialog" aria-labelledby="tables-title">
+    <form method="dialog" class="tables__panel">
+      <header class="tables__head">
+        <h2 id="tables-title">Mức bàn</h2>
+        <button class="ghost" value="close" aria-label="Đóng">Đóng</button>
+      </header>
+      <p class="tables__lead" id="tables-lead"></p>
+      <ul class="tables__list" id="tables-list"></ul>
+      <p class="legal">Xu ảo trong game. Không đổi thành tiền thật.</p>
+    </form>
+  </dialog>
+
+  <p class="legal footer-legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+  <script src="./lobby.js"></script>
+</body>
+</html>
