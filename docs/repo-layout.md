@@ -15,7 +15,7 @@ apps/
   lobby/           Sảnh và presence
   event/           Nhiệm vụ, VIP, consumer sự kiện
   backoffice/      CMS và quản trị
-  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md)
+  game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Xóc Đĩa: [`docs/xoc-dia-fsm.md`](xoc-dia-fsm.md)
 packages/
   shared/          Kiểu dùng chung, health helper
 db/schema/         SQL lõi CORE-T02
