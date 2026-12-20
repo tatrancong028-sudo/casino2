@@ -13,6 +13,7 @@ const required = [
   "db/schema/001_core.sql",
   "db/schema/002_admin_rbac.sql",
   "db/schema/003_lotto_periods.sql",
+  "db/schema/004_slot_free_spins.sql",
   "docs/provably-fair.md",
   "docs/admin-rbac.md",
   "docs/lotto-periods.md",

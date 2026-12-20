@@ -199,5 +199,6 @@ Compose mount `db/schema` vào `/schema`. Image Postgres chưa tự chạy file 
 - Cấu hình game đầy đủ, nhiệm vụ, VIP: các task CORE-06 và CORE-05 còn lại.
 - RBAC và audit admin: [`db/schema/002_admin_rbac.sql`](../db/schema/002_admin_rbac.sql) (CORE-T43).
 - Kỳ quay Lô Đề: [`db/schema/003_lotto_periods.sql`](../db/schema/003_lotto_periods.sql) (LD-T03). Vé chi tiết nhiều dòng cược: LD-T05.
+- State Free Spins / Bonus Slot: [`db/schema/004_slot_free_spins.sql`](../db/schema/004_slot_free_spins.sql) (SL-T04). Redis giữ bản nóng cùng JSON.
 - Engine ghi sổ: CORE-T14.
 - Cụm PostgreSQL và Redis: CORE-T04.
