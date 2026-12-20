@@ -2,7 +2,7 @@
 
 Xu ảo là đơn vị duy nhất. Xu không đổi thành tiền thật. Không có nạp, rút, hay thanh toán tiền thật.
 
-Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đặt mà không phải đoán. Mọi số xu là số nguyên. Game Worker làm tròn trước khi gọi Ledger theo [`docs/ledger-spec.md`](../ledger-spec.md).
+Các tài liệu dưới đây chốt luật nghiệp vụ để backend cài đặt mà không phải đoán. Mọi số xu là số nguyên. Game Worker làm tròn trước khi gọi Ledger theo [`docs/ledger-spec.md`](../ledger-spec.md).
 
 | Task | Game | Tài liệu |
 |---|---|---|
@@ -11,6 +11,7 @@ Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | TL-T01 | Tiến Lên Miền Nam | [tien-len.md](tien-len.md) |
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
+| SL-T01 | Slot | [slot.md](slot.md) |
 
 Luật chung:
 
