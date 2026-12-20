@@ -1,7 +1,7 @@
 /**
  * SL-T03 Slot math engine.
  * Reel strips, paytable, and 25 paylines come from docs/games/slot.md (SL-T01).
- * Virtual coins only. Free Spins, jackpot, and the spin API are out of scope.
+ * Virtual coins only. Free Spins live in SL-T04. Jackpot and the spin API are out of scope.
  */
 import { csprngInt } from "@casino/shared";
 

@@ -29,3 +29,46 @@ export {
   type SlotSpin,
   type SlotSymbol
 } from "./slot/math.js";
+
+export {
+  BONUS_PRIZE_MULTIPLES,
+  BONUS_TRIGGER_COUNT,
+  FREE_SPIN_CAP,
+  FREE_SPIN_MULTIPLIER,
+  PAID_SPIN_MULTIPLIER,
+  SCATTER_AWARDS,
+  SCATTER_TRIGGER_COUNT,
+  bonusPrizeXu,
+  countSymbol,
+  drawBonusPickIndex,
+  evaluateFeatures,
+  featureMultiplier,
+  remainingAfterAward,
+  scatterAwardFor,
+  type FeatureSpinResult,
+  type ScatterAward
+} from "./slot/features.js";
+
+export {
+  SlotFeatureError,
+  SlotFeatureSession,
+  type BonusResolveInput,
+  type FreeSpinInput,
+  type PaidSpinInput,
+  type SlotBonusPlay,
+  type SlotFeaturePlay
+} from "./slot/session.js";
+
+export {
+  DurableSlotFeatureStore,
+  MemorySlotFeatureStore,
+  PgSlotFeatureStore,
+  RedisSlotFeatureStore,
+  cloneFeatureState,
+  createSlotFeatureStore,
+  redisFeatureKey,
+  seriesStillOpen,
+  type PendingBonus,
+  type SlotFeatureState,
+  type SlotFeatureStore
+} from "./slot/store.js";
