@@ -1,4 +1,5 @@
-import { AuditLog, withAudit } from "./audit.js";
+import { AuditLog, withAudit, type AuditSink } from "./audit.js";
+import { PgAuditLog } from "./audit-pg.js";
 import {
   assertPermission,
   isAdminRole,
@@ -12,9 +13,17 @@ export type GameConfig = {
 };
 
 export class AdminStore {
-  readonly audit = new AuditLog();
+  readonly audit: AuditSink;
   readonly #roles = new Map<string, AdminRole>();
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
+
+  constructor(audit: AuditSink = new AuditLog()) {
+    this.audit = audit;
+  }
+
+  static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
+    return new AdminStore(PgAuditLog.fromEnv(env));
+  }
 
   seedRole(userId: string, role: AdminRole): void {
     this.#roles.set(userId, role);
@@ -30,7 +39,11 @@ export class AdminStore {
     return [...this.#roles.entries()].map(([userId, role]) => ({ userId, role }));
   }
 
-  assignRole(actor: AdminPrincipal, userId: string, role: string): { userId: string; role: AdminRole } {
+  async assignRole(
+    actor: AdminPrincipal,
+    userId: string,
+    role: string
+  ): Promise<{ userId: string; role: AdminRole }> {
     assertPermission(actor, "admin.roles.assign");
     if (!isAdminRole(role)) {
       const error = new Error("unknown admin role") as Error & { statusCode: number };
@@ -54,7 +67,14 @@ export class AdminStore {
         this.#roles.set(userId, role);
         return { userId, role };
       },
-      (result) => result
+      (result) => result,
+      (beforeValue) => {
+        if (beforeValue && typeof beforeValue === "object" && "role" in beforeValue) {
+          this.#roles.set(userId, (beforeValue as { role: AdminRole }).role);
+        } else {
+          this.#roles.delete(userId);
+        }
+      }
     );
   }
 
@@ -63,7 +83,7 @@ export class AdminStore {
     return { ...this.#config };
   }
 
-  writeConfig(actor: AdminPrincipal, patch: Partial<GameConfig>): GameConfig {
+  async writeConfig(actor: AdminPrincipal, patch: Partial<GameConfig>): Promise<GameConfig> {
     assertPermission(actor, "game.config.write");
     return withAudit(
       this.audit,
@@ -91,11 +111,14 @@ export class AdminStore {
         }
         return { ...this.#config };
       },
-      (result) => result
+      (result) => result,
+      (beforeValue) => {
+        this.#config = { ...(beforeValue as GameConfig) };
+      }
     );
   }
 
-  readAudit(actor: AdminPrincipal) {
+  async readAudit(actor: AdminPrincipal) {
     assertPermission(actor, "admin.audit.read");
     return this.audit.list();
   }

@@ -43,15 +43,15 @@ test("four admin roles exist with distinct write rights", () => {
   assert.equal(hasPermission("RISK_ANALYST", "game.config.write"), false);
 });
 
-test("audit log stores before and after values for every change", () => {
+test("audit log stores before and after values for every change", async () => {
   const store = new AdminStore();
   store.seedRole("root", "SUPER_ADMIN");
   const actor = store.principal("root");
   assert.ok(actor);
-  store.assignRole(actor, "ops-1", "OPERATOR");
-  store.writeConfig(actor, { maintenance: true, maxStakeXu: 50_000 });
+  await store.assignRole(actor, "ops-1", "OPERATOR");
+  await store.writeConfig(actor, { maintenance: true, maxStakeXu: 50_000 });
 
-  const entries = store.audit.list();
+  const entries = await store.audit.list();
   assert.equal(entries.length, 2);
   assert.deepEqual(entries[0]?.beforeValue, null);
   assert.deepEqual(entries[0]?.afterValue, { userId: "ops-1", role: "OPERATOR" });
@@ -59,14 +59,14 @@ test("audit log stores before and after values for every change", () => {
   assert.deepEqual(entries[1]?.afterValue, { maintenance: true, maxStakeXu: 50_000 });
 });
 
-test("CSKH cannot change game config or assign roles", () => {
+test("CSKH cannot change game config or assign roles", async () => {
   const store = new AdminStore();
   store.seedRole("cskh", "CSKH");
   const actor = store.principal("cskh");
   assert.ok(actor);
-  assert.throws(() => store.writeConfig(actor, { maintenance: true }), /lacks permission/);
-  assert.throws(() => store.assignRole(actor, "x", "OPERATOR"), /lacks permission/);
-  assert.equal(store.audit.list().length, 0);
+  await assert.rejects(() => store.writeConfig(actor, { maintenance: true }), /lacks permission/);
+  await assert.rejects(() => store.assignRole(actor, "x", "OPERATOR"), /lacks permission/);
+  assert.equal((await store.audit.list()).length, 0);
 });
 
 test("admin API binds loopback and rejects a public wildcard", () => {
@@ -122,7 +122,7 @@ test("internal admin API enforces role checks", async () => {
     assert.equal(allowed.status, 200);
     const body = (await allowed.json()) as { maintenance: boolean };
     assert.equal(body.maintenance, true);
-    assert.equal(store.audit.list().length, 1);
+    assert.equal((await store.audit.list()).length, 1);
   } finally {
     await close();
   }

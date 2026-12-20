@@ -25,9 +25,9 @@ Mỗi thay đổi ghi `admin_audit_log`:
 - `after_value` — ảnh chụp sau
 - actor, vai, action, resource
 
-Gán vai và sửa cấu hình mẫu đều đi qua `withAudit`. Request bị từ chối quyền không ghi thay đổi.
+Gán vai và sửa cấu hình đều đi qua `withAudit`. Mỗi lần đổi ghi một hàng `casino.admin_audit_log` với `before_value` và `after_value`. Request bị từ chối quyền không ghi thay đổi.
 
-Runtime hiện giữ store trong process để test không cần Postgres. Schema SQL là bản bền để task sau ghi DB.
+Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL` và ghi audit vào PostgreSQL.
 
 ## 3. API quản trị không public
 
@@ -54,6 +54,7 @@ Khởi động nội bộ:
 
 ```bash
 npm run build
+DATABASE_URL=postgres://casino:casino@localhost:5432/casino \
 ADMIN_INTERNAL_TOKEN=dev-only ADMIN_BIND_HOST=127.0.0.1 \
   node apps/backoffice/dist/server.js
 ```
