@@ -26,6 +26,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | BCU-T01 | Đặc tả luật Bầu Cua | [docs/games/bau-cua.md](docs/games/bau-cua.md) |
 | BCU-T03 | Session FSM Bầu Cua và CSPRNG 3 xúc xắc | [docs/bau-cua-fsm.md](docs/bau-cua-fsm.md), [apps/game-workers](apps/game-workers) |
 | BCU-T04 | API/WS đặt nhiều cửa Bầu Cua, Rebet, hạn mức | [docs/bau-cua-bets.md](docs/bau-cua-bets.md), [apps/game-workers](apps/game-workers) |
+| XD-T01 | Đặc tả luật Xóc Đĩa | [docs/games/xoc-dia.md](docs/games/xoc-dia.md) |
+| XD-T03 | FSM Xóc Đĩa SHAKING → BETTING → LOCKING → OPENING, 4 xu CSPRNG | [docs/xoc-dia-fsm.md](docs/xoc-dia-fsm.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 
