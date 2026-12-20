@@ -54,4 +54,19 @@ jobs:
       - name: Apply core schema
         env:
           PGPASSWORD: casino
-        run: psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
+        run: |
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/002_admin_rbac.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/003_lotto_periods.sql
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
