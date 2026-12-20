@@ -55,7 +55,7 @@ npm run lint
 npm run build
 ```
 
-`npm run lint` chạy ESLint trên TypeScript, kiểm tra cây thư mục, và kiểm tra file Compose. `npm run build` biên dịch từng workspace.
+`npm run lint` chạy ESLint trên TypeScript, kiểm tra cây thư mục, và kiểm tra file Compose. `npm run build` biên dịch từng workspace. `npm run simulate:slot-rtp` chạy mô phỏng RTP Slot 10 triệu lượt trả phí và ghi [`docs/games/slot-rtp-report.md`](games/slot-rtp-report.md).
 
 ## 5. CI
 
