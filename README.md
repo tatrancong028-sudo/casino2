@@ -22,6 +22,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T44 | API quản lý người chơi | [docs/player-admin.md](docs/player-admin.md) |
 | LD-T04 | Sinh kết quả quay nhanh và nhập/duyệt KQXS | [docs/lotto-draw.md](docs/lotto-draw.md) |
 | CORE-T48 | Giao diện Backoffice quản lý user | [docs/player-admin-ui.md](docs/player-admin-ui.md) |
+| CORE-T45 | API cấu hình game động, phiên bản, Redis hot-reload | [docs/game-config.md](docs/game-config.md) |
 
 ## Môi trường dev
 
