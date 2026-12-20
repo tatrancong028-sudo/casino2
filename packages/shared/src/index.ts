@@ -58,3 +58,38 @@ export {
   type FairVerifyInput,
   type FairVerifyResult
 } from "./provably-fair.js";
+
+export {
+  LOTTO_PRODUCTS,
+  NORTH_27_SLOTS,
+  PRIZE_STRUCTURES,
+  SOUTH_18_SLOTS,
+  csprngDigit,
+  defaultStation,
+  flattenPrizes,
+  generateFastDrawBoard,
+  generatePrizeBoard,
+  isFastProduct,
+  isLottoProduct,
+  normalizeStation,
+  parsePrizeBoard,
+  prizeCount,
+  prizeStructureFor,
+  slotsFor,
+  type DigitSource,
+  type LottoProduct,
+  type NorthPrizeBoard,
+  type PrizeBoard,
+  type PrizeStructure,
+  type SouthPrizeBoard
+} from "./lotto-prizes.js";
+
+export {
+  LOTTO_APPROVAL_STATUSES,
+  LOTTO_RESULT_SOURCES,
+  LottoResultBook,
+  type LottoApprovalStatus,
+  type LottoResultKey,
+  type LottoResultRecord,
+  type LottoResultSource
+} from "./lotto-results.js";

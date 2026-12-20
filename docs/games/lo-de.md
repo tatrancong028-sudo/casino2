@@ -251,7 +251,7 @@ Kỳ quay nhanh kế tiếp mở ngay sau cut-off kỳ trước, để user đ�
 ## 10. Việc tài liệu này không làm
 
 - Cron mở kỳ và cut-off runtime: LD-T03.
-- Sinh kết quả và nhập KQXS: LD-T04.
+- Sinh kết quả và nhập KQXS: LD-T04, xem [`docs/lotto-draw.md`](../lotto-draw.md).
 - API đặt vé: LD-T05.
 - Engine so khớp: LD-T06.
 - Batch settlement: LD-T07.
