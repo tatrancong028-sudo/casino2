@@ -7,6 +7,14 @@ export async function readJson(req: IncomingMessage): Promise<Record<string, unk
   return JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
 }
 
+export function applyCors(req: IncomingMessage, res: ServerResponse) {
+  const origin = typeof req.headers.origin === "string" && req.headers.origin ? req.headers.origin : "*";
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Headers", "content-type, authorization, x-device-fingerprint");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+}
+
 export function send(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "content-type": "application/json" });
   res.end(JSON.stringify(body));

@@ -234,6 +234,24 @@ describe("auth http api", () => {
     assert.equal(verified.status, 200);
     assert.ok(verified.body.accessToken);
   });
+
+  test("oauth providers list and CORS preflight", async () => {
+    const listed = await get("/auth/oauth/providers");
+    assert.equal(listed.status, 200);
+    const names = listed.body.providers.map((provider: { name: string }) => provider.name);
+    assert.deepEqual(names, ["google", "facebook"]);
+
+    const preflight = await fetch(`${baseUrl}/auth/login`, {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://127.0.0.1:4173",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type,authorization,x-device-fingerprint"
+      }
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "http://127.0.0.1:4173");
+  });
 });
 
 describe("CORE-T08 redis sliding window", () => {

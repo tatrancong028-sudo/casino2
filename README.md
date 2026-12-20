@@ -21,6 +21,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 | CORE-T34 | UI sảnh 9 game | [docs/ui-lobby.md](docs/ui-lobby.md), [prototype/lobby/index.html](prototype/lobby/index.html) |
 | CORE-T51 | Test plan E2E hệ thống lõi | [docs/test-plan.md](docs/test-plan.md) |
+| CORE-T10 | Frontend Auth, JWT refresh, route riêng tư | [docs/auth-frontend.md](docs/auth-frontend.md), [apps/web](apps/web) |
 
 ## Môi trường dev
 
@@ -49,3 +50,19 @@ python3 -m http.server 8080
 - Sảnh: http://localhost:8080/prototype/lobby/
 
 Prototype đăng nhập không gọi API. Mật khẩu `otp` mở bước OTP. OTP đúng là `123456`. Mật khẩu `sai` hiện lỗi đăng nhập.
+
+## Frontend Auth (CORE-T10)
+
+```bash
+npm run build
+# terminal 1
+JWT_SECRET=dev-only-change-me-use-32-chars-min \
+DATABASE_URL=postgres://casino:casino@localhost:5432/casino \
+REDIS_URL=redis://localhost:6379 \
+OTP_SENDER=dev \
+npm run start:api
+# terminal 2
+npm run start:web
+```
+
+Mở http://127.0.0.1:4173/login. Form gọi API Gateway. Route `/sanh` yêu cầu phiên hợp lệ.

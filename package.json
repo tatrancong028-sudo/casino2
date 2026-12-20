@@ -19,7 +19,8 @@
     "db:schema": "docker compose exec -T postgres psql -U casino -d casino -v ON_ERROR_STOP=1 -f /schema/001_core.sql",
     "infra:check": "node scripts/check-infra.mjs",
     "start:api": "node apps/api-gateway/dist/server.js",
-    "test": "npm run build && node --import tsx --test --test-concurrency=1 apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts"
+    "start:web": "node apps/web/dist/server.js",
+    "test": "npm run build && node --import tsx --test --test-concurrency=1 apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts apps/web/test/*.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
