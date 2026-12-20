@@ -93,3 +93,19 @@ export {
   type PokerHand,
   type PokerHandRank
 } from "./poker-eval.js";
+
+export {
+  BA_CAY_SUIT_LABELS,
+  BA_CAY_SUIT_ORDER,
+  BaCayScoreError,
+  baCayCardKey,
+  baCayHandBeats,
+  baCayPointValue,
+  compareBaCayCards,
+  compareBaCayHands,
+  isBaCayCard,
+  isBaCayRank,
+  scoreBaCayHand,
+  type BaCayCard,
+  type BaCayHandScore
+} from "./ba-cay.js";
