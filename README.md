@@ -10,7 +10,10 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T02 | ERD User, Wallet, Ledger, Session | [docs/erd.md](docs/erd.md), [db/schema/001_core.sql](db/schema/001_core.sql) |
 | CORE-T03 | Monorepo, Docker Compose, lint/build, CI | [docs/repo-layout.md](docs/repo-layout.md) |
 | CORE-T09 | UI đăng nhập, đăng ký, quên mật khẩu | [docs/ui-auth.md](docs/ui-auth.md), [prototype/auth/index.html](prototype/auth/index.html) |
+| CORE-T04 | PostgreSQL, Redis persistence/Pub/Sub, PgBouncer | [docs/infra.md](docs/infra.md), [docker-compose.yml](docker-compose.yml) |
+| CORE-T06 | API đăng ký, đăng nhập, JWT refresh | [docs/auth-api.md](docs/auth-api.md), [apps/account](apps/account), [apps/api-gateway](apps/api-gateway) |
 | CORE-T13 | Đặc tả ví xu ảo và sổ cái | [docs/ledger-spec.md](docs/ledger-spec.md) |
+| CORE-T14 | Ledger lock, refund, settlement | [apps/ledger](apps/ledger), [docs/ledger-spec.md](docs/ledger-spec.md) |
 | CORE-T33 | Design system và nhận diện | [docs/design-system.md](docs/design-system.md), [prototype/design-system/index.html](prototype/design-system/index.html) |
 
 ## Môi trường dev
@@ -19,11 +22,12 @@ Cần Node.js 22 và Docker Compose.
 
 ```bash
 cp .env.example .env
-docker compose up -d postgres redis
+docker compose up -d postgres redis pgbouncer
 npm ci
 npm run db:schema
 npm run lint
 npm run build
+npm test
 ```
 
 ## Xem prototype
