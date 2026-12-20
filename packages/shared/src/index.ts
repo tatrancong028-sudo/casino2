@@ -91,5 +91,8 @@ export {
   type LottoApprovalStatus,
   type LottoResultKey,
   type LottoResultRecord,
-  type LottoResultSource
+  type LottoResultSource,
+  type LottoResultStore
 } from "./lotto-results.js";
+
+export { PgLottoResultStore } from "./lotto-results-pg.js";

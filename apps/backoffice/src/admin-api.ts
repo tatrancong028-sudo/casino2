@@ -40,11 +40,11 @@ function header(req: IncomingMessage, name: string): string | undefined {
  * Identity on this branch: internal bearer token + admin user id.
  * Player JWT from CORE-T06 is not on this branch (PR #5).
  */
-export function resolveAdmin(
+export async function resolveAdmin(
   req: IncomingMessage,
   store: AdminStore,
   internalToken: string
-): AdminPrincipal {
+): Promise<AdminPrincipal> {
   const auth = header(req, "authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : "";
   if (!internalToken || token !== internalToken) {
@@ -58,7 +58,7 @@ export function resolveAdmin(
     error.statusCode = 401;
     throw error;
   }
-  const principal = store.principal(userId);
+  const principal = await store.resolvePrincipal(userId);
   if (!principal) {
     const error = new Error("user is not an admin") as Error & { statusCode: number };
     error.statusCode = 403;
@@ -88,7 +88,7 @@ export async function handleAdminRequest(
       return;
     }
 
-    const actor = resolveAdmin(req, store, internalToken);
+    const actor = await resolveAdmin(req, store, internalToken);
 
     if (method === "GET" && url.pathname === "/admin/me") {
       send(res, 200, actor);
@@ -99,6 +99,7 @@ export async function handleAdminRequest(
         send(res, 403, { error: "forbidden" });
         return;
       }
+      await store.loadRoles();
       send(res, 200, { roles: store.listRoles() });
       return;
     }
@@ -137,7 +138,7 @@ export async function handleAdminRequest(
         return;
       }
       send(res, 200, {
-        results: lotto.list(actor, {
+        results: await lotto.list(actor, {
           product: product as LottoProduct | undefined,
           periodKey
         })

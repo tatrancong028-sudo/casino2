@@ -18,21 +18,29 @@ export class AdminStore {
   readonly audit: AuditSink;
   readonly players: PgPlayerDirectory | null;
   readonly #roles = new Map<string, AdminRole>();
+  readonly #pool?: pg.Pool;
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
 
-  constructor(audit: AuditSink = new AuditLog(), players: PgPlayerDirectory | null = null) {
+  constructor(
+    audit: AuditSink = new AuditLog(),
+    players: PgPlayerDirectory | null = null,
+    pool?: pg.Pool
+  ) {
     this.audit = audit;
     this.players = players;
+    this.#pool = pool;
   }
 
-  static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
+  static async fromEnv(env: NodeJS.ProcessEnv = process.env): Promise<AdminStore> {
     const connectionString = env.DATABASE_URL;
     if (!connectionString) {
       throw new Error("DATABASE_URL is required to persist admin audit rows");
     }
     const pool = new pg.Pool({ connectionString });
     const audit = new PgAuditLog(pool);
-    return new AdminStore(audit, new PgPlayerDirectory(pool, audit));
+    const store = new AdminStore(audit, new PgPlayerDirectory(pool, audit), pool);
+    await store.loadRoles();
+    return store;
   }
 
   requirePlayers(): PgPlayerDirectory {
@@ -71,6 +79,17 @@ export class AdminStore {
     return this.requirePlayers().adjustCoins(actor, playerId, input);
   }
 
+  async loadRoles(): Promise<void> {
+    if (!this.#pool) return;
+    const result = await this.#pool.query<{ user_id: string; role: AdminRole }>(
+      `SELECT user_id, role FROM casino.admin_roles`
+    );
+    this.#roles.clear();
+    for (const row of result.rows) {
+      this.#roles.set(row.user_id, row.role);
+    }
+  }
+
   seedRole(userId: string, role: AdminRole): void {
     this.#roles.set(userId, role);
   }
@@ -79,6 +98,23 @@ export class AdminStore {
     const role = this.#roles.get(userId);
     if (!role) return undefined;
     return { userId, role };
+  }
+
+  async resolvePrincipal(userId: string): Promise<AdminPrincipal | undefined> {
+    if (this.#pool) {
+      const result = await this.#pool.query<{ role: AdminRole }>(
+        `SELECT role FROM casino.admin_roles WHERE user_id = $1`,
+        [userId]
+      );
+      const role = result.rows[0]?.role;
+      if (!role) {
+        this.#roles.delete(userId);
+        return undefined;
+      }
+      this.#roles.set(userId, role);
+      return { userId, role };
+    }
+    return this.principal(userId);
   }
 
   listRoles(): Array<{ userId: string; role: AdminRole }> {
@@ -105,20 +141,43 @@ export class AdminStore {
         resourceType: "admin_role",
         resourceId: userId
       },
-      () => {
-        const current = this.#roles.get(userId);
-        return current ? { userId, role: current } : null;
+      async () => {
+        const current = await this.resolvePrincipal(userId);
+        return current ? { userId, role: current.role } : null;
       },
-      () => {
+      async () => {
+        if (this.#pool) {
+          await this.#pool.query(
+            `INSERT INTO casino.admin_roles (user_id, role, assigned_by)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (user_id) DO UPDATE SET
+               role = EXCLUDED.role,
+               assigned_by = EXCLUDED.assigned_by,
+               assigned_at = now()`,
+            [userId, role, actor.userId]
+          );
+        }
         this.#roles.set(userId, role);
         return { userId, role };
       },
       (result) => result,
-      (beforeValue) => {
+      async (beforeValue) => {
         if (beforeValue && typeof beforeValue === "object" && "role" in beforeValue) {
-          this.#roles.set(userId, (beforeValue as { role: AdminRole }).role);
+          const previous = (beforeValue as { role: AdminRole }).role;
+          this.#roles.set(userId, previous);
+          if (this.#pool) {
+            await this.#pool.query(
+              `INSERT INTO casino.admin_roles (user_id, role)
+               VALUES ($1, $2)
+               ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role`,
+              [userId, previous]
+            );
+          }
         } else {
           this.#roles.delete(userId);
+          if (this.#pool) {
+            await this.#pool.query(`DELETE FROM casino.admin_roles WHERE user_id = $1`, [userId]);
+          }
         }
       }
     );

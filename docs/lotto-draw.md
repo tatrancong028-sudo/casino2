@@ -5,7 +5,7 @@ Bám [`docs/games/lo-de.md`](games/lo-de.md). Xu ảo. Kết quả 3 miền ch�
 Code:
 
 - Bảng giải và CSPRNG: [`packages/shared/src/lotto-prizes.ts`](../packages/shared/src/lotto-prizes.ts)
-- Sổ kết quả: [`packages/shared/src/lotto-results.ts`](../packages/shared/src/lotto-results.ts)
+- Sổ kết quả: [`packages/shared/src/lotto-results.ts`](../packages/shared/src/lotto-results.ts), PostgreSQL [`packages/shared/src/lotto-results-pg.ts`](../packages/shared/src/lotto-results-pg.ts)
 - Worker quay nhanh: [`apps/game-workers/src/lotto/draw.ts`](../apps/game-workers/src/lotto/draw.ts)
 - API admin: [`apps/backoffice/src/lotto-admin.ts`](../apps/backoffice/src/lotto-admin.ts)
 - Schema: [`db/schema/004_lotto_results.sql`](../db/schema/004_lotto_results.sql)
@@ -26,9 +26,9 @@ Mỗi giải đủ số chữ số, giữ số 0 đứng trước. Chữ số l�
 Cron `startLottoCron` sau cut-off, khi `now >= drawAt`:
 
 1. Sinh bảng 27 giải bằng CSPRNG.
-2. Ghi nguồn `csprng`, tự `approved`.
+2. Ghi `casino.lotto_results` nguồn `csprng`, tự `approved`.
 3. Chuyển kỳ `CUTOFF` → `RESULTED`.
-4. Gọi lại không sinh bảng mới.
+4. Gọi lại không sinh bảng mới. Unique `(product, period_key, station)` giữ bảng cũ sau restart.
 
 Admin không nhập và không sửa kết quả quay nhanh.
 
@@ -43,7 +43,9 @@ API nội bộ backoffice, cùng token và `X-Admin-User-Id` như [`docs/admin-r
 | `POST` | `/admin/lotto/results/sync` | Đồng bộ một bảng KQXS đã có, vẫn `pending` |
 | `POST` | `/admin/lotto/results/approve` | Duyệt bảng đủ giải |
 
-`OPERATOR` và `SUPER_ADMIN` được nhập, đồng bộ, duyệt. `CSKH` bị từ chối. `RISK_ANALYST` chỉ đọc.
+Process backoffice đọc `casino.admin_roles` theo `X-Admin-User-Id`. `OPERATOR` và `SUPER_ADMIN` được nhập, đồng bộ, duyệt. `CSKH` bị từ chối. `RISK_ANALYST` chỉ đọc.
+
+Worker và backoffice cùng đọc/ghi `casino.lotto_results`. `GET /admin/lotto/results?product=FAST_1M` trả bảng worker đã sinh.
 
 Bảng thiếu giải hoặc sai số chữ số bị từ chối. Kỳ 3 miền chưa duyệt không chuyển `RESULTED`. Settlement (LD-T07) chỉ chạy trên kết quả đã duyệt.
 
@@ -53,4 +55,4 @@ Mỗi lần nhập, đồng bộ, duyệt ghi `admin_audit_log` trước/sau.
 
 ## 4. Việc chưa làm
 
-API đặt vé (LD-T05), engine so khớp (LD-T06), batch settlement (LD-T07). Runtime sổ kết quả trên nhánh này vẫn in-process, cùng kiểu LD-T03; schema PostgreSQL đã có để gắn persistence sau.
+API đặt vé (LD-T05), engine so khớp (LD-T06), batch settlement (LD-T07).

@@ -1,7 +1,7 @@
 import {
-  LottoResultBook,
   isFastProduct,
-  type LottoResultRecord
+  type LottoResultRecord,
+  type LottoResultStore
 } from "@casino/shared";
 import type { LottoPeriodBook } from "./periods.js";
 
@@ -17,18 +17,18 @@ export class DrawError extends Error {
  * Sinh kết quả kỳ quay nhanh đã tới giờ quay.
  * Bảng 27 giải, CSPRNG, tự duyệt. Không sinh kết quả 3 miền.
  */
-export function drawDueFastPeriods(
+export async function drawDueFastPeriods(
   periods: LottoPeriodBook,
-  results: LottoResultBook,
+  results: LottoResultStore,
   now: Date
-): LottoResultRecord[] {
+): Promise<LottoResultRecord[]> {
   const drawn: LottoResultRecord[] = [];
   for (const period of periods.listPeriods()) {
     if (!isFastProduct(period.product)) continue;
     if (period.status !== "CUTOFF" && period.status !== "RESULTED") continue;
     if (now.getTime() < period.drawAt.getTime()) continue;
 
-    const existing = results.get({
+    const existing = await results.get({
       product: period.product,
       periodKey: period.periodKey,
       station: "FAST"
@@ -42,7 +42,7 @@ export function drawDueFastPeriods(
     if (period.status !== "CUTOFF") continue;
     if (period.product !== "FAST_1M" && period.product !== "FAST_5M") continue;
 
-    const record = results.recordFastDraw({
+    const record = await results.recordFastDraw({
       product: period.product,
       periodKey: period.periodKey,
       now
@@ -54,11 +54,11 @@ export function drawDueFastPeriods(
 }
 
 /** 3 miền chỉ RESULTED khi mọi đài đã nhập đều được duyệt và có ít nhất một bảng. */
-export function applyApprovedRegionResults(
+export async function applyApprovedRegionResults(
   periods: LottoPeriodBook,
-  results: LottoResultBook,
+  results: LottoResultStore,
   periodId: string
-): void {
+): Promise<void> {
   const period = periods.getPeriodById(periodId);
   if (!period) {
     throw new DrawError("period not found");
@@ -69,7 +69,7 @@ export function applyApprovedRegionResults(
   if (period.status !== "CUTOFF" && period.status !== "RESULTED") {
     throw new DrawError("region period is not ready for results");
   }
-  const boards = results.list({ product: period.product, periodKey: period.periodKey });
+  const boards = await results.list({ product: period.product, periodKey: period.periodKey });
   if (boards.length === 0) {
     throw new DrawError("region result is missing");
   }

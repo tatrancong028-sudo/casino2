@@ -1,5 +1,12 @@
 import { pathToFileURL } from "node:url";
-import { GAME_CODES, health, LottoResultBook, type GameCode } from "@casino/shared";
+import {
+  GAME_CODES,
+  LottoResultBook,
+  PgLottoResultStore,
+  health,
+  type GameCode,
+  type LottoResultStore
+} from "@casino/shared";
 import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
 export const serviceName = "game-workers";
@@ -12,9 +19,10 @@ export const workerGroups = {
 } as const satisfies Record<string, readonly GameCode[]>;
 
 export const lottoBook = new LottoPeriodBook();
-export const lottoResults = new LottoResultBook();
 
+let lottoResults: LottoResultStore = new LottoResultBook();
 let lottoCron: CronHandle | undefined;
+let pgResults: PgLottoResultStore | undefined;
 
 export function getHealth() {
   return health(serviceName);
@@ -28,9 +36,22 @@ export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
 
+export function getLottoResults(): LottoResultStore {
+  return lottoResults;
+}
+
+function resultsFromEnv(env: NodeJS.ProcessEnv = process.env): LottoResultStore {
+  if (env.DATABASE_URL) {
+    pgResults = PgLottoResultStore.fromEnv(env);
+    return pgResults;
+  }
+  return new LottoResultBook();
+}
+
 /** Starts the Lô Đề open/cut-off cron and fast-draw CSPRNG for this process. */
-export function startGameWorkers(): CronHandle {
+export function startGameWorkers(env: NodeJS.ProcessEnv = process.env): CronHandle {
   if (!lottoCron) {
+    lottoResults = resultsFromEnv(env);
     lottoCron = startLottoCron(lottoBook, 1000, () => new Date(), lottoResults);
   }
   return lottoCron;
@@ -39,6 +60,11 @@ export function startGameWorkers(): CronHandle {
 export function stopGameWorkers(): void {
   lottoCron?.stop();
   lottoCron = undefined;
+  if (pgResults) {
+    void pgResults.close();
+    pgResults = undefined;
+  }
+  lottoResults = new LottoResultBook();
 }
 
 function isProcessEntry(): boolean {
@@ -48,6 +74,9 @@ function isProcessEntry(): boolean {
 }
 
 if (isProcessEntry()) {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required to persist lotto results");
+  }
   startGameWorkers();
   console.log("game-workers lotto cron started");
 }
