@@ -72,4 +72,5 @@ Bản tin ứng dụng dùng envelope `{ event, payload, seq_id, server_time }`.
 
 ## 7. Việc task này chưa làm
 
-- Reconnect và SDK client: CORE-T23, CORE-T24
+- Reconnect, hydrate state, time-offset: CORE-T23
+- SDK client: [`docs/ws-sdk.md`](ws-sdk.md)

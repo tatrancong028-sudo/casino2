@@ -18,6 +18,7 @@ apps/
   game-workers/    Worker phiên, PvP, Slot, Lô Đề
 packages/
   shared/          Kiểu dùng chung, health helper, envelope WS
+  ws-sdk/          SDK WebSocket dùng chung cho 9 game
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện
