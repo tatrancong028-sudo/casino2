@@ -58,6 +58,7 @@ jobs:
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/002_admin_rbac.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/003_lotto_periods.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/004_game_config.sql
 
   test:
     runs-on: ubuntu-latest
@@ -76,8 +77,18 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       DATABASE_URL: postgres://casino:casino@localhost:5432/casino
+      REDIS_URL: redis://localhost:6379
       PGPASSWORD: casino
     steps:
       - uses: actions/checkout@v4
@@ -91,4 +102,5 @@ jobs:
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/002_admin_rbac.sql
           psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/003_lotto_periods.sql
+          psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/004_game_config.sql
       - run: npm test

@@ -127,6 +127,47 @@ export async function handleAdminRequest(
       return;
     }
 
+    if (method === "GET" && url.pathname === "/admin/games") {
+      send(res, 200, await store.listGameConfigs(actor));
+      return;
+    }
+
+    const gameMatch = url.pathname.match(
+      /^\/admin\/games\/([^/]+)(?:\/(versions|rollback|reload)(?:\/([^/]+))?)?$/
+    );
+    if (gameMatch) {
+      const gameCode = decodeURIComponent(gameMatch[1] ?? "");
+      const action = gameMatch[2];
+      const versionParam = gameMatch[3];
+      if (method === "GET" && !action) {
+        send(res, 200, await store.getGameConfig(actor, gameCode));
+        return;
+      }
+      if (method === "PATCH" && !action) {
+        const body = await readJson(req);
+        send(res, 200, await store.patchGameConfig(actor, gameCode, body));
+        return;
+      }
+      if (method === "GET" && action === "versions" && !versionParam) {
+        send(res, 200, await store.listGameConfigVersions(actor, gameCode));
+        return;
+      }
+      if (method === "GET" && action === "versions" && versionParam) {
+        const version = Number(versionParam);
+        send(res, 200, await store.getGameConfigVersion(actor, gameCode, version));
+        return;
+      }
+      if (method === "POST" && action === "rollback") {
+        const body = await readJson(req);
+        send(res, 200, await store.rollbackGameConfig(actor, gameCode, body));
+        return;
+      }
+      if (method === "POST" && action === "reload") {
+        send(res, 200, await store.reloadGameConfig(actor, gameCode));
+        return;
+      }
+    }
+
     if (method === "GET" && url.pathname === "/admin/players") {
       send(
         res,

@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { GAME_CODES, health, type GameCode } from "@casino/shared";
+import { gameConfigHotReload } from "./game-config.js";
 import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
 export const serviceName = "game-workers";
@@ -38,7 +39,17 @@ export function startGameWorkers(): CronHandle {
 export function stopGameWorkers(): void {
   lottoCron?.stop();
   lottoCron = undefined;
+  void gameConfigHotReload.stop();
 }
+
+export async function startGameConfigHotReload(
+  redisUrl: string | undefined = process.env.REDIS_URL
+): Promise<void> {
+  if (!redisUrl) return;
+  await gameConfigHotReload.start(redisUrl);
+}
+
+export { GameConfigHotReload, gameConfigHotReload } from "./game-config.js";
 
 function isProcessEntry(): boolean {
   const entry = process.argv[1];
@@ -48,5 +59,6 @@ function isProcessEntry(): boolean {
 
 if (isProcessEntry()) {
   startGameWorkers();
+  void startGameConfigHotReload();
   console.log("game-workers lotto cron started");
 }

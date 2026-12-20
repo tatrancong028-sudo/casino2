@@ -42,6 +42,19 @@ export {
 } from "./csprng.js";
 
 export {
+  DEFAULT_GAME_FEES,
+  DEFAULT_GAME_LIMITS,
+  GAME_CONFIG_REDIS_PREFIX,
+  GAME_CONFIG_RELOAD_CHANNEL,
+  defaultGameRuntimeConfig,
+  gameConfigRedisKey,
+  type GameConfigFees,
+  type GameConfigLimits,
+  type GameConfigReloadMessage,
+  type GameRuntimeConfig
+} from "./game-config.js";
+
+export {
   FairRound,
   SERVER_SEED_BYTES,
   SERVER_SEED_HASH_ALGO,

@@ -25,7 +25,7 @@ Mỗi thay đổi ghi `admin_audit_log`:
 - `after_value` — ảnh chụp sau
 - actor, vai, action, resource
 
-Gán vai và sửa cấu hình đều đi qua `withAudit`. Mỗi lần đổi ghi một hàng `casino.admin_audit_log` với `before_value` và `after_value`. Request bị từ chối quyền không ghi thay đổi.
+Gán vai và sửa cấu hình đều đi qua `withAudit`. Mỗi lần đổi ghi một hàng `casino.admin_audit_log` với `before_value` và `after_value`. Request bị từ chối quyền không ghi thay đổi. Cấu hình từng game (CORE-T45) dùng cùng quyền `game.config.read` / `game.config.write`; xem [`docs/game-config.md`](game-config.md).
 
 Process admin (`AdminStore.fromEnv`) bắt buộc `DATABASE_URL` và ghi audit vào PostgreSQL.
 
