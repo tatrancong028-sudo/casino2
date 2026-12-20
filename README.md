@@ -16,6 +16,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T26 | CSPRNG và Provably Fair | [docs/provably-fair.md](docs/provably-fair.md) |
 | CORE-T29 | Bộ bài 52/36, Fisher-Yates, shoe Baccarat | [docs/deck.md](docs/deck.md) |
 | TL-T03 | Combo validator Tiến Lên | [docs/tien-len-combos.md](docs/tien-len-combos.md) |
+| TL-T04 | Tới trắng, chặt chồng, thối, cóng | [docs/tien-len-rules.md](docs/tien-len-rules.md) |
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 
