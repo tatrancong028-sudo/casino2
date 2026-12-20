@@ -315,5 +315,6 @@ Mục tiêu tải cụ thể (ví dụ 5.000–10.000 CCU) thuộc task load tes
 - Cấu trúc repo, Docker, CI (CORE-T03).
 - Cài queue (CORE-T05). PostgreSQL, Redis, PgBouncer: [`docs/infra.md`](infra.md).
 - API đăng nhập: [`docs/auth-api.md`](auth-api.md). UI nối form: CORE-T10.
+- WS Gateway JWT, heartbeat, graceful shutdown: [`docs/ws-gateway.md`](ws-gateway.md).
 
 Prototype đăng nhập và design system nằm ở task CORE-T09 và CORE-T33, tách khỏi tài liệu kiến trúc này.
