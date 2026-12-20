@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bonus">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#12352C" stroke="#2FBF8A" stroke-width="2"/>
+  <rect x="16" y="22" width="32" height="20" rx="3" fill="#E2B84A"/>
+  <rect x="16" y="22" width="32" height="7" fill="#B8862E"/>
+  <rect x="29" y="22" width="6" height="20" fill="#F0C75E"/>
+  <path d="M32 22c-6-9-14-5-12 0 6 0 10 0 12 0 2 0 6 0 12 0 2-5-6-9-12 0z" fill="#2FBF8A"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="8" font-weight="700" fill="#2FBF8A">BONUS</text>
+</svg>

@@ -12,6 +12,7 @@ Các tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
 | TX-T01 | Tài Xỉu | [tai-xiu.md](tai-xiu.md) |
+| SL-T01 | Slot | [slot.md](slot.md) |
 
 UI bàn chơi P0: [`docs/ui/README.md`](../ui/README.md).
 

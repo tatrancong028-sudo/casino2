@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Máy Slot</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../../../design/big-win.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./slot.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">SL-T02 · Prototype máy Slot</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app slot">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Slot</p>
+              <p class="brand__meta">3×5 · 25 line · xu ảo</p>
+            </div>
+          </div>
+          <div class="slot-meta">
+            <div class="jackpots" aria-label="Hũ lũy tiến">
+              <div class="jackpot"><span>Mini</span><strong class="mono" id="jp-mini">1.240</strong></div>
+              <div class="jackpot"><span>Minor</span><strong class="mono" id="jp-minor">4.860</strong></div>
+              <div class="jackpot"><span>Major</span><strong class="mono" id="jp-major">18.400</strong></div>
+              <div class="jackpot jackpot--grand"><span>Grand</span><strong class="mono" id="jp-grand">62.750</strong></div>
+            </div>
+            <div class="wallet" id="wallet">12.500 xu</div>
+          </div>
+        </div>
+
+        <div class="slot-layout">
+          <section class="cabinet" aria-label="Khung máy quay 3 hàng 5 cột">
+            <div class="cabinet__head">
+              <p>Máy quay <strong>3×5</strong></p>
+              <p class="mono" id="spin-state">Sẵn sàng</p>
+            </div>
+            <div class="reels" id="reels" role="grid" aria-label="Ma trận 3 hàng, 5 cuộn"></div>
+            <p class="slot-result" id="result-label">Chọn mức cược rồi bấm Spin.</p>
+            <div class="meters">
+              <div>
+                <span>Tổng cược</span>
+                <strong class="mono" id="total-bet">50</strong>
+              </div>
+              <div>
+                <span>Cược / line</span>
+                <strong class="mono" id="line-bet">2</strong>
+              </div>
+              <div>
+                <span>Thắng lượt</span>
+                <strong class="mono" id="last-win">0</strong>
+              </div>
+              <div>
+                <span>Free Spins</span>
+                <strong class="mono" id="free-spins">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel symbols" aria-label="Bộ 12 biểu tượng">
+            <h2>12 biểu tượng</h2>
+            <p class="symbols__lead">Thường, Wild, Scatter, Bonus. Wild thay biểu tượng trả line.</p>
+            <ul class="symbol-list" id="symbol-list"></ul>
+          </aside>
+        </div>
+
+        <div class="slot-controls" id="slot-controls">
+          <div class="bet-step" role="group" aria-label="Mức tổng cược">
+            <button type="button" class="secondary" id="btn-bet-down" aria-label="Giảm cược">−</button>
+            <p class="mono" id="bet-label">50 xu</p>
+            <button type="button" class="secondary" id="btn-bet-up" aria-label="Tăng cược">+</button>
+          </div>
+          <div class="auto-picks" id="auto-picks" hidden>
+            <p>Số vòng Auto</p>
+            <div role="group" aria-label="Số vòng quay tự động">
+              <button type="button" class="chip" data-auto="10">10</button>
+              <button type="button" class="chip" data-auto="25">25</button>
+              <button type="button" class="chip" data-auto="50">50</button>
+              <button type="button" class="chip" id="btn-auto-stop">Dừng</button>
+            </div>
+          </div>
+          <div class="slot-actions">
+            <button type="button" class="secondary" id="btn-auto" aria-pressed="false">Auto</button>
+            <button type="button" class="primary" id="btn-spin">Spin</button>
+            <button type="button" class="secondary" id="btn-turbo" aria-pressed="false">Turbo</button>
+          </div>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="big-win is-overlay" id="big-win" hidden>
+    <div class="big-win__burst"></div>
+    <div class="big-win__coins" aria-hidden="true">
+      <span class="big-win__coin"></span>
+      <span class="big-win__coin"></span>
+      <span class="big-win__coin"></span>
+      <span class="big-win__coin"></span>
+      <span class="big-win__coin"></span>
+      <span class="big-win__coin"></span>
+    </div>
+    <div>
+      <p class="big-win__label">THẮNG LỚN</p>
+      <p class="big-win__amount" id="big-win-amount">+ 0 xu</p>
+      <p class="big-win__hint">Bấm để đóng</p>
+    </div>
+  </div>
+
+  <script src="../shared/table.js"></script>
+  <script src="./slot.js"></script>
+</body>
+</html>
