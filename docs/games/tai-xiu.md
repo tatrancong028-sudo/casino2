@@ -261,6 +261,6 @@ Tổng ba mốc thời gian phải luôn bằng 60.000 ms. Nếu backoffice đ�
 ## 11. Việc task này chưa làm
 
 - FSM code, CSPRNG và Provably Fair: TX-T03.
-- API/WS đặt cược và code cân cửa: TX-T04.
+- API/WS đặt cược và code cân cửa: TX-T04. Xem [`docs/tai-xiu-bets.md`](../tai-xiu-bets.md).
 - Batch settlement và nổ hũ trên code: TX-T05.
 - Bảng cầu: TX-T06.
