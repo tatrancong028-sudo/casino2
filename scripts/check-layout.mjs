@@ -9,6 +9,7 @@ const required = [
   "docs/infra.md",
   "docs/auth-api.md",
   "docs/ws-gateway.md",
+  "docs/pvp-rooms.md",
   "docs/ui-auth.md",
   "docs/design-system.md",
   "prototype/auth/index.html",

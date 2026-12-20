@@ -65,4 +65,4 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
-4. Job `test`, chạy test Auth, Ledger, và WS Gateway trên PostgreSQL 16
+4. Job `test`, chạy test Auth, Ledger, WS Gateway và PvP Room Manager trên PostgreSQL 16 và Redis 7

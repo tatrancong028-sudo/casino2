@@ -20,3 +20,29 @@ export function gamesForWorker(group: keyof typeof workerGroups): readonly GameC
 export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
+
+export { RoomError } from "./errors.js";
+export {
+  createRoomManager,
+  DEFAULT_EMPTY_TTL_MS,
+  DEFAULT_IDLE_TTL_MS,
+  TABLE_CHANNEL_PREFIX,
+  type CreateRoomInput,
+  type JoinRoomInput,
+  type PvpRoom,
+  type QuickJoinInput,
+  type RoomManager,
+  type RoomManagerOptions,
+  type RoomPlayer,
+  type RoomStatus,
+  type SweepResult
+} from "./rooms.js";
+export {
+  isPvpGame,
+  listStakeLevels,
+  PVP_GAMES,
+  PVP_TABLE_SPECS,
+  type PvpGameCode,
+  type PvpTableSpec,
+  type StakeLevel
+} from "./stakes.js";

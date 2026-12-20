@@ -98,5 +98,5 @@ jobs:
       - run: npm ci
       - name: Apply core schema
         run: psql -h localhost -U casino -d casino -v ON_ERROR_STOP=1 -f db/schema/001_core.sql
-      - name: Auth, ledger, and websocket tests
+      - name: Auth, ledger, websocket, and PvP room tests
         run: npm test
