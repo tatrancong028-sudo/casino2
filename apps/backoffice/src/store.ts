@@ -1,6 +1,7 @@
 import pg from "pg";
 import { AuditLog, withAudit, type AuditSink } from "./audit.js";
 import { PgAuditLog } from "./audit-pg.js";
+import { PgGameConfig, RedisGameConfigPublisher, type GameConfigPatch } from "./game-config.js";
 import { PgPlayerDirectory, type CoinAdjustInput } from "./players.js";
 import {
   assertPermission,
@@ -17,12 +18,18 @@ export type GameConfig = {
 export class AdminStore {
   readonly audit: AuditSink;
   readonly players: PgPlayerDirectory | null;
+  readonly gameConfig: PgGameConfig | null;
   readonly #roles = new Map<string, AdminRole>();
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
 
-  constructor(audit: AuditSink = new AuditLog(), players: PgPlayerDirectory | null = null) {
+  constructor(
+    audit: AuditSink = new AuditLog(),
+    players: PgPlayerDirectory | null = null,
+    gameConfig: PgGameConfig | null = null
+  ) {
     this.audit = audit;
     this.players = players;
+    this.gameConfig = gameConfig;
   }
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
@@ -32,7 +39,12 @@ export class AdminStore {
     }
     const pool = new pg.Pool({ connectionString });
     const audit = new PgAuditLog(pool);
-    return new AdminStore(audit, new PgPlayerDirectory(pool, audit));
+    const redis = env.REDIS_URL ? new RedisGameConfigPublisher(env.REDIS_URL) : null;
+    return new AdminStore(
+      audit,
+      new PgPlayerDirectory(pool, audit),
+      new PgGameConfig(pool, audit, redis)
+    );
   }
 
   requirePlayers(): PgPlayerDirectory {
@@ -42,6 +54,47 @@ export class AdminStore {
       throw error;
     }
     return this.players;
+  }
+
+  requireGameConfig(): PgGameConfig {
+    if (!this.gameConfig) {
+      const error = new Error("game config store is not configured") as Error & { statusCode: number };
+      error.statusCode = 503;
+      throw error;
+    }
+    return this.gameConfig;
+  }
+
+  listGameConfigs(actor: AdminPrincipal) {
+    return this.requireGameConfig().list(actor);
+  }
+
+  getGameConfig(actor: AdminPrincipal, gameCode: string) {
+    return this.requireGameConfig().get(actor, gameCode);
+  }
+
+  listGameConfigVersions(actor: AdminPrincipal, gameCode: string) {
+    return this.requireGameConfig().listVersions(actor, gameCode);
+  }
+
+  getGameConfigVersion(actor: AdminPrincipal, gameCode: string, version: number) {
+    return this.requireGameConfig().getVersion(actor, gameCode, version);
+  }
+
+  patchGameConfig(actor: AdminPrincipal, gameCode: string, patch: GameConfigPatch) {
+    return this.requireGameConfig().patch(actor, gameCode, patch);
+  }
+
+  rollbackGameConfig(
+    actor: AdminPrincipal,
+    gameCode: string,
+    input: { version?: unknown; reason?: unknown }
+  ) {
+    return this.requireGameConfig().rollback(actor, gameCode, input);
+  }
+
+  reloadGameConfig(actor: AdminPrincipal, gameCode: string) {
+    return this.requireGameConfig().reload(actor, gameCode);
   }
 
   searchPlayers(
