@@ -1,9 +1,10 @@
 import { GAME_CODES, health, type GameCode } from "@casino/shared";
+import { games as houseGames } from "./house.js";
 
 export const serviceName = "game-workers";
 
 export const workerGroups = {
-  house: ["tai-xiu", "baccarat", "xoc-dia", "bau-cua"],
+  house: houseGames,
   pvp: ["poker", "tien-len", "ba-cay"],
   slot: ["slot"],
   lotto: ["lo-de"]
@@ -20,3 +21,34 @@ export function gamesForWorker(group: keyof typeof workerGroups): readonly GameC
 export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
+
+export { createHouseWorkerSession, games as houseGames, workerName as houseWorkerName } from "./house.js";
+export {
+  TABLE_CHANNEL_PREFIX,
+  createSessionBroadcaster,
+  redisUrl,
+  sessionPhaseFanout,
+  tableChannel,
+  type SessionBroadcaster,
+  type SessionPhaseFanout,
+  type SessionPhasePayload
+} from "./session-broadcast.js";
+export {
+  HOUSE_SESSION_GAMES,
+  SESSION_PHASES,
+  AbstractSessionFsm,
+  HouseSessionFsm,
+  SessionFsmError,
+  createHouseSessionFsm,
+  createHouseSessionFsms,
+  isHouseSessionGame,
+  isLegalTransition,
+  isSessionPhase,
+  legalNextPhase,
+  type HouseSessionGame,
+  type SessionFsmErrorCode,
+  type SessionFsmOptions,
+  type SessionPhase,
+  type SessionSnapshot,
+  type SessionTransition
+} from "./session-fsm.js";
