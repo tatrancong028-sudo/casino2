@@ -82,7 +82,11 @@ async function post(
     },
     body: JSON.stringify(body)
   });
-  return { status: response.status, body: (await response.json()) as JsonBody };
+  return {
+    status: response.status,
+    contentType: response.headers.get("content-type") ?? "",
+    body: (await response.json()) as JsonBody
+  };
 }
 
 async function get(
@@ -653,6 +657,170 @@ describe("CORE-T12 defensive login API regressions", () => {
       });
       await limitedPool.end();
       restoreEnv(previous);
+    }
+  });
+
+  test("treats SQL metacharacters in login and register fields as literal data", async () => {
+    const ownerName = unique("own");
+    const otherName = unique("oth");
+    const owner = await post(
+      "/auth/register",
+      { username: ownerName, email: `${ownerName}@example.test`, password: "password1" },
+      undefined,
+      fingerprint("sql-owner")
+    );
+    const other = await post(
+      "/auth/register",
+      { username: otherName, email: `${otherName}@example.test`, password: "password2" },
+      undefined,
+      fingerprint("sql-other")
+    );
+    assert.equal(owner.status, 201);
+    assert.equal(other.status, 201);
+
+    const beforeCount = await pool.query(`SELECT COUNT(*)::int AS n FROM casino.users`);
+    const craftedUsername = `${ownerName}'--`;
+    const craftedEmail = `x'or'1-${ownerName}@example.test`;
+    const craftedPassword = `password1'--`;
+
+    const registerUsername = await post(
+      "/auth/register",
+      { username: craftedUsername, password: "password1" },
+      undefined,
+      fingerprint("sql-reg-user")
+    );
+    assert.equal(registerUsername.status, 400);
+    assert.equal(registerUsername.body.accessToken, undefined);
+    assert.equal(registerUsername.body.user, undefined);
+
+    const registerEmail = await post(
+      "/auth/register",
+      { email: craftedEmail, password: "password1" },
+      undefined,
+      fingerprint("sql-reg-email")
+    );
+    assert.equal(registerEmail.status, 201);
+    assert.equal(registerEmail.body.user?.email, craftedEmail);
+    assert.notEqual(registerEmail.body.user?.id, owner.body.user?.id);
+    assert.notEqual(registerEmail.body.user?.id, other.body.user?.id);
+
+    const storedEmail = await pool.query(`SELECT email FROM casino.users WHERE id = $1`, [
+      registerEmail.body.user?.id
+    ]);
+    assert.equal(storedEmail.rows[0].email, craftedEmail);
+
+    const craftedLogins = [
+      { identifier: craftedUsername, password: "password1" },
+      { identifier: ownerName, password: craftedPassword },
+      { identifier: `${ownerName}@example.test`, password: `" OR "1"="1` },
+      { identifier: `${ownerName}' OR '1'='1`, password: "password1" },
+      { identifier: `missing'--@example.test`, password: "password1" }
+    ];
+    for (const attempt of craftedLogins) {
+      const result = await post("/auth/login", attempt, undefined, fingerprint("sql-login"));
+      assert.ok(result.status === 400 || result.status === 401);
+      assert.equal(result.body.accessToken, undefined);
+      assert.equal(result.body.refreshToken, undefined);
+      assert.equal(result.body.user, undefined);
+    }
+
+    const afterCount = await pool.query(`SELECT COUNT(*)::int AS n FROM casino.users`);
+    assert.equal(afterCount.rows[0].n, beforeCount.rows[0].n + 1);
+
+    const ownerLogin = await post(
+      "/auth/login",
+      { identifier: ownerName, password: "password1" },
+      undefined,
+      fingerprint("sql-owner-ok")
+    );
+    assert.equal(ownerLogin.status, 200);
+    assert.equal(ownerLogin.body.user?.id, owner.body.user?.id);
+    assert.equal(ownerLogin.body.user?.username, ownerName);
+    assert.notEqual(ownerLogin.body.user?.id, other.body.user?.id);
+
+    const otherLogin = await post(
+      "/auth/login",
+      { identifier: otherName, password: "password2" },
+      undefined,
+      fingerprint("sql-other-ok")
+    );
+    assert.equal(otherLogin.status, 200);
+    assert.equal(otherLogin.body.user?.id, other.body.user?.id);
+    assert.notEqual(otherLogin.body.user?.id, owner.body.user?.id);
+
+    const literalEmailLogin = await post(
+      "/auth/login",
+      { identifier: craftedEmail, password: "password1" },
+      undefined,
+      fingerprint("sql-email-ok")
+    );
+    assert.equal(literalEmailLogin.status, 200);
+    assert.equal(literalEmailLogin.body.user?.id, registerEmail.body.user?.id);
+    assert.equal(literalEmailLogin.body.user?.email, craftedEmail);
+    assert.notEqual(literalEmailLogin.body.user?.id, owner.body.user?.id);
+    assert.notEqual(literalEmailLogin.body.user?.id, other.body.user?.id);
+  });
+
+  test("returns markup in auth name and identifier fields as text", async () => {
+    const username = unique("xss");
+    const email = `ann"lee-${username}@example.test`;
+    const registered = await post(
+      "/auth/register",
+      { username, email, password: "password1" },
+      undefined,
+      fingerprint("xss-reg")
+    );
+    assert.equal(registered.status, 201);
+    assert.match(registered.contentType, /^application\/json\b/);
+    assert.equal(registered.body.user?.email, email);
+    assert.equal(registered.body.user?.username, username);
+    assert.equal(registered.body.user?.displayName, username);
+
+    const loggedIn = await post(
+      "/auth/login",
+      { identifier: email, password: "password1" },
+      undefined,
+      fingerprint("xss-login")
+    );
+    assert.equal(loggedIn.status, 200);
+    assert.match(loggedIn.contentType, /^application\/json\b/);
+    assert.equal(loggedIn.body.user?.email, email);
+    assert.equal(typeof loggedIn.body.user?.email, "string");
+    assert.equal(loggedIn.body.user?.displayName, username);
+
+    const subject = unique("xm");
+    const token = `google-xss-${subject}`;
+    const displayName = `<img src=x onerror=alert(1)>`;
+    mockOAuthHttp({
+      google: {
+        [token]: {
+          body: {
+            aud: "google-client-id.test",
+            iss: "https://accounts.google.com",
+            sub: subject,
+            email: `${subject}@example.test`,
+            name: displayName,
+            exp: Math.floor(Date.now() / 1000) + 3600
+          }
+        }
+      }
+    });
+    try {
+      const created = await post("/auth/oauth", { provider: "google", token });
+      assert.equal(created.status, 200);
+      assert.match(created.contentType, /^application\/json\b/);
+      assert.equal(created.body.user?.displayName, displayName);
+      assert.equal(typeof created.body.user?.displayName, "string");
+      assert.equal(created.body.user?.email, `${subject}@example.test`);
+
+      const stored = await pool.query(
+        `SELECT display_name, email FROM casino.users WHERE id = $1`,
+        [created.body.user?.id]
+      );
+      assert.equal(stored.rows[0].display_name, displayName);
+      assert.equal(stored.rows[0].email, `${subject}@example.test`);
+    } finally {
+      resetOAuthFetch();
     }
   });
 });
