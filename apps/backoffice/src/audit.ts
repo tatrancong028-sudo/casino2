@@ -62,3 +62,27 @@ export async function withAudit<T>(
   }
   return result;
 }
+
+export async function withAuditAsync<T>(
+  log: AuditSink,
+  meta: Omit<AuditWrite, "beforeValue" | "afterValue">,
+  readBefore: () => Promise<unknown>,
+  mutate: () => Promise<T>,
+  readAfter: (result: T) => Promise<unknown> | unknown,
+  undo: (beforeValue: unknown) => Promise<void>
+): Promise<T> {
+  const beforeValue = await readBefore();
+  const result = await mutate();
+  const afterValue = await readAfter(result);
+  try {
+    await log.append({
+      ...meta,
+      beforeValue,
+      afterValue
+    });
+  } catch (error) {
+    await undo(beforeValue);
+    throw error;
+  }
+  return result;
+}

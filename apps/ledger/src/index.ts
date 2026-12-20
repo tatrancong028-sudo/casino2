@@ -9,3 +9,12 @@ export function getHealth() {
 export function isAccountType(value: string): value is AccountType {
   return (ACCOUNT_TYPES as readonly string[]).includes(value);
 }
+
+export { LedgerError } from "./errors.js";
+export {
+  adminAdjust,
+  type AdjustDirection,
+  type AdminAdjustCommand,
+  type AdminAdjustResult,
+  type WalletSnapshot
+} from "./admin-adjust.js";
