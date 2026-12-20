@@ -159,7 +159,6 @@ export function startLottoCron(
   const timer = setInterval(() => {
     book.tick(now());
   }, intervalMs);
-  timer.unref?.();
   book.tick(now());
   return {
     stop: () => clearInterval(timer)

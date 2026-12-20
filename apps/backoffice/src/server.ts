@@ -6,6 +6,6 @@ if (!token) {
   throw new Error("ADMIN_INTERNAL_TOKEN is required to start the admin API");
 }
 
-const store = new AdminStore();
+const store = AdminStore.fromEnv();
 const server = await listenAdminServer(store, token);
 console.log("backoffice admin API listening", server.address());

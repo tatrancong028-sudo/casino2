@@ -101,12 +101,12 @@ export async function handleAdminRequest(
     }
     if (method === "POST" && url.pathname === "/admin/roles/assign") {
       const body = await readJson(req);
-      const result = store.assignRole(actor, String(body.userId ?? ""), String(body.role ?? ""));
+      const result = await store.assignRole(actor, String(body.userId ?? ""), String(body.role ?? ""));
       send(res, 200, result);
       return;
     }
     if (method === "GET" && url.pathname === "/admin/audit") {
-      send(res, 200, { entries: store.readAudit(actor) });
+      send(res, 200, { entries: await store.readAudit(actor) });
       return;
     }
     if (method === "GET" && url.pathname === "/admin/config") {
@@ -115,7 +115,7 @@ export async function handleAdminRequest(
     }
     if (method === "PATCH" && url.pathname === "/admin/config") {
       const body = await readJson(req);
-      send(res, 200, store.writeConfig(actor, body));
+      send(res, 200, await store.writeConfig(actor, body));
       return;
     }
     if (method === "GET" && url.pathname === "/admin/support/ping") {

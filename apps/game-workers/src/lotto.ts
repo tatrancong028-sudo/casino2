@@ -5,6 +5,7 @@ export {
   LottoPeriodBook,
   CutoffError,
   startLottoCron,
+  type CronHandle,
   type LottoPeriod,
   type LottoTicket
 } from "./lotto/periods.js";

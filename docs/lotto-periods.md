@@ -19,6 +19,8 @@ Vé nhận khi timestamp server **nhỏ hơn** cut-off. Đúng `16:05:00.000` th
 
 ## 2. Cronjob
 
+Process `apps/game-workers` gọi `startGameWorkers()` khi chạy entry `dist/index.js`. Cron `startLottoCron` tick mỗi giây:
+
 `LottoPeriodBook.tick(now)` và `startLottoCron`:
 
 1. Mở kỳ 3 miền trong ngày lúc 00:00 ICT.

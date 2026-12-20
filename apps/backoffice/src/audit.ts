@@ -14,11 +14,16 @@ export type AuditRecord = {
 
 export type AuditWrite = Omit<AuditRecord, "id" | "createdAt">;
 
-export class AuditLog {
+export type AuditSink = {
+  append(entry: AuditWrite): Promise<AuditRecord>;
+  list(): Promise<readonly AuditRecord[]>;
+};
+
+export class AuditLog implements AuditSink {
   readonly #rows: AuditRecord[] = [];
   #seq = 0;
 
-  append(entry: AuditWrite): AuditRecord {
+  async append(entry: AuditWrite): Promise<AuditRecord> {
     this.#seq += 1;
     const row: AuditRecord = {
       ...entry,
@@ -29,25 +34,31 @@ export class AuditLog {
     return row;
   }
 
-  list(): readonly AuditRecord[] {
+  async list(): Promise<readonly AuditRecord[]> {
     return this.#rows;
   }
 }
 
-export function withAudit<T>(
-  log: AuditLog,
+export async function withAudit<T>(
+  log: AuditSink,
   meta: Omit<AuditWrite, "beforeValue" | "afterValue">,
   readBefore: () => unknown,
   mutate: () => T,
-  readAfter: (result: T) => unknown
-): T {
+  readAfter: (result: T) => unknown,
+  undo: (beforeValue: unknown) => void
+): Promise<T> {
   const beforeValue = readBefore();
   const result = mutate();
   const afterValue = readAfter(result);
-  log.append({
-    ...meta,
-    beforeValue,
-    afterValue
-  });
+  try {
+    await log.append({
+      ...meta,
+      beforeValue,
+      afterValue
+    });
+  } catch (error) {
+    undo(beforeValue);
+    throw error;
+  }
   return result;
 }
