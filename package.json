@@ -21,7 +21,7 @@
     "start:api": "node apps/api-gateway/dist/server.js",
     "start:ws": "node apps/ws-gateway/dist/server.js",
     "start:pvp": "node apps/game-workers/dist/server.js",
-    "test": "npm run build && node --import tsx --test --test-concurrency=1 apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts apps/ws-gateway/test/*.test.ts apps/game-workers/test/*.test.ts"
+    "test": "npm run build && node --import tsx --test --test-concurrency=1 packages/shared/test/*.test.ts apps/ledger/test/*.test.ts apps/account/test/*.test.ts apps/api-gateway/test/*.test.ts apps/ws-gateway/test/*.test.ts apps/game-workers/test/*.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

@@ -22,7 +22,17 @@ export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
 }
 
-export { RoomError } from "./errors.js";
+export { BankerError, RoomError } from "./errors.js";
+export {
+  BANKER_MIN_STAKE_MULTIPLIER,
+  bankerMinXu,
+  createBaCayBankerManager,
+  type BaCayBankerManager,
+  type BaCayBankerManagerOptions,
+  type BaCayBankerReason,
+  type BaCayBankerState,
+  type BaCayHandInput
+} from "./ba-cay-banker.js";
 export {
   createRoomManager,
   DEFAULT_EMPTY_TTL_MS,

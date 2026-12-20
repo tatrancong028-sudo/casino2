@@ -43,3 +43,51 @@ export {
   type DbClient,
   type DbPool
 } from "./db.js";
+
+export {
+  csprngBytes,
+  csprngHex,
+  csprngInt,
+  csprngIntInclusive
+} from "./csprng.js";
+
+export {
+  BACCARAT_CUT_REMAINING,
+  BACCARAT_SHOE_DECKS,
+  DECK_36_SIZE,
+  DECK_52_SIZE,
+  Deck,
+  RANKS_36,
+  RANKS_52,
+  Shoe,
+  SUIT_CODES,
+  SUITS,
+  createDeck36,
+  createDeck52,
+  createShoeCards,
+  fisherYatesShuffle,
+  type Card,
+  type DeckKind,
+  type RandomInt,
+  type Rank,
+  type Rank36,
+  type Rank52,
+  type ShoeOptions,
+  type Suit
+} from "./deck.js";
+
+export {
+  BA_CAY_SUIT_LABELS,
+  BA_CAY_SUIT_ORDER,
+  BaCayScoreError,
+  baCayCardKey,
+  baCayHandBeats,
+  baCayPointValue,
+  compareBaCayCards,
+  compareBaCayHands,
+  isBaCayCard,
+  isBaCayRank,
+  scoreBaCayHand,
+  type BaCayCard,
+  type BaCayHandScore
+} from "./ba-cay.js";

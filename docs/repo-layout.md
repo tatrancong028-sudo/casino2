@@ -17,7 +17,7 @@ apps/
   backoffice/      CMS và quản trị
   game-workers/    Worker phiên, PvP, Slot, Lô Đề. FSM phiên: [`docs/session-fsm.md`](session-fsm.md). Room Manager: [`docs/pvp-rooms.md`](pvp-rooms.md)
 packages/
-  shared/          Kiểu dùng chung, health helper
+  shared/          Kiểu dùng chung, bộ bài, điểm Ba Cây, health helper
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI
 design/            Token và tài nguyên nhận diện
@@ -65,4 +65,4 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy khi c�
 1. Job `lint`
 2. Job `build`, gồm `docker compose config`
 3. Job `schema`, áp `db/schema/001_core.sql` lên PostgreSQL 16
-4. Job `test`, chạy test Auth, Ledger, WS Gateway, FSM phiên, và PvP Room Manager trên PostgreSQL 16 và Redis 7
+4. Job `test`, chạy test điểm Ba Cây, Auth, Ledger, WS Gateway, FSM phiên, PvP Room Manager và quản lý Chương trên PostgreSQL 16 và Redis 7
