@@ -127,6 +127,61 @@ export async function handleAdminRequest(
       return;
     }
 
+    if (method === "GET" && url.pathname === "/admin/players") {
+      send(
+        res,
+        200,
+        await store.searchPlayers(actor, {
+          id: url.searchParams.get("id") ?? undefined,
+          username: url.searchParams.get("username") ?? undefined,
+          ip: url.searchParams.get("ip") ?? undefined
+        })
+      );
+      return;
+    }
+
+    const playerMatch = url.pathname.match(
+      /^\/admin\/players\/([^/]+)(?:\/(history|lock|unlock|coins))?$/
+    );
+    if (playerMatch) {
+      const playerId = decodeURIComponent(playerMatch[1] ?? "");
+      const action = playerMatch[2];
+      if (method === "GET" && !action) {
+        send(res, 200, await store.getPlayer(actor, playerId));
+        return;
+      }
+      if (method === "GET" && action === "history") {
+        send(res, 200, await store.playerHistory(actor, playerId));
+        return;
+      }
+      if (method === "POST" && action === "lock") {
+        const body = await readJson(req);
+        send(res, 200, await store.lockPlayer(actor, playerId, String(body.reason ?? "")));
+        return;
+      }
+      if (method === "POST" && action === "unlock") {
+        const body = await readJson(req);
+        send(res, 200, await store.unlockPlayer(actor, playerId, String(body.reason ?? "")));
+        return;
+      }
+      if (method === "POST" && action === "coins") {
+        const body = await readJson(req);
+        const headerKey = header(req, "idempotency-key");
+        send(
+          res,
+          200,
+          await store.adjustPlayerCoins(actor, playerId, {
+            direction: String(body.direction ?? ""),
+            amount: body.amount,
+            idempotencyKey: String(body.idempotencyKey ?? headerKey ?? ""),
+            reason: String(body.reason ?? ""),
+            currency: body.currency === undefined ? undefined : String(body.currency)
+          })
+        );
+        return;
+      }
+    }
+
     send(res, 404, { error: "not found" });
   } catch (error) {
     const status =

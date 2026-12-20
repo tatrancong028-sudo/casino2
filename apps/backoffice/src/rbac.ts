@@ -12,6 +12,9 @@ export const ADMIN_PERMISSIONS = [
   "admin.roles.read",
   "admin.audit.read",
   "player.support",
+  "player.read",
+  "player.lock",
+  "player.coins.adjust",
   "game.config.write",
   "game.config.read",
   "risk.read"
@@ -24,11 +27,12 @@ const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
   OPERATOR: [
     "admin.roles.read",
     "admin.audit.read",
+    "player.read",
     "game.config.write",
     "game.config.read"
   ],
-  CSKH: ["player.support", "game.config.read"],
-  RISK_ANALYST: ["admin.audit.read", "game.config.read", "risk.read"]
+  CSKH: ["player.support", "player.read", "player.lock", "game.config.read"],
+  RISK_ANALYST: ["admin.audit.read", "player.read", "game.config.read", "risk.read"]
 };
 
 export type AdminPrincipal = {
