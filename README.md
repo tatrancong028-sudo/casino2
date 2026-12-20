@@ -19,6 +19,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T27 | FSM phiên BETTING → LOCKING → REVEALING → PAYOUT | [docs/session-fsm.md](docs/session-fsm.md), [apps/game-workers](apps/game-workers) |
 | CORE-T28 | Room Manager và matchmaking PvP | [docs/pvp-rooms.md](docs/pvp-rooms.md), [apps/game-workers](apps/game-workers) |
+| 3C-T03 | Bộ máy tính điểm Ba Cây và so bài | [docs/ba-cay-score.md](docs/ba-cay-score.md) |
+| 3C-T04 | Quản lý Chương Ba Cây | [docs/ba-cay-banker.md](docs/ba-cay-banker.md) |
 
 ## Môi trường dev
 

@@ -16,7 +16,17 @@ export {
   type RoomStatus,
   type SweepResult
 } from "./rooms.js";
-export { RoomError } from "./errors.js";
+export { BankerError, RoomError } from "./errors.js";
+export {
+  BANKER_MIN_STAKE_MULTIPLIER,
+  bankerMinXu,
+  createBaCayBankerManager,
+  type BaCayBankerManager,
+  type BaCayBankerManagerOptions,
+  type BaCayBankerReason,
+  type BaCayBankerState,
+  type BaCayHandInput
+} from "./ba-cay-banker.js";
 export {
   isPvpGame,
   listStakeLevels,
