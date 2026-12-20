@@ -58,3 +58,28 @@ export {
   type FairVerifyInput,
   type FairVerifyResult
 } from "./provably-fair.js";
+
+export {
+  BACCARAT_CUT_REMAINING,
+  BACCARAT_SHOE_DECKS,
+  DECK_36_SIZE,
+  DECK_52_SIZE,
+  Deck,
+  RANKS_36,
+  RANKS_52,
+  Shoe,
+  SUIT_CODES,
+  SUITS,
+  createDeck36,
+  createDeck52,
+  createShoeCards,
+  fisherYatesShuffle,
+  type Card,
+  type DeckKind,
+  type RandomInt,
+  type Rank,
+  type Rank36,
+  type Rank52,
+  type ShoeOptions,
+  type Suit
+} from "./deck.js";
