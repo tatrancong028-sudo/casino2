@@ -19,6 +19,7 @@ apps/
 packages/
   shared/          Kiểu dùng chung, health helper, envelope WS, time-offset
   ws-client/       Client reconnect, hydrate bàn, đồng bộ đồng hồ
+  ws-sdk/          SDK WebSocket dùng chung cho 9 game
 db/schema/         SQL lõi CORE-T02
 docs/              HLD, ERD, ledger, UI, staging
 design/            Token và tài nguyên nhận diện

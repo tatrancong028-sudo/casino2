@@ -24,6 +24,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T21 | Redis Pub/Sub user, bàn, toàn server | [docs/ws-gateway.md](docs/ws-gateway.md), [apps/ws-gateway](apps/ws-gateway) |
 | CORE-T22 | Envelope JSON và mã lỗi dùng chung | [docs/ws-protocol.md](docs/ws-protocol.md), [packages/shared](packages/shared) |
 | CORE-T23 | Reconnect, hydrate bàn, đồng bộ đồng hồ | [docs/ws-reconnect.md](docs/ws-reconnect.md), [packages/ws-client](packages/ws-client) |
+| CORE-T24 | SDK WebSocket dùng chung cho 9 game | [docs/ws-sdk.md](docs/ws-sdk.md), [packages/ws-sdk](packages/ws-sdk) |
 | CORE-T52 | Staging/Production, SSL, CDN, WAF, backup DB | [docs/staging.md](docs/staging.md) |
 
 ## Môi trường dev
