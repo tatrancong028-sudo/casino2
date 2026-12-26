@@ -62,3 +62,11 @@ export {
   type WsErrorPayload,
   type WsEvent
 } from "./protocol.js";
+
+export {
+  computeTimeOffset,
+  isClockSample,
+  serverNow,
+  type ClockOffset,
+  type ClockSample
+} from "./clock.js";

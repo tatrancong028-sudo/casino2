@@ -17,6 +17,10 @@ export {
   isWsErrorCode,
   parseEnvelope,
   parseEnvelopeJson,
+  computeTimeOffset,
+  serverNow,
+  type ClockOffset,
+  type ClockSample,
   type WsEnvelope,
   type WsErrorCode,
   type WsErrorPayload,
@@ -44,3 +48,13 @@ export {
   type FanoutTarget,
   type RedisBus
 } from "./pubsub.js";
+export {
+  createRoomStateStore,
+  TABLE_STATE_PREFIX,
+  USER_ROOMS_PREFIX,
+  USER_ROOMS_TTL_SECONDS,
+  tableStateKey,
+  userRoomsKey,
+  type RoomStateStore,
+  type TableSnapshot
+} from "./state.js";

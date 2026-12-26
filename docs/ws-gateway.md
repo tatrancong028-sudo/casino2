@@ -1,4 +1,4 @@
-# CORE-T20 / CORE-T21 / CORE-T22 — WebSocket Gateway, JWT, heartbeat, Redis Pub/Sub, envelope
+# CORE-T20 / CORE-T21 / CORE-T22 / CORE-T23 — WebSocket Gateway, JWT, heartbeat, Redis Pub/Sub, envelope, reconnect
 
 WS Gateway mở kết nối realtime cho sảnh và game. Xu ảo. Gateway không trừ xu và không có thanh toán tiền thật.
 
@@ -70,6 +70,10 @@ Hai instance cùng Redis: tin publish từ instance nào cũng tới client trê
 
 Bản tin ứng dụng dùng envelope `{ event, payload, seq_id, server_time }`. Mã lỗi dùng chung nằm trong [`docs/ws-protocol.md`](ws-protocol.md). JSON là đủ. Heartbeat `ping` / `pong` giữ nguyên.
 
-## 7. Việc task này chưa làm
+## 7. Reconnect, hydration, clock (CORE-T23)
 
-- Reconnect và SDK client: CORE-T23, CORE-T24
+Mất mạng: client `@casino/ws-client` nối lại, đọc `connected.rooms`, `join` lại bàn, nhận `hydrated`. Time-offset tính từ `time_sync` / `time_synced`. Chi tiết: [`docs/ws-reconnect.md`](ws-reconnect.md).
+
+## 8. Việc task này chưa làm
+
+- SDK client đầy đủ: CORE-T24
