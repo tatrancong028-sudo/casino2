@@ -10,8 +10,35 @@ import {
   verifyAccessToken
 } from "@casino/account";
 import { getHealth as ledgerHealth, LedgerError } from "@casino/ledger";
+import {
+  LottoTicketError,
+  cancelTicket,
+  getTicket,
+  listOpenPeriods,
+  placeTicket
+} from "@casino/game-workers";
 import { getHealth } from "./index.js";
 import { bearerToken, clientIp, readJson, send } from "./http.js";
+
+async function requireUserId(req: IncomingMessage): Promise<string> {
+  const token = bearerToken(req);
+  if (!token) {
+    throw new AuthError("UNAUTHORIZED", "Access token is required", 401);
+  }
+  try {
+    return (await verifyAccessToken(token)).sub;
+  } catch {
+    throw new AuthError("UNAUTHORIZED", "Access token is invalid", 401);
+  }
+}
+
+function ticketIdFromPath(url: string, suffix = ""): string | undefined {
+  const path = url.split("?")[0] ?? url;
+  const pattern = suffix
+    ? new RegExp(`^/lotto/tickets/([0-9a-fA-F-]{36})${suffix}$`)
+    : /^\/lotto\/tickets\/([0-9a-fA-F-]{36})$/;
+  return pattern.exec(path)?.[1];
+}
 
 export function createApiServer(pool: DbPool = createPool()) {
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
@@ -81,9 +108,43 @@ export function createApiServer(pool: DbPool = createPool()) {
         return;
       }
 
+      if (req.method === "GET" && (url === "/lotto/periods" || url.startsWith("/lotto/periods?"))) {
+        await requireUserId(req);
+        send(res, 200, { periods: await listOpenPeriods(pool, new Date()) });
+        return;
+      }
+
+      if (req.method === "POST" && url === "/lotto/tickets") {
+        const userId = await requireUserId(req);
+        const body = await readJson(req);
+        const ticket = await placeTicket(pool, {
+          userId,
+          periodId: String(body.periodId ?? ""),
+          station: body.station,
+          idempotencyKey: String(body.idempotencyKey ?? ""),
+          lines: body.lines
+        });
+        send(res, ticket.replayed ? 200 : 201, ticket);
+        return;
+      }
+
+      const cancelId = req.method === "POST" ? ticketIdFromPath(url, "/cancel") : undefined;
+      if (cancelId) {
+        const userId = await requireUserId(req);
+        send(res, 200, await cancelTicket(pool, { ticketId: cancelId, userId }));
+        return;
+      }
+
+      const readId = req.method === "GET" ? ticketIdFromPath(url) : undefined;
+      if (readId) {
+        const userId = await requireUserId(req);
+        send(res, 200, await getTicket(pool, readId, userId));
+        return;
+      }
+
       send(res, 404, { error: "NOT_FOUND" });
     } catch (error) {
-      if (error instanceof AuthError || error instanceof LedgerError) {
+      if (error instanceof AuthError || error instanceof LedgerError || error instanceof LottoTicketError) {
         send(res, error.status, { error: error.code, message: error.message });
         return;
       }

@@ -1,4 +1,6 @@
+import { pathToFileURL } from "node:url";
 import { GAME_CODES, health, type GameCode } from "@casino/shared";
+import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
 export const serviceName = "game-workers";
 
@@ -8,6 +10,10 @@ export const workerGroups = {
   slot: ["slot"],
   lotto: ["lo-de"]
 } as const satisfies Record<string, readonly GameCode[]>;
+
+export const lottoBook = new LottoPeriodBook();
+
+let lottoCron: CronHandle | undefined;
 
 export function getHealth() {
   return health(serviceName);
@@ -19,4 +25,38 @@ export function gamesForWorker(group: keyof typeof workerGroups): readonly GameC
 
 export function isGameCode(value: string): value is GameCode {
   return (GAME_CODES as readonly string[]).includes(value);
+}
+
+export {
+  LottoTicketError,
+  cancelTicket,
+  ensureLottoPeriods,
+  getTicket,
+  listOpenPeriods,
+  placeTicket
+} from "./lotto.js";
+
+
+/** Starts the Lô Đề open/cut-off cron for this process. */
+export function startGameWorkers(): CronHandle {
+  if (!lottoCron) {
+    lottoCron = startLottoCron(lottoBook);
+  }
+  return lottoCron;
+}
+
+export function stopGameWorkers(): void {
+  lottoCron?.stop();
+  lottoCron = undefined;
+}
+
+function isProcessEntry(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(entry).href;
+}
+
+if (isProcessEntry()) {
+  startGameWorkers();
+  console.log("game-workers lotto cron started");
 }
