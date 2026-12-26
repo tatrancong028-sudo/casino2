@@ -139,6 +139,19 @@ describe("CORE-T10 auth client", () => {
     assert.equal(deviceCalls, 2);
   });
 
+  test("keeps markup in a stored display name as the same text", () => {
+    const store = memoryStore();
+    const displayName = `<img src=x onerror=alert(1)>`;
+    const session = sampleSession("access-xss", "refresh-xss");
+    session.user.displayName = displayName;
+    session.user.email = `ann"lee@example.test`;
+    writeSession(store, session);
+    const stored = readSession(store);
+    assert.equal(stored?.user.displayName, displayName);
+    assert.equal(stored?.user.email, `ann"lee@example.test`);
+    assert.equal(typeof stored?.user.displayName, "string");
+  });
+
   test("private routes redirect to login when there is no session", () => {
     const store = memoryStore();
     const blocked = resolveRoute("/sanh", "", store);
