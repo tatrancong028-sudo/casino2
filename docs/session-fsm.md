@@ -58,7 +58,7 @@ WS Gateway đã subscribe kênh bàn và gửi tin tới thành viên bàn trên
 ## 4. Việc task này chưa làm
 
 - FSM và luật từng game còn lại: BC-T05
-- Đặt cược, cân cửa, trần cược
+- Đặt cược, cân cửa, trần cược cho game còn lại. Tài Xỉu: [`docs/tai-xiu-bets.md`](tai-xiu-bets.md)
 - CSPRNG / Provably Fair lúc REVEALING cho Baccarat
-- Lock / payout trên Ledger
+- Payout trên Ledger
 - Envelope JSON chuẩn CORE-T22

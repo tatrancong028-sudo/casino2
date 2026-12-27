@@ -42,6 +42,30 @@ function bauCuaTableRoute(path: string): { tableId: string; action?: "bets" | "r
   };
 }
 
+function gameWorkersUrl(): string {
+  return process.env.GAME_WORKERS_URL ?? "http://127.0.0.1:3003";
+}
+
+async function proxyTaiXiu(req: IncomingMessage, res: ServerResponse, url: string) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(Buffer.from(chunk));
+  const headers: Record<string, string> = {};
+  if (typeof req.headers.authorization === "string") {
+    headers.authorization = req.headers.authorization;
+  }
+  if (typeof req.headers["content-type"] === "string") {
+    headers["content-type"] = req.headers["content-type"];
+  }
+  const upstream = await fetch(`${gameWorkersUrl()}${url}`, {
+    method: req.method,
+    headers,
+    body: req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks)
+  });
+  const text = await upstream.text();
+  res.writeHead(upstream.status, { "content-type": "application/json" });
+  res.end(text);
+}
+
 export function createApiServer(pool: DbPool = createPool(), options: ApiServerOptions = {}) {
   const injected = options.bauCua;
   const bauCuaTables = async (): Promise<BauCuaTables> => {
@@ -52,6 +76,11 @@ export function createApiServer(pool: DbPool = createPool(), options: ApiServerO
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const path = requestPath(req.url);
+
+      if (path.startsWith("/games/tai-xiu/")) {
+        await proxyTaiXiu(req, res, req.url ?? path);
+        return;
+      }
 
       if (req.method === "GET" && path === "/health") {
         send(res, 200, {
