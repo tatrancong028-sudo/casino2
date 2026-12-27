@@ -1,6 +1,8 @@
+import { createBauCuaSessionFsm, type BauCuaSessionFsm } from "./bau-cua.js";
 import {
   HOUSE_SESSION_GAMES,
   createHouseSessionFsm,
+  type AbstractSessionFsm,
   type HouseSessionFsm,
   type HouseSessionGame
 } from "./session-fsm.js";
@@ -12,6 +14,11 @@ export function createHouseWorkerSession(
   game: HouseSessionGame,
   tableId: string,
   sessionId?: string
-): HouseSessionFsm {
+): HouseSessionFsm | BauCuaSessionFsm {
+  if (game === "bau-cua") {
+    return createBauCuaSessionFsm({ tableId, sessionId });
+  }
   return createHouseSessionFsm({ game, tableId, sessionId });
 }
+
+export type HouseWorkerSession = AbstractSessionFsm;

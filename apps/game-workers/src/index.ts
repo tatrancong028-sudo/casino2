@@ -83,7 +83,40 @@ export {
   type PvpWorker,
   type PvpWorkerOptions
 } from "./worker.js";
-export { createHouseWorkerSession, games as houseGames, workerName as houseWorkerName } from "./house.js";
+export {
+  createHouseWorkerSession,
+  games as houseGames,
+  workerName as houseWorkerName,
+  type HouseWorkerSession
+} from "./house.js";
+export {
+  BAU_CUA_FACES,
+  BAU_CUA_MULTIPLIERS,
+  BAU_CUA_MULTIPLIER_ROLL_MAX,
+  BAU_CUA_MULTIPLIER_TABLE,
+  DEFAULT_BAU_CUA_MULTIPLIER_ENABLED,
+  BauCuaError,
+  BauCuaSessionFsm,
+  commitRoundOutcome,
+  countFaces,
+  createBauCuaSessionFsm,
+  csprng,
+  faceName,
+  isBauCuaFace,
+  multiplierFromRoll,
+  rollDice,
+  rollFace,
+  rollMultiplier,
+  type BauCuaConfig,
+  type BauCuaDice,
+  type BauCuaErrorCode,
+  type BauCuaFace,
+  type BauCuaFaceName,
+  type BauCuaMultiplier,
+  type BauCuaOutcome,
+  type BauCuaRng,
+  type BauCuaSessionOptions
+} from "./bau-cua.js";
 export {
   createSessionBroadcaster,
   redisUrl,

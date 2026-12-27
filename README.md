@@ -23,6 +23,8 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | 3C-T04 | Quản lý Chương Ba Cây | [docs/ba-cay-banker.md](docs/ba-cay-banker.md) |
 | PK-T01 | Đặc tả Poker Texas Hold'em | [docs/games/poker.md](docs/games/poker.md) |
 | PK-T05 | FSM bàn Poker | [docs/poker-fsm.md](docs/poker-fsm.md), [apps/game-workers/src/poker](apps/game-workers/src/poker) |
+| BCU-T01 | Đặc tả luật Bầu Cua | [docs/games/bau-cua.md](docs/games/bau-cua.md) |
+| BCU-T03 | Session FSM Bầu Cua và CSPRNG 3 xúc xắc | [docs/bau-cua-fsm.md](docs/bau-cua-fsm.md), [apps/game-workers](apps/game-workers) |
 
 ## Môi trường dev
 
