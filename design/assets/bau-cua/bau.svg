@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bầu">
+  <defs>
+    <radialGradient id="bauBody" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#7EE0B0"/>
+      <stop offset="0.55" stop-color="#2FBF8A"/>
+      <stop offset="1" stop-color="#157A56"/>
+    </radialGradient>
+    <linearGradient id="bauLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9BE7A8"/>
+      <stop offset="1" stop-color="#2F8A4A"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="118" rx="28" ry="5" fill="#07140F" opacity=".35"/>
+  <path d="M64 22c-8 2-10 10-8 16" fill="none" stroke="#8A6230" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 20c10-10 28-6 30 6-12 2-22 8-28 16-2-8-4-16-2-22z" fill="url(#bauLeaf)"/>
+  <path d="M70 28c8-2 16 0 20 6" fill="none" stroke="#F4EFE4" stroke-width="2" opacity=".45"/>
+  <path d="M64 34c22 0 36 16 36 40 0 26-16 42-36 42S28 100 28 74c0-24 14-40 36-40z" fill="url(#bauBody)"/>
+  <path d="M46 58c4 18 8 32 8 48" fill="none" stroke="#0F3D2E" stroke-width="3" opacity=".28"/>
+  <path d="M82 58c-4 18-8 32-8 48" fill="none" stroke="#0F3D2E" stroke-width="3" opacity=".28"/>
+  <ellipse cx="48" cy="62" rx="10" ry="16" fill="#F4EFE4" opacity=".28"/>
+  <circle cx="52" cy="72" r="5.5" fill="#12151C"/>
+  <circle cx="76" cy="72" r="5.5" fill="#12151C"/>
+  <circle cx="53.6" cy="70.4" r="1.8" fill="#F4EFE4"/>
+  <circle cx="77.6" cy="70.4" r="1.8" fill="#F4EFE4"/>
+  <path d="M54 86c6 8 14 8 20 0" fill="none" stroke="#0A2A20" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="44" cy="84" r="4" fill="#E25B67" opacity=".55"/>
+  <circle cx="84" cy="84" r="4" fill="#E25B67" opacity=".55"/>
+</svg>

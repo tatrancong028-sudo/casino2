@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 72" role="img" aria-label="Đèn lồng">
+  <path d="M24 4v8" stroke="#E2B84A" stroke-width="2"/>
+  <rect x="16" y="10" width="16" height="6" rx="2" fill="#E2B84A"/>
+  <ellipse cx="24" cy="36" rx="16" ry="20" fill="#C23B4A"/>
+  <ellipse cx="24" cy="36" rx="10" ry="16" fill="#E25B67"/>
+  <path d="M10 28h28M10 36h28M10 44h28" stroke="#F0C75E" stroke-width="1.4" opacity=".7"/>
+  <rect x="18" y="54" width="12" height="5" rx="2" fill="#E2B84A"/>
+  <path d="M24 59v8" stroke="#E2B84A" stroke-width="2"/>
+  <circle cx="24" cy="68" r="2" fill="#F0C75E"/>
+</svg>
