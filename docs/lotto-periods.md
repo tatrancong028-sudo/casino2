@@ -38,4 +38,4 @@ API đặt vé đầy đủ là LD-T05. Task này chỉ cổng nhận/hủy theo
 
 ## 4. Việc chưa làm
 
-Sinh kết quả (LD-T04), API đặt vé (LD-T05), settlement (LD-T07).
+Sinh kết quả quay nhanh và nhập/duyệt KQXS: [`docs/lotto-draw.md`](lotto-draw.md) (LD-T04). API đặt vé (LD-T05), settlement (LD-T07).

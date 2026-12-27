@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { LottoResultBook, type LottoResultStore } from "@casino/shared";
 import {
   isBeforeCutoff,
   windowsToEnsure,
   type LottoProduct,
   type PeriodWindow
 } from "./schedule.js";
+import { drawDueFastPeriods } from "./draw.js";
 
 export type LottoPeriodStatus = "OPEN" | "CUTOFF" | "RESULTED" | "SETTLING" | "SETTLED" | "VOID";
 
@@ -66,6 +68,21 @@ export class LottoPeriodBook {
       status
     };
     this.#periods.set(key, period);
+    return period;
+  }
+
+  markResulted(periodId: string): LottoPeriod {
+    const period = this.getPeriodById(periodId);
+    if (!period) {
+      throw new CutoffError("period not found");
+    }
+    if (period.status === "RESULTED") {
+      return period;
+    }
+    if (period.status !== "CUTOFF") {
+      throw new CutoffError("period must be CUTOFF before results");
+    }
+    period.status = "RESULTED";
     return period;
   }
 
@@ -150,16 +167,28 @@ export type CronHandle = {
   stop: () => void;
 };
 
-/** Cronjob: mỗi giây mở kỳ mới và đóng sổ theo đồng hồ server. */
+/** Cronjob: mỗi giây mở kỳ mới, đóng sổ, rồi sinh kết quả quay nhanh đã tới giờ quay. */
 export function startLottoCron(
   book: LottoPeriodBook,
   intervalMs = 1000,
-  now: () => Date = () => new Date()
+  now: () => Date = () => new Date(),
+  results: LottoResultStore = new LottoResultBook()
 ): CronHandle {
+  let running = false;
+  const run = async (at: Date): Promise<void> => {
+    if (running) return;
+    running = true;
+    try {
+      book.tick(at);
+      await drawDueFastPeriods(book, results, at);
+    } finally {
+      running = false;
+    }
+  };
   const timer = setInterval(() => {
-    book.tick(now());
+    void run(now());
   }, intervalMs);
-  book.tick(now());
+  void run(now());
   return {
     stop: () => clearInterval(timer)
   };

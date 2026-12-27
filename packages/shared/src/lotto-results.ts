@@ -1,0 +1,230 @@
+import {
+  generateFastDrawBoard,
+  isFastProduct,
+  isLottoProduct,
+  normalizeStation,
+  parsePrizeBoard,
+  prizeStructureFor,
+  type DigitSource,
+  type LottoProduct,
+  type PrizeBoard
+} from "./lotto-prizes.js";
+
+export const LOTTO_RESULT_SOURCES = ["csprng", "admin_enter", "admin_sync"] as const;
+export type LottoResultSource = (typeof LOTTO_RESULT_SOURCES)[number];
+
+export const LOTTO_APPROVAL_STATUSES = ["pending", "approved"] as const;
+export type LottoApprovalStatus = (typeof LOTTO_APPROVAL_STATUSES)[number];
+
+export type LottoResultRecord = {
+  product: LottoProduct;
+  periodKey: string;
+  station: string;
+  source: LottoResultSource;
+  approvalStatus: LottoApprovalStatus;
+  prizes: PrizeBoard;
+  sourceRef?: string;
+  enteredBy?: string;
+  approvedBy?: string;
+  createdAt: string;
+  approvedAt?: string;
+};
+
+export type LottoResultKey = {
+  product: LottoProduct;
+  periodKey: string;
+  station?: string;
+};
+
+export type LottoResultStore = {
+  get(query: LottoResultKey): Promise<LottoResultRecord | undefined>;
+  list(filter?: { product?: LottoProduct; periodKey?: string }): Promise<LottoResultRecord[]>;
+  recordFastDraw(input: {
+    product: "FAST_1M" | "FAST_5M";
+    periodKey: string;
+    now?: Date;
+    nextDigit?: DigitSource;
+  }): Promise<LottoResultRecord>;
+  enterRegionResult(input: {
+    product: string;
+    periodKey: string;
+    station?: string;
+    prizes: unknown;
+    source: "admin_enter" | "admin_sync";
+    sourceRef?: string;
+    actorUserId: string;
+    now?: Date;
+  }): Promise<LottoResultRecord>;
+  approveRegionResult(input: {
+    product: string;
+    periodKey: string;
+    station?: string;
+    actorUserId: string;
+    now?: Date;
+  }): Promise<LottoResultRecord>;
+  restore(query: LottoResultKey, snapshot: LottoResultRecord | null): Promise<void>;
+};
+
+export function lottoHttpError(message: string, statusCode: number): Error & { statusCode: number } {
+  const error = new Error(message) as Error & { statusCode: number };
+  error.statusCode = statusCode;
+  return error;
+}
+
+export function requireLottoProduct(value: string): LottoProduct {
+  if (!isLottoProduct(value)) {
+    throw lottoHttpError("unknown lotto product", 400);
+  }
+  return value;
+}
+
+export function requirePeriodKey(value: string): string {
+  const periodKey = value.trim();
+  if (!periodKey) {
+    throw lottoHttpError("periodKey is required", 400);
+  }
+  return periodKey;
+}
+
+function cloneRecord(record: LottoResultRecord): LottoResultRecord {
+  return structuredClone(record);
+}
+
+/**
+ * In-process bảng kết quả cho unit test.
+ * Runtime dùng PgLottoResultStore trên casino.lotto_results.
+ */
+export class LottoResultBook implements LottoResultStore {
+  readonly #rows = new Map<string, LottoResultRecord>();
+
+  #key(product: LottoProduct, periodKey: string, station: string): string {
+    return `${product}:${periodKey}:${station}`;
+  }
+
+  async get(query: LottoResultKey): Promise<LottoResultRecord | undefined> {
+    const product = requireLottoProduct(query.product);
+    const periodKey = requirePeriodKey(query.periodKey);
+    const station = normalizeStation(product, query.station);
+    const row = this.#rows.get(this.#key(product, periodKey, station));
+    return row ? cloneRecord(row) : undefined;
+  }
+
+  async list(filter?: { product?: LottoProduct; periodKey?: string }): Promise<LottoResultRecord[]> {
+    return [...this.#rows.values()]
+      .filter((row) => (filter?.product ? row.product === filter.product : true))
+      .filter((row) => (filter?.periodKey ? row.periodKey === filter.periodKey : true))
+      .map(cloneRecord);
+  }
+
+  async recordFastDraw(input: {
+    product: "FAST_1M" | "FAST_5M";
+    periodKey: string;
+    now?: Date;
+    nextDigit?: DigitSource;
+  }): Promise<LottoResultRecord> {
+    const product = input.product;
+    const periodKey = requirePeriodKey(input.periodKey);
+    const station = normalizeStation(product, "FAST");
+    const key = this.#key(product, periodKey, station);
+    const existing = this.#rows.get(key);
+    if (existing) {
+      return cloneRecord(existing);
+    }
+    const now = input.now ?? new Date();
+    const record: LottoResultRecord = {
+      product,
+      periodKey,
+      station,
+      source: "csprng",
+      approvalStatus: "approved",
+      prizes: generateFastDrawBoard(input.nextDigit),
+      createdAt: now.toISOString(),
+      approvedAt: now.toISOString()
+    };
+    this.#rows.set(key, record);
+    return cloneRecord(record);
+  }
+
+  async enterRegionResult(input: {
+    product: string;
+    periodKey: string;
+    station?: string;
+    prizes: unknown;
+    source: "admin_enter" | "admin_sync";
+    sourceRef?: string;
+    actorUserId: string;
+    now?: Date;
+  }): Promise<LottoResultRecord> {
+    const product = requireLottoProduct(input.product);
+    if (isFastProduct(product)) {
+      throw lottoHttpError("fast draws are generated by CSPRNG and cannot be entered by admin", 409);
+    }
+    const periodKey = requirePeriodKey(input.periodKey);
+    const station = normalizeStation(product, input.station);
+    const key = this.#key(product, periodKey, station);
+    const existing = this.#rows.get(key);
+    if (existing?.approvalStatus === "approved") {
+      throw lottoHttpError("approved result cannot be replaced", 409);
+    }
+    const prizes = parsePrizeBoard(prizeStructureFor(product), input.prizes);
+    const now = input.now ?? new Date();
+    const record: LottoResultRecord = {
+      product,
+      periodKey,
+      station,
+      source: input.source,
+      approvalStatus: "pending",
+      prizes,
+      sourceRef: input.sourceRef,
+      enteredBy: input.actorUserId,
+      createdAt: existing?.createdAt ?? now.toISOString()
+    };
+    this.#rows.set(key, record);
+    return cloneRecord(record);
+  }
+
+  async approveRegionResult(input: {
+    product: string;
+    periodKey: string;
+    station?: string;
+    actorUserId: string;
+    now?: Date;
+  }): Promise<LottoResultRecord> {
+    const product = requireLottoProduct(input.product);
+    if (isFastProduct(product)) {
+      throw lottoHttpError("fast draws are approved by the CSPRNG draw engine", 409);
+    }
+    const periodKey = requirePeriodKey(input.periodKey);
+    const station = normalizeStation(product, input.station);
+    const key = this.#key(product, periodKey, station);
+    const existing = this.#rows.get(key);
+    if (!existing) {
+      throw lottoHttpError("result not found", 404);
+    }
+    if (existing.approvalStatus === "approved") {
+      return cloneRecord(existing);
+    }
+    parsePrizeBoard(prizeStructureFor(product), existing.prizes);
+    const now = input.now ?? new Date();
+    existing.approvalStatus = "approved";
+    existing.approvedBy = input.actorUserId;
+    existing.approvedAt = now.toISOString();
+    return cloneRecord(existing);
+  }
+
+  async isApproved(query: LottoResultKey): Promise<boolean> {
+    return (await this.get(query))?.approvalStatus === "approved";
+  }
+
+  async restore(query: LottoResultKey, snapshot: LottoResultRecord | null): Promise<void> {
+    const product = requireLottoProduct(query.product);
+    const periodKey = requirePeriodKey(query.periodKey);
+    const station = normalizeStation(product, query.station);
+    const key = this.#key(product, periodKey, station);
+    if (!snapshot) {
+      this.#rows.delete(key);
+      return;
+    }
+    this.#rows.set(key, cloneRecord(snapshot));
+  }
+}
