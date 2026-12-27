@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 const UI_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "ui");
+const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const DESIGN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "design");
 
 const UI_FILES: Record<string, { file: string; type: string }> = {
@@ -13,7 +14,16 @@ const UI_FILES: Record<string, { file: string; type: string }> = {
   "/ui/index.html": { file: join(UI_ROOT, "index.html"), type: "text/html; charset=utf-8" },
   "/ui/app.css": { file: join(UI_ROOT, "app.css"), type: "text/css; charset=utf-8" },
   "/ui/app.js": { file: join(UI_ROOT, "app.js"), type: "text/javascript; charset=utf-8" },
-  "/design/tokens.css": { file: join(DESIGN_ROOT, "tokens.css"), type: "text/css; charset=utf-8" }
+  "/design/tokens.css": { file: join(DESIGN_ROOT, "tokens.css"), type: "text/css; charset=utf-8" },
+  "/games": { file: join(PUBLIC_DIR, "index.html"), type: "text/html; charset=utf-8" },
+  "/games/": { file: join(PUBLIC_DIR, "index.html"), type: "text/html; charset=utf-8" },
+  "/games/index.html": { file: join(PUBLIC_DIR, "index.html"), type: "text/html; charset=utf-8" },
+  "/games/app.css": { file: join(PUBLIC_DIR, "app.css"), type: "text/css; charset=utf-8" },
+  "/games/app.js": { file: join(PUBLIC_DIR, "app.js"), type: "text/javascript; charset=utf-8" },
+  "/games/mascot-cat.svg": {
+    file: join(DESIGN_ROOT, "assets", "mascots", "mascot-cat.svg"),
+    type: "image/svg+xml"
+  }
 };
 
 export function isUiPath(pathname: string): boolean {
