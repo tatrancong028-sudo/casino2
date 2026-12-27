@@ -42,3 +42,5 @@ Trước cut-off, `POST /lotto/tickets/{id}/cancel` hoàn 100% xu đã Lock qua 
 | POST | `/lotto/tickets` | Validate, tính xu, Lock, nhận vé |
 | GET | `/lotto/tickets/{id}` | Vé của user |
 | POST | `/lotto/tickets/{id}/cancel` | Hủy trước cut-off, hoàn xu |
+
+Màn chọn số LD-T08 gọi các endpoint này: [`docs/ui/lo-de.md`](ui/lo-de.md).
