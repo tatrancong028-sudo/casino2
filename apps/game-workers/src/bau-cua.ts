@@ -1,8 +1,10 @@
 import { randomInt } from "node:crypto";
 import {
   AbstractSessionFsm,
+  isSessionPhase,
   type SessionFsmOptions,
-  type SessionPhase
+  type SessionPhase,
+  type SessionSnapshot
 } from "./session-fsm.js";
 
 /** Six mascot faces. Index is the CSPRNG value in 0..5. */
@@ -70,6 +72,26 @@ export type BauCuaSessionOptions = {
   sessionId?: string;
   multiplierEnabled?: boolean;
   rng?: BauCuaRng;
+  phase?: SessionPhase;
+  round?: number;
+  /** Internal restore of the committed round. Never send this to clients. */
+  outcome?: BauCuaOutcome;
+};
+
+/** Persistence-only session state. Includes hidden dice until the table store reloads. */
+export type BauCuaPersistedSession = {
+  sessionId: string;
+  tableId: string;
+  phase: SessionPhase;
+  round: number;
+  multiplierEnabled: boolean;
+  outcome: BauCuaOutcome;
+};
+
+/** Client-safe session view. Dice and M stay null until REVEALING. */
+export type BauCuaPublicSnapshot = SessionSnapshot & {
+  multiplierEnabled: boolean;
+  outcome: BauCuaOutcome | null;
 };
 
 export function isBauCuaFace(value: number): value is BauCuaFace {
@@ -147,8 +169,22 @@ function sessionOptions(options: BauCuaSessionOptions): SessionFsmOptions {
   return {
     game: "bau-cua",
     tableId: options.tableId,
-    sessionId: options.sessionId
+    sessionId: options.sessionId,
+    phase: options.phase,
+    round: options.round
   };
+}
+
+function requireOutcome(outcome: BauCuaOutcome): BauCuaOutcome {
+  if (!outcome || !Array.isArray(outcome.dice) || outcome.dice.length !== 3) {
+    throw new BauCuaError("INVALID_RNG", "Persisted Bầu Cua outcome is missing three dice");
+  }
+  for (const face of outcome.dice) {
+    if (!isBauCuaFace(face)) {
+      throw new BauCuaError("INVALID_RNG", "Persisted Bầu Cua dice must be faces 0..5");
+    }
+  }
+  return outcome;
 }
 
 /**
@@ -161,16 +197,16 @@ function sessionOptions(options: BauCuaSessionOptions): SessionFsmOptions {
  */
 export class BauCuaSessionFsm extends AbstractSessionFsm {
   readonly config: BauCuaConfig;
-  private readonly rng: BauCuaRng;
-  private outcome: BauCuaOutcome;
+  readonly #rng: BauCuaRng;
+  #outcome: BauCuaOutcome;
 
   constructor(options: BauCuaSessionOptions) {
     super(sessionOptions(options));
     this.config = {
       multiplierEnabled: options.multiplierEnabled ?? DEFAULT_BAU_CUA_MULTIPLIER_ENABLED
     };
-    this.rng = options.rng ?? csprng;
-    this.outcome = commitRoundOutcome(this.config, this.rng);
+    this.#rng = options.rng ?? csprng;
+    this.#outcome = options.outcome ? requireOutcome(options.outcome) : commitRoundOutcome(this.config, this.#rng);
   }
 
   isOutcomeRevealed(): boolean {
@@ -186,12 +222,47 @@ export class BauCuaSessionFsm extends AbstractSessionFsm {
         "Bầu Cua dice and multiplier stay hidden until REVEALING"
       );
     }
-    return this.outcome;
+    return this.#outcome;
+  }
+
+  /**
+   * Snapshot for clients and logs. Never includes the committed dice or M
+   * before REVEALING. Call this instead of serializing the FSM instance.
+   */
+  publicSnapshot(): BauCuaPublicSnapshot {
+    return {
+      ...this.snapshot(),
+      multiplierEnabled: this.config.multiplierEnabled,
+      outcome: this.isOutcomeRevealed() ? this.#outcome : null
+    };
+  }
+
+  toJSON(): BauCuaPublicSnapshot {
+    return this.publicSnapshot();
+  }
+
+  /**
+   * Store-only snapshot. Includes the committed dice and M while they are
+   * still hidden from clients. Do not send or JSON.stringify this to clients.
+   */
+  persistState(): BauCuaPersistedSession {
+    const phase = this.getPhase();
+    if (!isSessionPhase(phase)) {
+      throw new BauCuaError("INVALID_RNG", "Bầu Cua session phase is invalid");
+    }
+    return {
+      sessionId: this.sessionId,
+      tableId: this.tableId,
+      phase,
+      round: this.getRound(),
+      multiplierEnabled: this.config.multiplierEnabled,
+      outcome: this.#outcome
+    };
   }
 
   protected override onPhaseEntered(phase: SessionPhase, previous: SessionPhase): void {
     if (phase === "BETTING" && previous === "PAYOUT") {
-      this.outcome = commitRoundOutcome(this.config, this.rng);
+      this.#outcome = commitRoundOutcome(this.config, this.#rng);
     }
   }
 }

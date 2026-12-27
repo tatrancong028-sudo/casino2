@@ -54,6 +54,9 @@ export type SessionFsmOptions = {
   game: HouseSessionGame;
   tableId: string;
   sessionId?: string;
+  /** Restore a persisted house session. Skips the fresh BETTING round 1 start. */
+  phase?: SessionPhase;
+  round?: number;
 };
 
 export function isSessionPhase(value: string): value is SessionPhase {
@@ -102,6 +105,21 @@ export abstract class AbstractSessionFsm {
     this.game = options.game;
     this.tableId = requireId(options.tableId, "tableId");
     this.sessionId = options.sessionId ? requireId(options.sessionId, "sessionId") : randomUUID();
+    if (options.phase !== undefined) {
+      if (!isSessionPhase(options.phase)) {
+        throw new SessionFsmError(
+          "ILLEGAL_SESSION_TRANSITION",
+          `Cannot restore unknown session phase ${String(options.phase)}`
+        );
+      }
+      this.phase = options.phase;
+    }
+    if (options.round !== undefined) {
+      if (!Number.isInteger(options.round) || options.round < 1) {
+        throw new SessionFsmError("INVALID_SESSION_ID", "round must be an integer >= 1");
+      }
+      this.round = options.round;
+    }
   }
 
   getPhase(): SessionPhase {

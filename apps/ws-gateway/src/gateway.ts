@@ -2,6 +2,13 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
 import { authenticateAccessToken, AuthError } from "@casino/account";
+import {
+  BauCuaBetError,
+  getBauCuaLiveTables,
+  memoryBauCuaTables,
+  type BauCuaTableRegistry,
+  type BauCuaTables
+} from "@casino/game-workers";
 import { createPool, type DbPool } from "@casino/shared";
 import { WebSocketServer, type WebSocket } from "ws";
 import { extractAccessToken } from "./auth.js";
@@ -35,7 +42,12 @@ export type WsGatewayOptions = {
   heartbeatTimeoutMs?: number;
   heartbeatIntervalMs?: number;
   shutdownGraceMs?: number;
+  bauCua?: BauCuaTableRegistry | BauCuaTables;
 };
+
+function isBauCuaTables(value: BauCuaTableRegistry | BauCuaTables): value is BauCuaTables {
+  return typeof (value as BauCuaTables).publicBoard === "function";
+}
 
 type LiveConnection = TrackedConnection & {
   socket: WebSocket;
@@ -74,6 +86,11 @@ function roomIdFromMessage(parsed: { roomId?: unknown; tableId?: unknown }): str
 export function createWsGateway(options: WsGatewayOptions = {}) {
   const pool = options.pool ?? createPool();
   const ownsPool = options.pool === undefined;
+  const injected = options.bauCua;
+  const bauCuaTables = async (): Promise<BauCuaTables> => {
+    if (!injected) return getBauCuaLiveTables(pool);
+    return isBauCuaTables(injected) ? injected : memoryBauCuaTables(injected);
+  };
   const heartbeatTimeoutMs =
     options.heartbeatTimeoutMs ?? envMs("WS_HEARTBEAT_TIMEOUT_MS", HEARTBEAT_TIMEOUT_MS);
   const heartbeatIntervalMs =
@@ -224,6 +241,60 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
   }
 
+  async function handleBauCuaMessage(
+    connection: LiveConnection,
+    parsed: {
+      type?: string;
+      roomId?: unknown;
+      tableId?: unknown;
+      spots?: unknown;
+      idempotencyKey?: unknown;
+    }
+  ) {
+    const tableId = roomIdFromMessage(parsed);
+    if (!tableId) {
+      sendJson(connection, { type: "error", error: "TABLE_REQUIRED", message: "tableId is required" });
+      return;
+    }
+
+    try {
+      const bauCua = await bauCuaTables();
+      joinRoom(connection, tableId);
+
+      if (parsed.type === "bau-cua.board") {
+        sendJson(connection, { type: "bau-cua.board", board: await bauCua.publicBoard(tableId) });
+        return;
+      }
+
+      const result =
+        parsed.type === "bau-cua.rebet"
+          ? await bauCua.rebet(tableId, {
+              userId: connection.userId,
+              idempotencyKey: parsed.idempotencyKey
+            })
+          : await bauCua.placeBets(tableId, {
+              userId: connection.userId,
+              spots: parsed.spots,
+              idempotencyKey: parsed.idempotencyKey
+            });
+
+      sendJson(connection, {
+        type: parsed.type === "bau-cua.rebet" ? "bau-cua.rebet.ok" : "bau-cua.bet.ok",
+        result
+      });
+    } catch (error) {
+      if (error instanceof BauCuaBetError) {
+        sendJson(connection, { type: "error", error: error.code, message: error.message });
+        return;
+      }
+      sendJson(connection, {
+        type: "error",
+        error: "INTERNAL",
+        message: error instanceof Error ? error.message : "error"
+      });
+    }
+  }
+
   function attach(socket: WebSocket, userId: string, sessionId: string) {
     const now = Date.now();
     const connection: LiveConnection = {
@@ -248,6 +319,8 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
           type?: string;
           roomId?: unknown;
           tableId?: unknown;
+          spots?: unknown;
+          idempotencyKey?: unknown;
         };
         if (parsed.type === "pong") connection.lastPongAt = Date.now();
         if (parsed.type === "ping" && socket.readyState === socket.OPEN) {
@@ -260,6 +333,9 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
         if (parsed.type === "leave") {
           const roomId = roomIdFromMessage(parsed);
           if (roomId) leaveRoom(connection, roomId);
+        }
+        if (parsed.type === "bau-cua.bet" || parsed.type === "bau-cua.rebet" || parsed.type === "bau-cua.board") {
+          void handleBauCuaMessage(connection, parsed);
         }
       } catch {
         // Ignore non-JSON application frames. Envelope protocol is CORE-T22.

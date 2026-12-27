@@ -114,9 +114,48 @@ export {
   type BauCuaFaceName,
   type BauCuaMultiplier,
   type BauCuaOutcome,
+  type BauCuaPersistedSession,
+  type BauCuaPublicSnapshot,
   type BauCuaRng,
   type BauCuaSessionOptions
 } from "./bau-cua.js";
+export {
+  DEFAULT_BAU_CUA_BET_LIMITS,
+  BauCuaBetError,
+  BauCuaBettingTable,
+  BauCuaTableRegistry,
+  createBauCuaSpotPublisher,
+  defaultBauCuaLedger,
+  getBauCuaRegistry,
+  parseBauCuaSpots,
+  setBauCuaRegistry,
+  spotsFanout,
+  spotsPayload,
+  type BauCuaBetErrorCode,
+  type BauCuaBetLimits,
+  type BauCuaBetResult,
+  type BauCuaLedgerPort,
+  type BauCuaPublicBoard,
+  type BauCuaRegistryOptions,
+  type BauCuaSpotPublisher,
+  type BauCuaSpotTotals,
+  type BauCuaSpotsFanout,
+  type BauCuaSpotsPayload,
+  type BauCuaTableOptions,
+  type BauCuaTableRecord,
+  type ParsedSpotBet
+} from "./bau-cua-bets.js";
+export {
+  BAU_CUA_LOCK_KEY_PREFIX,
+  BAU_CUA_TABLE_KEY_PREFIX,
+  closeBauCuaLiveTables,
+  getBauCuaLiveTables,
+  memoryBauCuaTables,
+  startBauCuaLiveTables,
+  type BauCuaTables,
+  type LiveBauCuaTables,
+  type LiveBauCuaTablesOptions
+} from "./bau-cua-live.js";
 export {
   createSessionBroadcaster,
   redisUrl,
