@@ -17,6 +17,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | CORE-T43 | RBAC admin, audit log, API nội bộ | [docs/admin-rbac.md](docs/admin-rbac.md) |
 | LD-T03 | Mở kỳ Lô Đề và cut-off | [docs/lotto-periods.md](docs/lotto-periods.md) |
 | SL-T03 | Engine toán Slot: ma trận 3x5 và 25 paylines | [docs/games/slot.md](docs/games/slot.md), [apps/game-workers/src/slot/math.ts](apps/game-workers/src/slot/math.ts) |
+| SL-T04 | Free Spins, hệ số nhân và Bonus, lưu state để resume | [docs/games/slot.md](docs/games/slot.md), [apps/game-workers/src/slot/session.ts](apps/game-workers/src/slot/session.ts), [db/schema/004_slot_free_spins.sql](db/schema/004_slot_free_spins.sql) |
 
 ## Môi trường dev
 

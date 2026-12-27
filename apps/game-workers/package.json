@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@casino/shared": "0.0.0"
+    "@casino/shared": "0.0.0",
+    "pg": "^8.13.1"
   }
 }
