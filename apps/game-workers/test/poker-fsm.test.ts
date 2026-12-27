@@ -9,6 +9,7 @@ import {
   createRoomManager,
   PokerFsmError,
   type PokerHandSnapshot,
+  type PokerSeatView,
   type PokerTableFsm,
   type RoomManager
 } from "../src/index.js";
@@ -299,6 +300,7 @@ describe("poker table fsm", () => {
     assert.equal(hand.toActUserId, null);
     assert.equal(hand.uncontested, false);
     assert.equal(hand.potXu, 30);
+    assert.equal(hand.board.length, 5);
   });
 
   test("ends the hand when every opponent folds", async () => {
@@ -323,5 +325,132 @@ describe("poker table fsm", () => {
     const other = await createUser(1000);
     const tienLen = await rooms.createRoom({ userId: other, gameCode: "tien-len", stakeXu: 10 });
     await rejects(() => fsm.startHand({ roomId: tienLen.id }), "NOT_POKER_ROOM");
+  });
+
+  test("keeps hole cards private to that seat", async () => {
+    const rooms = track(manager());
+    const fsm = createPokerTableFsm({ rooms });
+    const { users, room } = await seatTable(rooms, 3, 10);
+    const hand = await fsm.startHand({ roomId: room.id });
+    const publicJson = JSON.stringify(hand);
+
+    assert.equal("deck" in hand, false);
+    assert.equal("burns" in hand, false);
+    assert.equal(publicJson.includes("deck"), false);
+    assert.equal(publicJson.includes("holeCards"), false);
+    for (const player of hand.players) {
+      assert.equal(player.holeCards, undefined);
+    }
+
+    const views: PokerSeatView[] = [];
+    const seen = new Set<string>();
+    for (const userId of users) {
+      const view = await fsm.getSeatView(room.id, userId);
+      assert.equal(view.viewerUserId, userId);
+      assert.equal(view.holeCards.length, 2);
+      for (const card of view.holeCards) {
+        assert.equal(seen.has(card.code), false);
+        seen.add(card.code);
+        assert.equal(publicJson.includes(`"${card.code}"`), false);
+      }
+      views.push(view);
+    }
+    assert.equal(seen.size, 6);
+    assert.equal(views[0].holeCards[0].code === views[1].holeCards[0].code, false);
+
+    await rejects(() => fsm.getSeatView(room.id, "not-in-this-hand"), "NOT_IN_HAND");
+  });
+
+  test("deals the board by street after each burn", async () => {
+    const rooms = track(manager());
+    const fsm = createPokerTableFsm({ rooms });
+    const { users, room } = await seatTable(rooms, 3, 10);
+    let hand = await fsm.startHand({ roomId: room.id });
+    assert.equal(hand.street, "PREFLOP");
+    assert.equal(hand.board.length, 0);
+
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CALL" });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CALL" });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CHECK" });
+    assert.equal(hand.street, "FLOP");
+    assert.equal(hand.board.length, 3);
+
+    hand = await checkStreet(fsm, room.id, hand);
+    assert.equal(hand.street, "TURN");
+    assert.equal(hand.board.length, 4);
+
+    hand = await checkStreet(fsm, room.id, hand);
+    assert.equal(hand.street, "RIVER");
+    assert.equal(hand.board.length, 5);
+
+    const used = new Set(hand.board.map((card) => card.code));
+    assert.equal(used.size, 5);
+    for (const userId of users) {
+      const view = await fsm.getSeatView(room.id, userId);
+      for (const card of view.holeCards) {
+        assert.equal(used.has(card.code), false);
+        used.add(card.code);
+      }
+    }
+    assert.equal(used.size, 11);
+
+    hand = await checkStreet(fsm, room.id, hand);
+    assert.equal(hand.street, "SHOWDOWN");
+    assert.equal(hand.board.length, 5);
+  });
+
+  test("reveals remaining hands at a contested showdown", async () => {
+    const rooms = track(manager());
+    const fsm = createPokerTableFsm({ rooms });
+    const { users, room } = await seatTable(rooms, 3, 10);
+    let hand = await fsm.startHand({ roomId: room.id });
+
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CALL" });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CALL" });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "CHECK" });
+    hand = await checkStreet(fsm, room.id, hand);
+    hand = await checkStreet(fsm, room.id, hand);
+    hand = await checkStreet(fsm, room.id, hand);
+
+    assert.equal(hand.street, "SHOWDOWN");
+    assert.equal(hand.uncontested, false);
+    assert.equal(hand.board.length, 5);
+    assert.equal("deck" in hand, false);
+    for (const player of hand.players) {
+      assert.equal(player.folded, false);
+      assert.equal(player.holeCards?.length, 2);
+    }
+
+    for (const userId of users) {
+      const view = await fsm.getSeatView(room.id, userId);
+      const publicPlayer = hand.players.find((player) => player.userId === userId);
+      assert.ok(publicPlayer?.holeCards);
+      assert.deepEqual(
+        publicPlayer.holeCards.map((card) => card.code),
+        view.holeCards.map((card) => card.code)
+      );
+    }
+  });
+
+  test("does not reveal hole cards after a fold win", async () => {
+    const rooms = track(manager());
+    const fsm = createPokerTableFsm({ rooms });
+    const { users, room } = await seatTable(rooms, 3, 10);
+    let hand = await fsm.startHand({ roomId: room.id });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "FOLD" });
+    hand = await fsm.act(room.id, { userId: hand.toActUserId!, type: "FOLD" });
+
+    assert.equal(hand.street, "SHOWDOWN");
+    assert.equal(hand.uncontested, true);
+    assert.equal(JSON.stringify(hand).includes("holeCards"), false);
+    for (const player of hand.players) {
+      assert.equal(player.holeCards, undefined);
+    }
+
+    const winner = hand.players.find((player) => !player.folded);
+    assert.ok(winner);
+    const view = await fsm.getSeatView(room.id, winner.userId);
+    assert.equal(view.holeCards.length, 2);
+    assert.equal(users.includes(winner.userId), true);
   });
 });

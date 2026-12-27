@@ -1,3 +1,4 @@
+import { Deck, type Card } from "@casino/shared";
 import type { PvpRoom, RoomManager } from "../rooms.js";
 import { PokerFsmError } from "./errors.js";
 
@@ -43,6 +44,8 @@ export type PokerPlayerState = {
   folded: boolean;
   allIn: boolean;
   acted: boolean;
+  /** Present on the public snapshot only at a contested showdown. */
+  holeCards?: Card[];
 };
 
 export type PokerHandSnapshot = {
@@ -60,7 +63,14 @@ export type PokerHandSnapshot = {
   toActUserId: string | null;
   toActSeat: number | null;
   uncontested: boolean;
+  board: Card[];
   players: PokerPlayerState[];
+};
+
+/** Per-seat view. Hole cards here belong only to `viewerUserId`. */
+export type PokerSeatView = PokerHandSnapshot & {
+  viewerUserId: string;
+  holeCards: Card[];
 };
 
 export type PokerActionInput = {
@@ -87,6 +97,10 @@ type TableMemory = {
   hand: HandState | null;
 };
 
+type HandPlayer = PokerPlayerState & {
+  holeCards: Card[];
+};
+
 type HandState = {
   roomId: string;
   handNumber: number;
@@ -100,7 +114,10 @@ type HandState = {
   potXu: number;
   toActSeat: number | null;
   uncontested: boolean;
-  players: PokerPlayerState[];
+  deck: Deck;
+  board: Card[];
+  burns: Card[];
+  players: HandPlayer[];
 };
 
 export function blindsFromStake(stakeXu: number): PokerBlinds {
@@ -132,8 +149,29 @@ export function nextClockwiseSeat(seats: readonly number[], fromSeat: number): n
   return ordered[0];
 }
 
-function clonePlayers(players: PokerPlayerState[]): PokerPlayerState[] {
-  return players.map((player) => ({ ...player }));
+function cloneCard(card: Card): Card {
+  return { rank: card.rank, suit: card.suit, code: card.code };
+}
+
+function cloneCards(cards: readonly Card[]): Card[] {
+  return cards.map(cloneCard);
+}
+
+function clonePublicPlayer(player: HandPlayer, revealHoleCards: boolean): PokerPlayerState {
+  const state: PokerPlayerState = {
+    userId: player.userId,
+    seat: player.seat,
+    stackXu: player.stackXu,
+    streetBetXu: player.streetBetXu,
+    contributedXu: player.contributedXu,
+    folded: player.folded,
+    allIn: player.allIn,
+    acted: player.acted
+  };
+  if (revealHoleCards && !player.folded) {
+    state.holeCards = cloneCards(player.holeCards);
+  }
+  return state;
 }
 
 function requirePositiveInt(value: unknown, field: string): number {
@@ -145,6 +183,14 @@ function requirePositiveInt(value: unknown, field: string): number {
 
 function defaultStackXu(bigBlindXu: number): number {
   return 40 * bigBlindXu;
+}
+
+function contestedShowdown(hand: HandState): boolean {
+  return hand.street === "SHOWDOWN" && !hand.uncontested && liveCount(hand) > 1;
+}
+
+function liveCount(hand: HandState): number {
+  return hand.players.filter((player) => !player.folded).length;
 }
 
 /**
@@ -188,10 +234,12 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
         toActUserId: null,
         toActSeat: null,
         uncontested: false,
+        board: [],
         players: []
       };
     }
     const actor = hand.players.find((player) => player.seat === hand.toActSeat) ?? null;
+    const reveal = contestedShowdown(hand);
     return {
       game: "poker",
       roomId: hand.roomId,
@@ -207,25 +255,26 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
       toActUserId: actor?.userId ?? null,
       toActSeat: hand.toActSeat,
       uncontested: hand.uncontested,
-      players: clonePlayers(hand.players)
+      board: cloneCards(hand.board),
+      players: hand.players.map((player) => clonePublicPlayer(player, reveal))
     };
   }
 
-  function playerAt(hand: HandState, seat: number): PokerPlayerState {
+  function playerAt(hand: HandState, seat: number): HandPlayer {
     const player = hand.players.find((entry) => entry.seat === seat);
     if (!player) throw new PokerFsmError("SEAT_EMPTY", `No player at seat ${seat}`);
     return player;
   }
 
-  function occupiedSeats(players: PokerPlayerState[]): number[] {
+  function occupiedSeats(players: HandPlayer[]): number[] {
     return players.map((player) => player.seat);
   }
 
-  function livePlayers(hand: HandState): PokerPlayerState[] {
+  function livePlayers(hand: HandState): HandPlayer[] {
     return hand.players.filter((player) => !player.folded);
   }
 
-  function actors(hand: HandState): PokerPlayerState[] {
+  function actors(hand: HandState): HandPlayer[] {
     return livePlayers(hand).filter((player) => !player.allIn);
   }
 
@@ -259,7 +308,7 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
     return nextActorSeat(hand, hand.dealerSeat);
   }
 
-  function postChips(player: PokerPlayerState, amountXu: number): number {
+  function postChips(player: HandPlayer, amountXu: number): number {
     const posted = Math.min(player.stackXu, Math.max(0, amountXu));
     player.stackXu -= posted;
     player.streetBetXu += posted;
@@ -287,6 +336,29 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
     );
   }
 
+  function dealHoleCards(hand: HandState): void {
+    const seats = occupiedSeats(hand.players);
+    let cursor = hand.dealerSeat;
+    for (let round = 0; round < 2; round += 1) {
+      for (let i = 0; i < seats.length; i += 1) {
+        cursor = nextClockwiseSeat(seats, cursor);
+        playerAt(hand, cursor).holeCards.push(hand.deck.dealOne());
+      }
+    }
+  }
+
+  function dealBoardStreet(hand: HandState, street: PokerStreet): void {
+    if (street === "FLOP") {
+      hand.burns.push(hand.deck.dealOne());
+      hand.board.push(...hand.deck.deal(3));
+      return;
+    }
+    if (street === "TURN" || street === "RIVER") {
+      hand.burns.push(hand.deck.dealOne());
+      hand.board.push(hand.deck.dealOne());
+    }
+  }
+
   function enterShowdown(hand: HandState): void {
     collectStreet(hand);
     hand.street = "SHOWDOWN";
@@ -295,6 +367,7 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
   }
 
   function openBettingStreet(hand: HandState, street: PokerStreet): void {
+    dealBoardStreet(hand, street);
     hand.street = street;
     hand.toActSeat = street === "PREFLOP" ? firstPreflopActor(hand) : firstPostflopActor(hand);
     if (actors(hand).length === 0 || (hand.toActSeat === null && bettingRoundBalanced(hand))) {
@@ -332,7 +405,7 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
     advanceAfterRound(hand);
   }
 
-  function applyAction(hand: HandState, player: PokerPlayerState, input: PokerActionInput): void {
+  function applyAction(hand: HandState, player: HandPlayer, input: PokerActionInput): void {
     const type = input.type;
     if (type === "FOLD") {
       player.folded = true;
@@ -405,7 +478,7 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
 
     const blinds = blindsFromStake(room.stakeXu);
     const seated = [...room.players].sort((a, b) => a.seat - b.seat);
-    const players: PokerPlayerState[] = [];
+    const players: HandPlayer[] = [];
     for (const seat of seated) {
       const stackXu =
         input.stacksXu && seat.userId in input.stacksXu
@@ -420,7 +493,8 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
         contributedXu: 0,
         folded: false,
         allIn: false,
-        acted: false
+        acted: false,
+        holeCards: []
       });
     }
 
@@ -433,6 +507,8 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
       players.map((player) => player.seat)
     );
     table.handNumber += 1;
+    const deck = Deck.standard52();
+    deck.shuffle();
     const hand: HandState = {
       roomId,
       handNumber: table.handNumber,
@@ -446,6 +522,9 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
       potXu: 0,
       toActSeat: null,
       uncontested: false,
+      deck,
+      board: [],
+      burns: [],
       players
     };
     assignBlinds(hand);
@@ -455,6 +534,7 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
     postChips(sb, hand.smallBlindXu);
     postChips(bb, hand.bigBlindXu);
     hand.currentBetXu = hand.bigBlindXu;
+    dealHoleCards(hand);
     hand.street = "PREFLOP";
     hand.toActSeat = firstPreflopActor(hand);
     table.dealerSeat = dealerSeat;
@@ -493,10 +573,32 @@ export function createPokerTableFsm(options: PokerTableFsmOptions) {
     return snapshotOf(memory(id));
   }
 
+  async function getSeatView(roomId: string, userId: string): Promise<PokerSeatView> {
+    const id = roomId.trim();
+    const viewerId = userId.trim();
+    if (!viewerId) throw new PokerFsmError("INVALID_ID", "userId is required");
+    await loadPokerRoom(id);
+    const table = memory(id);
+    const hand = table.hand;
+    if (!hand) {
+      throw new PokerFsmError("NOT_IN_HAND", "No poker hand is in progress");
+    }
+    const viewer = hand.players.find((player) => player.userId === viewerId);
+    if (!viewer) {
+      throw new PokerFsmError("NOT_IN_HAND", "Seat view is only available to a player in this hand");
+    }
+    return {
+      ...snapshotOf(table),
+      viewerUserId: viewer.userId,
+      holeCards: cloneCards(viewer.holeCards)
+    };
+  }
+
   return {
     startHand,
     act,
-    getState
+    getState,
+    getSeatView
   };
 }
 

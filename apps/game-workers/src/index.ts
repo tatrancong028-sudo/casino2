@@ -47,6 +47,7 @@ export {
   type PokerBlinds,
   type PokerHandSnapshot,
   type PokerPlayerState,
+  type PokerSeatView,
   type PokerStreet,
   type PokerTableFsm,
   type PokerTableFsmOptions,
