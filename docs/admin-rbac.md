@@ -12,8 +12,8 @@ API người chơi: [`apps/api-gateway`](../apps/api-gateway). Không mount rout
 |---|---|
 | `SUPER_ADMIN` | Mọi quyền, kể cả gán vai |
 | `OPERATOR` | Đọc vai, đọc audit, đọc/ghi cấu hình game |
-| `CSKH` | Hỗ trợ người chơi, đọc cấu hình |
-| `RISK_ANALYST` | Đọc audit, đọc rủi ro, đọc cấu hình |
+| `CSKH` | Hỗ trợ người chơi, tra cứu, khóa/mở tài khoản, đọc cấu hình |
+| `RISK_ANALYST` | Đọc audit, đọc rủi ro, tra cứu người chơi, đọc cấu hình |
 
 Bảng `admin_roles` gắn `users.id` (CORE-T02) với một vai.
 

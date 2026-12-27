@@ -1,5 +1,7 @@
+import pg from "pg";
 import { AuditLog, withAudit, type AuditSink } from "./audit.js";
 import { PgAuditLog } from "./audit-pg.js";
+import { PgPlayerDirectory, type CoinAdjustInput } from "./players.js";
 import {
   assertPermission,
   isAdminRole,
@@ -14,15 +16,59 @@ export type GameConfig = {
 
 export class AdminStore {
   readonly audit: AuditSink;
+  readonly players: PgPlayerDirectory | null;
   readonly #roles = new Map<string, AdminRole>();
   #config: GameConfig = { maintenance: false, maxStakeXu: 100_000 };
 
-  constructor(audit: AuditSink = new AuditLog()) {
+  constructor(audit: AuditSink = new AuditLog(), players: PgPlayerDirectory | null = null) {
     this.audit = audit;
+    this.players = players;
   }
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AdminStore {
-    return new AdminStore(PgAuditLog.fromEnv(env));
+    const connectionString = env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error("DATABASE_URL is required to persist admin audit rows");
+    }
+    const pool = new pg.Pool({ connectionString });
+    const audit = new PgAuditLog(pool);
+    return new AdminStore(audit, new PgPlayerDirectory(pool, audit));
+  }
+
+  requirePlayers(): PgPlayerDirectory {
+    if (!this.players) {
+      const error = new Error("player directory is not configured") as Error & { statusCode: number };
+      error.statusCode = 503;
+      throw error;
+    }
+    return this.players;
+  }
+
+  searchPlayers(
+    actor: AdminPrincipal,
+    query: { id?: string; username?: string; ip?: string }
+  ) {
+    return this.requirePlayers().search(actor, query);
+  }
+
+  getPlayer(actor: AdminPrincipal, playerId: string) {
+    return this.requirePlayers().get(actor, playerId);
+  }
+
+  playerHistory(actor: AdminPrincipal, playerId: string) {
+    return this.requirePlayers().history(actor, playerId);
+  }
+
+  lockPlayer(actor: AdminPrincipal, playerId: string, reason: string) {
+    return this.requirePlayers().lock(actor, playerId, reason);
+  }
+
+  unlockPlayer(actor: AdminPrincipal, playerId: string, reason: string) {
+    return this.requirePlayers().unlock(actor, playerId, reason);
+  }
+
+  adjustPlayerCoins(actor: AdminPrincipal, playerId: string, input: CoinAdjustInput) {
+    return this.requirePlayers().adjustCoins(actor, playerId, input);
   }
 
   seedRole(userId: string, role: AdminRole): void {

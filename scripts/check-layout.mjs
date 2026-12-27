@@ -16,6 +16,7 @@ const required = [
   "db/schema/004_slot_free_spins.sql",
   "docs/provably-fair.md",
   "docs/admin-rbac.md",
+  "docs/player-admin.md",
   "docs/lotto-periods.md",
   "packages/shared/src/csprng.ts",
   "packages/shared/src/provably-fair.ts",

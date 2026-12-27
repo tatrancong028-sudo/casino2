@@ -38,6 +38,9 @@ test("four admin roles exist with distinct write rights", () => {
   assert.equal(hasPermission("OPERATOR", "admin.roles.assign"), false);
   assert.equal(hasPermission("OPERATOR", "game.config.write"), true);
   assert.equal(hasPermission("CSKH", "player.support"), true);
+  assert.equal(hasPermission("CSKH", "player.read"), true);
+  assert.equal(hasPermission("CSKH", "player.lock"), true);
+  assert.equal(hasPermission("CSKH", "player.coins.adjust"), false);
   assert.equal(hasPermission("CSKH", "game.config.write"), false);
   assert.equal(hasPermission("RISK_ANALYST", "risk.read"), true);
   assert.equal(hasPermission("RISK_ANALYST", "game.config.write"), false);
@@ -87,6 +90,8 @@ test("public player API does not mount admin routes", async () => {
     assert.equal(admin.status, 404);
     const nested = await fetch(`${url}/admin/config`);
     assert.equal(nested.status, 404);
+    const players = await fetch(`${url}/admin/players`);
+    assert.equal(players.status, 404);
   } finally {
     await close();
   }

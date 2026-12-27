@@ -19,6 +19,7 @@ Website game giải trí dùng xu ảo. Xu không đổi thành tiền thật. R
 | SL-T03 | Engine toán Slot: ma trận 3x5 và 25 paylines | [docs/games/slot.md](docs/games/slot.md), [apps/game-workers/src/slot/math.ts](apps/game-workers/src/slot/math.ts) |
 | SL-T04 | Free Spins, hệ số nhân và Bonus, lưu state để resume | [docs/games/slot.md](docs/games/slot.md), [apps/game-workers/src/slot/session.ts](apps/game-workers/src/slot/session.ts), [db/schema/004_slot_free_spins.sql](db/schema/004_slot_free_spins.sql) |
 | SL-T06 | Mô phỏng Monte Carlo 10 triệu lượt kiểm chứng RTP | [docs/games/slot-rtp-report.md](docs/games/slot-rtp-report.md), [apps/game-workers/src/slot/simulate.ts](apps/game-workers/src/slot/simulate.ts) |
+| CORE-T44 | API quản lý người chơi | [docs/player-admin.md](docs/player-admin.md) |
 
 ## Môi trường dev
 
