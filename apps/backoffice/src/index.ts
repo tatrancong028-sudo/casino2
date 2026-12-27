@@ -13,3 +13,4 @@ export { assertInternalBindHost, adminBindFromEnv } from "./bind.js";
 export { createAdminServer, listenAdminServer, ADMIN_PATH_PREFIX } from "./admin-api.js";
 export { PgPlayerDirectory } from "./players.js";
 export { LottoAdminService } from "./lotto-admin.js";
+export { serveAdminUi, isUiPath } from "./ui.js";

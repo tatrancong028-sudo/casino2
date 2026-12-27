@@ -1,7 +1,7 @@
 import pg from "pg";
 import { AuditLog, withAudit, type AuditSink } from "./audit.js";
 import { PgAuditLog } from "./audit-pg.js";
-import { PgPlayerDirectory, type CoinAdjustInput } from "./players.js";
+import { PgPlayerDirectory, type CoinAdjustInput, type PlayerSearchQuery } from "./players.js";
 import {
   assertPermission,
   isAdminRole,
@@ -52,10 +52,7 @@ export class AdminStore {
     return this.players;
   }
 
-  searchPlayers(
-    actor: AdminPrincipal,
-    query: { id?: string; username?: string; ip?: string }
-  ) {
+  searchPlayers(actor: AdminPrincipal, query: PlayerSearchQuery) {
     return this.requirePlayers().search(actor, query);
   }
 
@@ -65,6 +62,10 @@ export class AdminStore {
 
   playerHistory(actor: AdminPrincipal, playerId: string) {
     return this.requirePlayers().history(actor, playerId);
+  }
+
+  playerLedger(actor: AdminPrincipal, playerId: string) {
+    return this.requirePlayers().ledger(actor, playerId);
   }
 
   lockPlayer(actor: AdminPrincipal, playerId: string, reason: string) {
