@@ -11,6 +11,7 @@ Năm tài liệu dưới đây chốt luật nghiệp vụ để backend cài đ
 | PK-T03 | Hand evaluator 7 lá | [../poker-eval.md](../poker-eval.md) |
 | PK-T04 | Main pot, side pot, split pot | [../poker-pots.md](../poker-pots.md) |
 | TL-T01 | Tiến Lên Miền Nam | [tien-len.md](tien-len.md) |
+| TL-T03 | Combo validator Tiến Lên | [../tien-len-combos.md](../tien-len-combos.md) |
 | 3C-T01 | Ba Cây | [ba-cay.md](ba-cay.md) |
 | LD-T01 | Lô Đề giải trí | [lo-de.md](lo-de.md) |
 
