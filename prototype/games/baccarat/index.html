@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi" data-card-depth="3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sảnh Xu — Bàn Baccarat</title>
+  <link rel="icon" href="../../../design/assets/mascots/mascot-cat.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../design/tokens.css">
+  <link rel="stylesheet" href="../shared/table.css">
+  <link rel="stylesheet" href="./baccarat.css">
+</head>
+<body>
+  <header class="toolbar">
+    <p class="toolbar__title">BC-T02 · Prototype bàn Baccarat</p>
+    <div class="toolbar__group" role="group" aria-label="Khung xem">
+      <button type="button" class="chip is-active" data-viewport="desktop">Desktop</button>
+      <button type="button" class="chip" data-viewport="mobile">Mobile</button>
+    </div>
+    <a href="../">Tất cả bàn</a>
+  </header>
+
+  <div class="stage" id="stage" data-viewport="desktop">
+    <div class="phone">
+      <main class="app baccarat">
+        <div class="topbar">
+          <div class="brand">
+            <img src="../../../design/assets/mascots/mascot-cat.svg" alt="">
+            <div>
+              <p class="brand__name">Baccarat</p>
+              <p class="brand__meta">Shoe 8 bộ · No-Commission · còn <span id="shoe-left" class="mono">312</span> lá</p>
+            </div>
+          </div>
+          <div class="wallet" id="wallet">12.500 xu</div>
+        </div>
+
+        <div class="bc-layout">
+          <section class="felt bc-table" aria-label="Bàn Baccarat">
+            <div class="bc-deal">
+              <div class="bc-hand" id="player-hand">
+                <p class="bc-hand__label">Player <span class="mono" id="player-score">—</span></p>
+                <div class="bc-hand__cards" id="player-cards"></div>
+              </div>
+              <div class="bc-phase">
+                <p id="phase-label">Đặt cược</p>
+                <p class="mono" id="timer">25s</p>
+              </div>
+              <div class="bc-hand" id="banker-hand">
+                <p class="bc-hand__label">Banker <span class="mono" id="banker-score">—</span></p>
+                <div class="bc-hand__cards" id="banker-cards"></div>
+              </div>
+            </div>
+
+            <div class="bc-spots" role="group" aria-label="Cửa cược">
+              <button type="button" class="spot spot--pair" data-spot="PLAYER_PAIR">
+                <span>Player Pair</span>
+                <small>11:1</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--player" data-spot="PLAYER">
+                <span>Player</span>
+                <small>1:1 · Tie hoàn gốc</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--tie" data-spot="TIE">
+                <span>Tie</span>
+                <small>8:1</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--banker" data-spot="BANKER">
+                <span>Banker</span>
+                <small>1:1 · thắng 6 điểm trả 0.5</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+              <button type="button" class="spot spot--pair" data-spot="BANKER_PAIR">
+                <span>Banker Pair</span>
+                <small>11:1</small>
+                <strong class="mono" data-amt>0</strong>
+              </button>
+            </div>
+          </section>
+
+          <aside class="panel roads" id="roads-panel">
+            <div class="roads__head">
+              <h2>5 bảng cầu</h2>
+              <div class="roads__zoom" role="group" aria-label="Thu phóng bảng cầu">
+                <button type="button" class="secondary" id="roads-zoom-out" aria-label="Thu nhỏ">−</button>
+                <span class="mono" id="roads-zoom-label">100%</span>
+                <button type="button" class="secondary" id="roads-zoom-in" aria-label="Phóng to">+</button>
+                <button type="button" class="secondary" id="roads-toggle" aria-expanded="true">Thu gọn</button>
+              </div>
+            </div>
+            <div class="roads__body" id="roads-body">
+              <article>
+                <h3>Bead Plate</h3>
+                <div class="road-grid road-grid--bead" id="road-bead"></div>
+              </article>
+              <article>
+                <h3>Big Road</h3>
+                <div class="road-grid road-grid--big" id="road-big"></div>
+              </article>
+              <article>
+                <h3>Big Eye Boy</h3>
+                <div class="road-grid road-grid--eye" id="road-eye"></div>
+              </article>
+              <article>
+                <h3>Small Road</h3>
+                <div class="road-grid road-grid--small" id="road-small"></div>
+              </article>
+              <article>
+                <h3>Cockroach Pig</h3>
+                <div class="road-grid road-grid--roach" id="road-roach"></div>
+              </article>
+            </div>
+          </aside>
+        </div>
+
+        <div class="bc-controls">
+          <div class="chips" role="group" aria-label="Mệnh giá chip">
+            <button type="button" class="chip-btn is-active" data-chip="10">10</button>
+            <button type="button" class="chip-btn" data-chip="50">50</button>
+            <button type="button" class="chip-btn" data-chip="100">100</button>
+            <button type="button" class="chip-btn" data-chip="500">500</button>
+            <button type="button" class="chip-btn" data-chip="1000">1.000</button>
+          </div>
+          <div class="bc-actions">
+            <button type="button" class="secondary" id="btn-clear">Xóa cược</button>
+            <button type="button" class="secondary" id="btn-deal">Chia bài mẫu</button>
+            <button type="button" class="primary" id="btn-confirm">Xác nhận cược</button>
+          </div>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+        <p class="legal">Game giải trí bằng xu ảo. Xu không đổi thành tiền thật.</p>
+      </main>
+    </div>
+  </div>
+  <script src="../shared/table.js"></script>
+  <script src="./baccarat.js"></script>
+</body>
+</html>
