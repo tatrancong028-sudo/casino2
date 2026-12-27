@@ -4,8 +4,10 @@ import type { Duplex } from "node:stream";
 import { authenticateAccessToken, AuthError } from "@casino/account";
 import {
   BauCuaBetError,
-  getBauCuaRegistry,
-  type BauCuaTableRegistry
+  getBauCuaLiveTables,
+  memoryBauCuaTables,
+  type BauCuaTableRegistry,
+  type BauCuaTables
 } from "@casino/game-workers";
 import { createPool, type DbPool } from "@casino/shared";
 import { WebSocketServer, type WebSocket } from "ws";
@@ -40,8 +42,12 @@ export type WsGatewayOptions = {
   heartbeatTimeoutMs?: number;
   heartbeatIntervalMs?: number;
   shutdownGraceMs?: number;
-  bauCua?: BauCuaTableRegistry;
+  bauCua?: BauCuaTableRegistry | BauCuaTables;
 };
+
+function isBauCuaTables(value: BauCuaTableRegistry | BauCuaTables): value is BauCuaTables {
+  return typeof (value as BauCuaTables).publicBoard === "function";
+}
 
 type LiveConnection = TrackedConnection & {
   socket: WebSocket;
@@ -80,7 +86,11 @@ function roomIdFromMessage(parsed: { roomId?: unknown; tableId?: unknown }): str
 export function createWsGateway(options: WsGatewayOptions = {}) {
   const pool = options.pool ?? createPool();
   const ownsPool = options.pool === undefined;
-  const bauCua = options.bauCua ?? getBauCuaRegistry(pool);
+  const injected = options.bauCua;
+  const bauCuaTables = async (): Promise<BauCuaTables> => {
+    if (!injected) return getBauCuaLiveTables(pool);
+    return isBauCuaTables(injected) ? injected : memoryBauCuaTables(injected);
+  };
   const heartbeatTimeoutMs =
     options.heartbeatTimeoutMs ?? envMs("WS_HEARTBEAT_TIMEOUT_MS", HEARTBEAT_TIMEOUT_MS);
   const heartbeatIntervalMs =
@@ -248,21 +258,21 @@ export function createWsGateway(options: WsGatewayOptions = {}) {
     }
 
     try {
-      const table = bauCua.require(tableId);
+      const bauCua = await bauCuaTables();
       joinRoom(connection, tableId);
 
       if (parsed.type === "bau-cua.board") {
-        sendJson(connection, { type: "bau-cua.board", board: table.publicBoard() });
+        sendJson(connection, { type: "bau-cua.board", board: await bauCua.publicBoard(tableId) });
         return;
       }
 
       const result =
         parsed.type === "bau-cua.rebet"
-          ? await table.rebet({
+          ? await bauCua.rebet(tableId, {
               userId: connection.userId,
               idempotencyKey: parsed.idempotencyKey
             })
-          : await table.placeBets({
+          : await bauCua.placeBets(tableId, {
               userId: connection.userId,
               spots: parsed.spots,
               idempotencyKey: parsed.idempotencyKey

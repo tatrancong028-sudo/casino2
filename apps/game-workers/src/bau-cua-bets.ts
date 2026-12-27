@@ -19,6 +19,7 @@ import {
   isBauCuaFace,
   type BauCuaFace,
   type BauCuaFaceName,
+  type BauCuaOutcome,
   type BauCuaPublicSnapshot,
   type BauCuaRng,
   type BauCuaSessionOptions
@@ -310,11 +311,36 @@ export async function createBauCuaSpotPublisher(options: {
   };
 }
 
+export type BauCuaUserRoundRecord = {
+  spots: BauCuaSpotTotals;
+  betSeq: number;
+};
+
+export type BauCuaStoredBetRecord = {
+  payloadHash: string;
+  result: BauCuaBetResult;
+};
+
+/** Redis/process persistence. Includes hidden dice. Never send this to clients. */
+export type BauCuaTableRecord = {
+  tableId: string;
+  sessionId: string;
+  phase: SessionPhase;
+  round: number;
+  multiplierEnabled: boolean;
+  outcome: BauCuaOutcome;
+  spots: BauCuaSpotTotals;
+  current: Record<string, BauCuaUserRoundRecord>;
+  previous: Record<string, BauCuaSpotTotals>;
+  idempotency: Record<string, BauCuaStoredBetRecord>;
+};
+
 export type BauCuaTableOptions = BauCuaSessionOptions & {
   pool: DbPool;
   limits?: Partial<BauCuaBetLimits>;
   ledger?: BauCuaLedgerPort;
   publisher?: BauCuaSpotPublisher;
+  restore?: BauCuaTableRecord;
 };
 
 /**
@@ -335,12 +361,62 @@ export class BauCuaBettingTable {
   #queue: Promise<void> = Promise.resolve();
 
   constructor(options: BauCuaTableOptions) {
-    this.#fsm = createBauCuaSessionFsm(options);
+    const restore = options.restore;
+    this.#fsm = createBauCuaSessionFsm(
+      restore
+        ? {
+            tableId: restore.tableId,
+            sessionId: restore.sessionId,
+            multiplierEnabled: restore.multiplierEnabled,
+            phase: restore.phase,
+            round: restore.round,
+            outcome: restore.outcome,
+            rng: options.rng
+          }
+        : options
+    );
     this.tableId = this.#fsm.tableId;
     this.limits = { ...DEFAULT_BAU_CUA_BET_LIMITS, ...options.limits };
     this.#pool = options.pool;
     this.#ledger = options.ledger ?? defaultBauCuaLedger;
     this.#publisher = options.publisher;
+    if (restore) {
+      this.#spots = copySpots(restore.spots);
+      this.#current = new Map(
+        Object.entries(restore.current).map(([userId, bets]) => [
+          userId,
+          { spots: copySpots(bets.spots), betSeq: bets.betSeq }
+        ])
+      );
+      this.#previous = new Map(
+        Object.entries(restore.previous).map(([userId, spots]) => [userId, copySpots(spots)])
+      );
+      this.#idempotency = new Map(Object.entries(restore.idempotency));
+    }
+  }
+
+  /** Store-only table record. Includes hidden dice until reveal. */
+  exportRecord(): BauCuaTableRecord {
+    const persisted = this.#fsm.persistState();
+    return {
+      tableId: persisted.tableId,
+      sessionId: persisted.sessionId,
+      phase: persisted.phase,
+      round: persisted.round,
+      multiplierEnabled: persisted.multiplierEnabled,
+      outcome: persisted.outcome,
+      spots: copySpots(this.#spots),
+      current: Object.fromEntries(
+        [...this.#current.entries()].map(([userId, bets]) => [
+          userId,
+          { spots: copySpots(bets.spots), betSeq: bets.betSeq }
+        ])
+      ),
+      previous: Object.fromEntries(
+        [...this.#previous.entries()].map(([userId, spots]) => [userId, copySpots(spots)])
+      ),
+      idempotency: Object.fromEntries(this.#idempotency.entries())
+    };
   }
 
   getPhase(): SessionPhase {

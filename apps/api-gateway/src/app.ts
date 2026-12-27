@@ -13,15 +13,21 @@ import {
 import { getHealth as ledgerHealth, LedgerError } from "@casino/ledger";
 import {
   BauCuaBetError,
-  getBauCuaRegistry,
-  type BauCuaTableRegistry
+  getBauCuaLiveTables,
+  memoryBauCuaTables,
+  type BauCuaTableRegistry,
+  type BauCuaTables
 } from "@casino/game-workers";
 import { getHealth } from "./index.js";
 import { bearerToken, clientIp, readJson, send } from "./http.js";
 
 export type ApiServerOptions = {
-  bauCua?: BauCuaTableRegistry;
+  bauCua?: BauCuaTableRegistry | BauCuaTables;
 };
+
+function isBauCuaTables(value: BauCuaTableRegistry | BauCuaTables): value is BauCuaTables {
+  return typeof (value as BauCuaTables).publicBoard === "function";
+}
 
 function requestPath(url: string | undefined): string {
   return (url ?? "/").split("?")[0] ?? "/";
@@ -37,7 +43,11 @@ function bauCuaTableRoute(path: string): { tableId: string; action?: "bets" | "r
 }
 
 export function createApiServer(pool: DbPool = createPool(), options: ApiServerOptions = {}) {
-  const bauCua = options.bauCua ?? getBauCuaRegistry(pool);
+  const injected = options.bauCua;
+  const bauCuaTables = async (): Promise<BauCuaTables> => {
+    if (!injected) return getBauCuaLiveTables(pool);
+    return isBauCuaTables(injected) ? injected : memoryBauCuaTables(injected);
+  };
 
   return createServer(async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -109,16 +119,16 @@ export function createApiServer(pool: DbPool = createPool(), options: ApiServerO
       const bauCuaRoute = bauCuaTableRoute(path);
       if (bauCuaRoute) {
         const claims = await authenticateAccessToken(pool, bearerToken(req));
-        const table = bauCua.require(bauCuaRoute.tableId);
+        const bauCua = await bauCuaTables();
 
         if (req.method === "GET" && !bauCuaRoute.action) {
-          send(res, 200, table.publicBoard());
+          send(res, 200, await bauCua.publicBoard(bauCuaRoute.tableId));
           return;
         }
 
         if (req.method === "POST" && bauCuaRoute.action === "bets") {
           const body = await readJson(req);
-          const result = await table.placeBets({
+          const result = await bauCua.placeBets(bauCuaRoute.tableId, {
             userId: claims.sub,
             spots: body.spots,
             idempotencyKey: body.idempotencyKey
@@ -129,7 +139,7 @@ export function createApiServer(pool: DbPool = createPool(), options: ApiServerO
 
         if (req.method === "POST" && bauCuaRoute.action === "rebet") {
           const body = await readJson(req);
-          const result = await table.rebet({
+          const result = await bauCua.rebet(bauCuaRoute.tableId, {
             userId: claims.sub,
             idempotencyKey: body.idempotencyKey
           });

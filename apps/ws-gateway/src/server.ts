@@ -1,6 +1,10 @@
 import { createWsGateway } from "./gateway.js";
+import { getBauCuaLiveTables } from "@casino/game-workers";
+import { createPool } from "@casino/shared";
 
-const gateway = createWsGateway();
+const pool = createPool();
+await getBauCuaLiveTables(pool);
+const gateway = createWsGateway({ pool });
 const port = Number(process.env.WS_PORT ?? 3001);
 
 await gateway.listen(port);

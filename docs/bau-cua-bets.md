@@ -35,6 +35,8 @@ Client nhận `publicBoard()` / `publicSnapshot()`. Trong `BETTING` và `LOCKING
 
 ## 5. API
 
+`api-gateway` và `ws-gateway` dùng chung trạng thái bàn trên Redis (`bau-cua:table:{tableId}`). Process mặc định tự mở bàn khi client đọc board hoặc đặt cược, và gắn Redis publisher cho tổng 6 ô. Hai process không chia sẻ registry trong bộ nhớ.
+
 Mọi route cần `Authorization: Bearer <accessToken>`.
 
 | Method | Path | Việc |
