@@ -50,7 +50,8 @@ Process game-workers (`npm run start:pvp`) tạo Room Manager lúc khởi độn
 
 ## 5. Việc task này chưa làm
 
-- FSM Poker / Tiến Lên / Ba Cây
+- FSM Tiến Lên / Ba Cây
+- FSM bàn Poker: [`docs/poker-fsm.md`](poker-fsm.md)
 - Bot lấp bàn (CORE-T31)
 - Lock buy-in khi vào bàn
 - UI sảnh chọn mức bàn (CORE-T35)

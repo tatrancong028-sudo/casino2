@@ -27,6 +27,26 @@ export {
   type BaCayBankerState,
   type BaCayHandInput
 } from "./ba-cay-banker.js";
+export { PokerFsmError } from "./poker/errors.js";
+export {
+  blindsFromStake,
+  createPokerTableFsm,
+  isBettingStreet,
+  isPokerStreet,
+  nextClockwiseSeat,
+  POKER_ACTIONS,
+  POKER_STREETS,
+  type PokerActionInput,
+  type PokerActionType,
+  type PokerBlinds,
+  type PokerHandSnapshot,
+  type PokerPlayerState,
+  type PokerSeatView,
+  type PokerStreet,
+  type PokerTableFsm,
+  type PokerTableFsmOptions,
+  type StartPokerHandInput
+} from "./poker/fsm.js";
 export {
   isPvpGame,
   listStakeLevels,
