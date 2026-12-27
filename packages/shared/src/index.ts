@@ -11,19 +11,7 @@ export const ACCOUNT_TYPES = [
 
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
-export const GAME_CODES = [
-  "tai-xiu",
-  "slot",
-  "baccarat",
-  "poker",
-  "tien-len",
-  "ba-cay",
-  "xoc-dia",
-  "lo-de",
-  "bau-cua"
-] as const;
-
-export type GameCode = (typeof GAME_CODES)[number];
+export { GAME_CODES, type GameCode } from "./games.js";
 
 export type HealthStatus = {
   status: "ok";

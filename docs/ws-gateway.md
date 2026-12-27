@@ -76,4 +76,4 @@ Mất mạng: client `@casino/ws-client` nối lại, đọc `connected.rooms`, 
 
 ## 8. Việc task này chưa làm
 
-- SDK client đầy đủ: CORE-T24
+- SDK client đầy đủ: [`docs/ws-sdk.md`](ws-sdk.md)

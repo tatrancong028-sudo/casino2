@@ -107,4 +107,4 @@ Fan-out một user:
 ## 5. Việc task này chưa làm
 
 - Reconnect, hydrate state, time-offset: [`docs/ws-reconnect.md`](ws-reconnect.md) (CORE-T23)
-- SDK client đầy đủ (hàng đợi, event bus): CORE-T24
+- SDK client dùng envelope này: [`docs/ws-sdk.md`](ws-sdk.md)
