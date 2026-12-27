@@ -13,8 +13,16 @@ import {
 import { getHealth as ledgerHealth, LedgerError } from "@casino/ledger";
 import {
   BauCuaBetError,
+  XocDiaBetError,
+  bindXocDiaLedger,
+  doubleXocDiaBets,
   getBauCuaLiveTables,
+  getOrCreateXocDiaTable,
   memoryBauCuaTables,
+  placeXocDiaBet,
+  publicXocDiaSnapshot,
+  rebetXocDia,
+  serializePublicXocDiaSnapshot,
   type BauCuaTableRegistry,
   type BauCuaTables
 } from "@casino/game-workers";
@@ -24,6 +32,8 @@ import { bearerToken, clientIp, readJson, send } from "./http.js";
 export type ApiServerOptions = {
   bauCua?: BauCuaTableRegistry | BauCuaTables;
 };
+
+const XOC_DIA_TABLE = /^\/xoc-dia\/tables\/([^/]+)(?:\/(bets|rebet|x2))?$/;
 
 function isBauCuaTables(value: BauCuaTableRegistry | BauCuaTables): value is BauCuaTables {
   return typeof (value as BauCuaTables).publicBoard === "function";
@@ -42,7 +52,25 @@ function bauCuaTableRoute(path: string): { tableId: string; action?: "bets" | "r
   };
 }
 
+async function requireUserId(req: IncomingMessage, pool: DbPool): Promise<string> {
+  const token = bearerToken(req);
+  if (!token) {
+    throw new AuthError("UNAUTHORIZED", "Access token is required", 401);
+  }
+  const claims = await authenticateAccessToken(pool, token);
+  return claims.sub;
+}
+
+function tableIdFromMatch(raw: string): string {
+  const tableId = decodeURIComponent(raw).trim();
+  if (!tableId) {
+    throw new XocDiaBetError("TABLE_NOT_FOUND", "tableId is required", { status: 404 });
+  }
+  return tableId;
+}
+
 export function createApiServer(pool: DbPool = createPool(), options: ApiServerOptions = {}) {
+  bindXocDiaLedger(pool);
   const injected = options.bauCua;
   const bauCuaTables = async (): Promise<BauCuaTables> => {
     if (!injected) return getBauCuaLiveTables(pool);
@@ -148,9 +176,72 @@ export function createApiServer(pool: DbPool = createPool(), options: ApiServerO
         }
       }
 
+      const tableMatch = path.match(XOC_DIA_TABLE);
+      if (tableMatch) {
+        const tableId = tableIdFromMatch(tableMatch[1] ?? "");
+        const action = tableMatch[2];
+        getOrCreateXocDiaTable({ tableId });
+
+        if (req.method === "GET" && !action) {
+          publicXocDiaSnapshot(tableId);
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(serializePublicXocDiaSnapshot(tableId));
+          return;
+        }
+
+        if (req.method === "POST" && action === "bets") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          const result = await placeXocDiaBet(tableId, {
+            userId,
+            door: body.door,
+            amount: body.amount,
+            idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+            actor: userId
+          });
+          send(res, 200, result);
+          return;
+        }
+
+        if (req.method === "POST" && action === "rebet") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          send(
+            res,
+            200,
+            await rebetXocDia(tableId, {
+              userId,
+              idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+              actor: userId
+            })
+          );
+          return;
+        }
+
+        if (req.method === "POST" && action === "x2") {
+          const userId = await requireUserId(req, pool);
+          const body = await readJson(req);
+          send(
+            res,
+            200,
+            await doubleXocDiaBets(tableId, {
+              userId,
+              idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+              actor: userId
+            })
+          );
+          return;
+        }
+      }
+
       send(res, 404, { error: "NOT_FOUND" });
     } catch (error) {
-      if (error instanceof AuthError || error instanceof LedgerError || error instanceof BauCuaBetError) {
+      if (
+        error instanceof AuthError ||
+        error instanceof LedgerError ||
+        error instanceof BauCuaBetError ||
+        error instanceof XocDiaBetError
+      ) {
         send(res, error.status, { error: error.code, message: error.message });
         return;
       }
