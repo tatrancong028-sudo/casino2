@@ -17,6 +17,8 @@ Một phiên dài đúng 60.000 ms.
 
 Sau `PAYOUT`, máy quay lại `BETTING` cho phiên kế tiếp.
 
+`tick()` bắt kịp mọi cửa sổ đã hết hạn. Mốc pha giữ đúng lịch 45s / 5s / 10s, kể cả khi đồng hồ đến muộn. Tick muộn không khởi động lại cửa sổ kế tiếp từ thời điểm đến muộn.
+
 ## 2. Xúc xắc và Provably Fair
 
 Lúc mở phiên, trước khi nhận cược:

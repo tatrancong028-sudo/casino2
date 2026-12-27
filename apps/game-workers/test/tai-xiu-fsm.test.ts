@@ -114,6 +114,56 @@ describe("TX-T03 Tài Xỉu session FSM", () => {
     assert.equal(fsm.taiXiuSnapshot().taiXiuPhase, "BETTING");
   });
 
+  test("a late tick catches up every elapsed window and keeps the scheduled boundary", () => {
+    const started = 2_000_000;
+    let now = started;
+    const fsm = createTaiXiuSessionFsm({
+      tableId: tableId("late"),
+      now: () => now,
+      entropy: fixedEntropy("seed-late", [1, 2, 3])
+    });
+
+    now = started + 45_250;
+    const intoBalance = fsm.tick(now);
+    assert.deepEqual(
+      intoBalance.map((event) => event.phase),
+      ["LOCKING"]
+    );
+    assert.equal(fsm.getPhase(), "LOCKING");
+    assert.equal(fsm.remainingMs(now), 4_750);
+    assert.equal(fsm.taiXiuSnapshot(now).dice, undefined);
+
+    now = started + 50_000;
+    const intoReveal = fsm.tick(now);
+    assert.deepEqual(
+      intoReveal.map((event) => event.phase),
+      ["REVEALING"]
+    );
+    assert.equal(fsm.getPhase(), "REVEALING");
+    assert.equal(fsm.remainingMs(now), 10_000);
+    assert.deepEqual(fsm.taiXiuSnapshot(now).dice, [1, 2, 3]);
+
+    now = started + 60_000;
+    const nextRound = fsm.tick(now);
+    assert.deepEqual(
+      nextRound.map((event) => event.phase),
+      ["PAYOUT", "BETTING"]
+    );
+    assert.equal(fsm.getPhase(), "BETTING");
+    assert.equal(fsm.getRound(), 2);
+    assert.equal(fsm.remainingMs(now), 45_000);
+
+    now = started + 60_000 + 45_250 + 5_000 + 10_000;
+    const acrossRound = fsm.tick(now);
+    assert.deepEqual(
+      acrossRound.map((event) => event.phase),
+      ["LOCKING", "REVEALING", "PAYOUT", "BETTING"]
+    );
+    assert.equal(fsm.getPhase(), "BETTING");
+    assert.equal(fsm.getRound(), 3);
+    assert.equal(fsm.remainingMs(now), 44_750);
+  });
+
   test("rejects a duration override whose windows do not total 60s", () => {
     assert.throws(
       () =>

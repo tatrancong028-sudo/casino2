@@ -1,5 +1,6 @@
 import {
   AbstractSessionFsm,
+  legalNextPhase,
   type SessionFsmOptions,
   type SessionPhase,
   type SessionSnapshot,
@@ -235,7 +236,9 @@ export class TaiXiuSessionFsm extends AbstractSessionFsm {
   }
 
   private advanceClocked(): SessionTransition {
-    return super.advance();
+    // Bypass the manual override. That override resets phaseStartedAt to the late
+    // clock, which would stop catch-up after one non-zero window.
+    return super.transition(legalNextPhase(this.getPhase()));
   }
 
   private markManual(event: SessionTransition): SessionTransition {
