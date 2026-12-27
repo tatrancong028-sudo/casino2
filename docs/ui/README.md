@@ -10,6 +10,7 @@ Màn hình prototype bàn chơi xu ảo. Không có nạp, rút, hay thanh toán
 | 3C-T02 | Ba Cây | [ba-cay.md](ba-cay.md) | [prototype/games/ba-cay/](../../prototype/games/ba-cay/) |
 | LD-T02 | Lô Đề | [lo-de.md](lo-de.md) | [prototype/games/lo-de/](../../prototype/games/lo-de/) |
 | BCU-T02 | Bầu Cua | [bau-cua.md](bau-cua.md) | [prototype/games/bau-cua/](../../prototype/games/bau-cua/) |
+| XD-T02 | Xóc Đĩa | [xoc-dia.md](xoc-dia.md) | [prototype/games/xoc-dia/](../../prototype/games/xoc-dia/) |
 
 Hub xem thử: [prototype/games/](../../prototype/games/).
 
