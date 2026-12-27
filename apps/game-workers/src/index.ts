@@ -7,6 +7,7 @@ import {
   type GameCode,
   type LottoResultStore
 } from "@casino/shared";
+import { gameConfigHotReload } from "./game-config.js";
 import { LottoPeriodBook, startLottoCron, type CronHandle } from "./lotto.js";
 
 export const serviceName = "game-workers";
@@ -65,7 +66,17 @@ export function stopGameWorkers(): void {
     pgResults = undefined;
   }
   lottoResults = new LottoResultBook();
+  void gameConfigHotReload.stop();
 }
+
+export async function startGameConfigHotReload(
+  redisUrl: string | undefined = process.env.REDIS_URL
+): Promise<void> {
+  if (!redisUrl) return;
+  await gameConfigHotReload.start(redisUrl);
+}
+
+export { GameConfigHotReload, gameConfigHotReload } from "./game-config.js";
 
 function isProcessEntry(): boolean {
   const entry = process.argv[1];
@@ -78,5 +89,6 @@ if (isProcessEntry()) {
     throw new Error("DATABASE_URL is required to persist lotto results");
   }
   startGameWorkers();
+  void startGameConfigHotReload();
   console.log("game-workers lotto cron started");
 }

@@ -14,3 +14,4 @@ export { createAdminServer, listenAdminServer, ADMIN_PATH_PREFIX } from "./admin
 export { PgPlayerDirectory } from "./players.js";
 export { LottoAdminService } from "./lotto-admin.js";
 export { serveAdminUi, isUiPath } from "./ui.js";
+export { PgGameConfig, RedisGameConfigPublisher } from "./game-config.js";
